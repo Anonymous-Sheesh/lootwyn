@@ -44,13 +44,14 @@ export const COLLECT = async ({ site, keys }) => {
           const r = await J(`/api/v1/item-management/products/${id}?pageIndex=${p}&pageSize=50&useAutoDeliveryScores=true`);
           tp = r.totalPages || 1;
           (r.results || []).forEach(o => { const u = o.userOrderInfo || {}; const pr = ((o.offer.attributes || []).find(a => a.id === 'mm2-properties') || { values: [{}] }).values[0]?.name || '';
-            offs.push([o.user.username, +o.offer.pricePerUnitInUSD.amount, u.ratingCount || 0, Math.round((u.reviewScore || 0) * 10) / 10, pr, +o.offer.quantity || 0]); });
+            offs.push([o.user.username, +o.offer.pricePerUnitInUSD.amount, u.ratingCount || 0, Math.round((u.reviewScore || 0) * 10) / 10, pr, +o.offer.quantity || 0, o.offer.id]); });
           await sleep(500);
         }
       } catch (e) { continue; }
       for (const chroma of [false, true]) {
         const ok = offs.filter(o => (chroma ? o[4] === 'Chroma' : o[4] !== 'Chroma') && o[2] >= 20 && o[3] >= 95 && o[5] > 0).sort((a, b) => a[1] - b[1]);
-        if (ok.length) add((chroma ? 'Chroma ' : '') + name, ok[0][1], `/mm2-shop/pi/${id}?mm2-properties=${chroma ? 'chroma' : 'common'}`, { seller: ok[0][0], reviews: ok[0][2], rarity: rar });
+        // link straight to that seller's own offer page (/poi/<offer id>), not the item list
+        if (ok.length) add((chroma ? 'Chroma ' : '') + name, ok[0][1], ok[0][6] ? `/mm2-shop/poi/${ok[0][6]}` : `/mm2-shop/pi/${id}?mm2-properties=${chroma ? 'chroma' : 'common'}`, { seller: ok[0][0], reviews: ok[0][2], rarity: rar });
       }
       await sleep(600);
     }
