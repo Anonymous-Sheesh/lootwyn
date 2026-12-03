@@ -1,0 +1,118 @@
+// Each collector runs inside the real site's page (page.evaluate), so it uses the site's own
+// data the same way a visitor's browser does. Every row: [name, priceUSD, path, extra?]
+export const SITES = {
+  bhopp:    { name: 'BHOPP',     base: 'https://bhopp.com',       url: 'https://bhopp.com/mm2/market?sort=price_desc' },
+  eldorado: { name: 'Eldorado',  base: 'https://www.eldorado.gg', url: 'https://www.eldorado.gg/mm2-shop/i/204-2-0' },
+  g2g:      { name: 'G2G',       base: 'https://www.g2g.com',     url: 'https://www.g2g.com/categories/rbl-item?q=murder+mystery+2&fa=b08c318c%3A928871b7' },
+  mm2cheap: { name: 'MM2Cheap',  base: 'https://mm2.cheap',       url: 'https://mm2.cheap/' },
+  bloxxer:  { name: 'Bloxxer',   base: 'https://bloxxer.gg',      url: 'https://bloxxer.gg/collections/murder-mystery-2' },
+  luger:    { name: 'Luger.gg',  base: 'https://luger.gg',        url: 'https://luger.gg/collections/murder-mystery-2' },
+  bloxcart: { name: 'BloxCart',  base: 'https://bloxcart.com',    url: 'https://bloxcart.com/store/murder-mystery-2/' },
+  starpets: { name: 'StarPets',  base: 'https://starpets.gg',      url: 'https://starpets.gg/mm2' },
+};
+
+export const COLLECT = async ({ site, keys }) => {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const rows = [];
+  const add = (name, price, url, extra) => { price = +price; if (name && price > 0) rows.push(extra ? [name, price, url, extra] : [name, price, url]); };
+  const nk = n => String(n).toLowerCase().replace(/\(\s*\d{4}\s*\)/g, '').replace(/^c\.\s*/, 'chroma ').replace(/[^a-z0-9]/g, '');
+
+  if (site === 'bhopp') {
+    for (let i = 0; i < 80; i++) {
+      const b = [...document.querySelectorAll('button')].find(x => x.innerText.trim() === 'Load more');
+      if (!b) break; b.click(); await sleep(1500);
+    }
+    document.querySelectorAll('a[href^="/mm2/products/"]').forEach(a => {
+      const n = a.querySelector('h2')?.innerText.trim(); const ps = [...a.querySelectorAll('p')].map(p => p.innerText.trim());
+      const i = ps.indexOf('$'); if (i >= 0) add(n, ps[i + 1].replace(/,/g, ''), a.getAttribute('href'));
+    });
+  }
+
+  else if (site === 'eldorado') {
+    const want = new Set(keys || []);
+    async function J(u) { for (const w of [0, 20000, 45000, 90000]) { if (w) await sleep(w); const r = await fetch(u); if (r.status === 429) continue; try { return await r.json(); } catch (e) {} } throw new Error('blocked'); }
+    const prods = [];
+    for (let p = 1, tp = 1; p <= tp; p++) {
+      const r = await J(`/api/v2/item-management/products?gameId=204&category=CustomItem&pageIndex=${p}&pageSize=24&useOfferAttributeSearch=true&useAutoDeliveryScores=true`);
+      tp = r.totalPages || 1; (r.results || []).forEach(x => prods.push([x.productIdentifier, x.name, (x.rarity || {}).name || ''])); await sleep(250);
+    }
+    for (const [id, name, rar] of prods) {
+      if (want.size && !want.has(nk(name)) && !want.has(nk('Chroma ' + name))) continue;
+      const offs = [];
+      try {
+        for (let p = 1, tp = 1; p <= tp && p <= 6; p++) {
+          const r = await J(`/api/v1/item-management/products/${id}?pageIndex=${p}&pageSize=50&useAutoDeliveryScores=true`);
+          tp = r.totalPages || 1;
+          (r.results || []).forEach(o => { const u = o.userOrderInfo || {}; const pr = ((o.offer.attributes || []).find(a => a.id === 'mm2-properties') || { values: [{}] }).values[0]?.name || '';
+            offs.push([o.user.username, +o.offer.pricePerUnitInUSD.amount, u.ratingCount || 0, Math.round((u.reviewScore || 0) * 10) / 10, pr, +o.offer.quantity || 0]); });
+          await sleep(500);
+        }
+      } catch (e) { continue; }
+      for (const chroma of [false, true]) {
+        const ok = offs.filter(o => (chroma ? o[4] === 'Chroma' : o[4] !== 'Chroma') && o[2] >= 20 && o[3] >= 95 && o[5] > 0).sort((a, b) => a[1] - b[1]);
+        if (ok.length) add((chroma ? 'Chroma ' : '') + name, ok[0][1], `/mm2-shop/pi/${id}?mm2-properties=${chroma ? 'chroma' : 'common'}`, { seller: ok[0][0], reviews: ok[0][2], rarity: rar });
+      }
+      await sleep(600);
+    }
+  }
+
+  else if (site === 'bloxxer' || site === 'luger' || site === 'mm2cheap') {
+    const base = site === 'luger' ? '/collections/murder-mystery-2/products.json' : '/products.json';
+    for (let p = 1; p < 30; p++) {
+      const r = await fetch(`${base}?limit=250&page=${p}`).then(r => r.json()).catch(() => ({ products: [] }));
+      if (!r.products || !r.products.length) break;
+      r.products.filter(x => site !== 'bloxxer' || x.tags.some(t => /mm2|murder/i.test(t))).forEach(x => {
+        const v = x.variants.filter(v => v.available); if (!v.length) return;
+        add(x.title, Math.min(...v.map(v => +v.price)), `/products/${x.handle}`, { type: x.product_type || '' });
+      });
+      await sleep(300);
+    }
+  }
+
+  else if (site === 'bloxcart') {
+    const seen = new Set();
+    for (const c of ['guns', 'knives', 'pets', 'bundles']) for (let p = 1; p < 40; p++) {
+      const u = (await fetch(`/store/murder-mystery-2/products/${c}/?page=${p}`).then(r => r.text())).replace(/\\"/g, '"');
+      const re = /\{"id":"(\d+)","variantId":"[^"]+","slug":"([^"]+)","name":"((?:[^"\\]|\\.)*)","game":"mm2","category":"([^"]+)"[^{}]*?"stock":(\d+),"price":\{"amount":([\d.]+),"currency":"USD"\},"discountPrice":\{"amount":([\d.]+)/g;
+      let m, n = 0;
+      while ((m = re.exec(u))) { if (seen.has(m[1])) continue; seen.add(m[1]); n++; if (+m[5] > 0) add(m[3], +m[7] > 0 ? +m[7] : +m[6], `/murder-mystery-2/products/${m[4]}/${m[2]}-p${(+m[1]).toString(36)}`, { type: m[4] }); }
+      if (!n) break; await sleep(300);
+    }
+  }
+
+  else if (site === 'starpets') {
+    const st = document.querySelector('#__nuxt').__vue_app__.config.globalProperties.$pinia.state.value;
+    if (st.selectedCurrency.currency !== 'usd') { st.selectedCurrency.currency = 'usd'; await sleep(4000); }
+    const el = [...document.querySelectorAll('*')].filter(e => e.scrollHeight > e.clientHeight + 200 && /(auto|scroll)/.test(getComputedStyle(e).overflowY)).sort((a, b) => b.scrollHeight - a.scrollHeight)[0] || document.scrollingElement;
+    el.scrollTop = 0; await sleep(800);
+    const M = new Map(); let stale = 0;
+    for (let i = 0; i < 900 && stale < 15; i++) {
+      const b = M.size;
+      document.querySelectorAll('a[href*="/mm2/shop/"]').forEach(a => M.set(a.getAttribute('href'), a.innerText));
+      el.scrollTop += 700; await sleep(350); stale = M.size === b ? stale + 1 : 0;
+    }
+    for (const [href, t] of M) {
+      if (/Not available/.test(t)) continue;
+      const parts = t.split('\n').map(s => s.trim()).filter(Boolean);
+      const pi = parts.findIndex(s => /^[\d.,]+ \$$/.test(s)); if (pi < 0) continue;
+      const name = parts.slice(pi + 1).find(s => !/^\+\d/.test(s) && !/^\d{4}$/.test(s));
+      const year = parts.slice(pi + 1).find(s => /^\d{4}$/.test(s)) || '';
+      add((parts[0] === 'C' ? 'Chroma ' : '') + name, parts[pi].replace(/[ $,]/g, ''), href, { type: href.split('/')[3], year });
+    }
+  }
+
+  else if (site === 'g2g') {
+    for (let p = 1; p < 40; p++) {
+      const r = await fetch(`https://sls.g2g.com/offer/search?seo_term=rbl-item&q=murder+mystery+2&filter_attr=b08c318c:928871b7&page_size=100&page=${p}&sort=recommended&currency=USD&country=US`).then(r => r.json());
+      const res = (r.payload && r.payload.results) || []; if (!res.length) break;
+      res.forEach(x => {
+        if (!/^Murder Mystery 2 > /.test(x.title) || !(x.available_qty > 0)) return;
+        const g = x.offer_group.split('/').filter(Boolean).map(s => s.replace('#', ':')).filter(s => !s.startsWith('b08c318c'));
+        const fa = encodeURIComponent(['b08c318c:928871b7', ...g].join('|'));
+        add(x.title.replace(/^Murder Mystery 2 > /, ''), +x.display_price, `/categories/rbl-item/offer/group?fa=${fa}&sort=lowest_price`, { offers: x.total_offer });
+      });
+      await sleep(400);
+    }
+  }
+  return rows;
+};

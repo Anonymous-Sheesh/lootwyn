@@ -1,0 +1,44 @@
+name: Live MM2 prices
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"     # every 15 minutes (GitHub may start it a few minutes late at busy times)
+  workflow_dispatch: {}        # "Run workflow" button for an instant refresh
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: prices
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install checker
+        working-directory: checker
+        run: npm install && npx playwright install --with-deps chromium
+      - name: Check every site
+        working-directory: checker
+        run: node run.mjs
+      - name: Save new prices
+        run: |
+          git config user.name "lootwyn-prices"
+          git config user.email "prices@users.noreply.github.com"
+          git add img/prices.json
+          git diff --cached --quiet || (git commit -m "Prices $(date -u +%H:%M) UTC" && git pull --rebase && git push)
+      - name: Keep the website upload small
+        run: rm -rf checker/node_modules
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - uses: actions/deploy-pages@v4

@@ -1,0 +1,7 @@
+{
+  "name": "lootwyn-price-checker",
+  "private": true,
+  "type": "module",
+  "scripts": { "check": "node run.mjs" },
+  "dependencies": { "playwright": "1.49.1" }
+}

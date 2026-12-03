@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lootwyn Marketplace</title>
+<style>
+/* VOICE: an ordinary, well-run shop. Quiet chrome, the products and prices do the talking.
+   IDEA: a store catalogue: game header with category tabs, item grid, offer page with a buy box and other sellers.
+   PICTURE: the real item and game images, uploaded on the Images page; neutral image slots until they are.
+   COLOUR and TYPE: white and light grey, near-black text, one blue for actions, green only for savings; system font like most shops.
+   LAYOUT: header + game bar, Eldorado-style information architecture, sticky buy box, consistent list items. */
+:root{color-scheme:light;
+--bg:light-dark(#f3f4f6,#0f1115);--card:light-dark(#fff,#181b21);--soft:light-dark(#f7f8fa,#1f232a);--line:light-dark(#e2e5ea,#2b3038);
+--ink:light-dark(#111418,#eef0f3);--mute:light-dark(#5d6573,#9aa3b1);--blue:light-dark(#1a56db,#5b8dff);--blueink:#fff;--save:light-dark(#0b7a3e,#4fd08b);--warn:light-dark(#9a3412,#ffb08a);--warnbg:light-dark(#fff4ec,#2a1d16);--star:#f5a623}
+:root[data-theme=light]{color-scheme:light}
+.thb{background:none;border:0;color:var(--ink);cursor:pointer;width:38px;height:38px;border-radius:8px;display:grid;place-items:center}.thb:hover{background:var(--soft)}.thb .sun{display:none}:root[data-theme=dark] .thb .sun{display:block}:root[data-theme=dark] .thb .moon{display:none}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:700;text-wrap:balance}
+h1{font-size:clamp(24px,3vw,30px)}h2{font-size:21px}h3{font-size:17px}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px}
+.mute{color:var(--mute)}.sm{font-size:13.5px}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+.hd{display:flex;align-items:center;gap:16px;height:60px}
+.logo{font-weight:800;font-size:20px;color:var(--ink);letter-spacing:-.3px}.logo:hover{text-decoration:none}
+.logo b{color:var(--blue)}
+.search{flex:1;max-width:560px;position:relative}
+.search input{width:100%;height:40px;border:1px solid var(--line);border-radius:6px;padding:0 12px;font:inherit;background:var(--soft);color:var(--ink)}
+.sug{position:absolute;top:44px;left:0;right:0;background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 24px #0002;display:none;max-height:360px;overflow:auto}
+.sug a{display:flex;gap:10px;align-items:center;padding:8px 10px;color:var(--ink)}.sug a:hover,.sug a.on{background:var(--soft);text-decoration:none}
+.hl{display:flex;gap:6px;align-items:center;margin-left:auto}
+.hl a{color:var(--ink);padding:8px 10px;border-radius:6px}.hl a:hover{background:var(--soft);text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border-radius:6px;border:1px solid transparent;font:600 15px/1 inherit;font-family:inherit;cursor:pointer;background:var(--blue);color:var(--blueink)}
+.btn:hover{filter:brightness(1.08);text-decoration:none}
+.btn.sec{background:var(--card);color:var(--ink);border-color:var(--line)}
+.btn.big{height:48px;width:100%;font-size:16px}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.cartb{position:relative}.cartb i:empty,.cartb i[data-z]{display:none}.cartb i{position:absolute;top:2px;right:0;background:var(--blue);color:#fff;font:700 11px/16px inherit;font-style:normal;min-width:16px;height:16px;border-radius:8px;text-align:center;padding:0 4px}
+.gbar{border-top:1px solid var(--line);background:var(--card)}
+.gbar .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.gbar a{flex:none;display:flex;align-items:center;gap:8px;padding:9px 10px;color:var(--ink);white-space:nowrap;font-size:14.5px;border-bottom:2px solid transparent}
+.gbar a.on{border-bottom-color:var(--blue)}.gbar a:hover{text-decoration:none;background:var(--soft)}
+.im{position:relative;overflow:hidden;background:var(--soft);display:flex;align-items:center;justify-content:center;flex:none}
+.im img{width:100%;height:100%;object-fit:contain;padding:8%;filter:drop-shadow(0 6px 6px rgb(16 24 40 / .16))}
+.ic .im,.ptop>.im,.op .main .im{background:radial-gradient(120% 90% at 50% 35%,var(--card) 0%,var(--soft) 70%);border:1px solid var(--line)}
+@media(prefers-reduced-motion:no-preference){.ic .im img{transition:transform .2s ease}.ic:hover .im img{transform:scale(1.06)}}
+.im .ph{color:var(--mute);opacity:.55;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px}.im .ph svg{width:34%;max-width:44px;min-width:14px;height:auto}.ico .ph span{display:none}
+.ico{width:24px;height:24px;border-radius:5px}.ico .ph{font-size:10px}
+main{min-height:70vh}
+.view{display:none}.view.on{display:block}
+.sec{padding:28px 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px}
+.pad{padding:16px}
+.homehead{background:var(--card);border-bottom:1px solid var(--line);padding:28px 0 24px}
+.bigsearch{display:flex;gap:8px;max-width:720px;margin-top:14px}
+.bigsearch input{flex:1;height:48px;border:1px solid var(--line);border-radius:6px;padding:0 14px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.quick a{border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--ink);font-size:14px;background:var(--soft)}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.gt{display:flex;flex-direction:column;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.gt:hover{border-color:var(--mute);text-decoration:none}
+.gt .im{aspect-ratio:1/1;width:100%}.gt .im .ph{font-size:26px}
+.gt div.t{padding:8px 10px}.gt b{display:block;font-size:14.5px}.gt span{font-size:13px;color:var(--mute)}
+.ghead{background:var(--card);border-bottom:1px solid var(--line)}
+.ghead .wrap{display:flex;align-items:center;gap:14px;padding-top:16px}
+.ghead .im{width:44px;height:44px;border-radius:8px}
+.tabs{display:flex;gap:2px;margin-top:12px;overflow-x:auto}
+.tabs a{padding:10px 14px;color:var(--mute);border-bottom:2px solid transparent;font-weight:600;white-space:nowrap}
+.tabs a.on{color:var(--ink);border-bottom-color:var(--blue)}.tabs a:hover{text-decoration:none;color:var(--ink)}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0 12px}
+.bar input[type=search]{height:40px;border:1px solid var(--line);border-radius:6px;padding:0 12px;font:inherit;background:var(--card);color:var(--ink);width:280px;max-width:100%}
+select{height:40px;border:1px solid var(--line);border-radius:6px;padding:0 10px;font:inherit;background:var(--card);color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:6px 11px;font:inherit;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--blue);background:light-dark(#eaf0ff,#1c2740);color:var(--blue);font-weight:600}
+.applied{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:14px;margin-bottom:10px}
+.applied button{border:0;background:var(--soft);border-radius:4px;padding:3px 8px;font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer}
+.count{font-size:14px;color:var(--mute);margin-left:auto}
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.ic{background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--ink);display:flex;flex-direction:column;padding:12px}
+.ic:hover{border-color:var(--mute);text-decoration:none}
+.ic .im{height:140px;border-radius:8px;margin-bottom:10px}.ic .im .ph{font-size:22px}
+.ic b{font-size:15px;line-height:1.3}.ic small{color:var(--mute);font-size:13px}
+.ic .pr{margin-top:auto;padding-top:8px}.from{font-size:12.5px;color:var(--mute);display:block}
+.price{font-weight:700;font-size:19px}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.ac{background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--ink);display:flex;flex-direction:column;overflow:hidden}
+.ac:hover{border-color:var(--mute);text-decoration:none}
+.ac .im{height:110px}.ac .im .ph{font-size:20px}
+.ac .b{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.ac .t{font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
+.attrs{display:flex;gap:5px;flex-wrap:wrap}
+.at{font-size:12.5px;padding:2px 7px;border-radius:4px;background:var(--soft);color:var(--ink);white-space:nowrap}
+.at.fa{background:light-dark(#e6f6ec,#163223);color:var(--save)}.at.po{background:light-dark(#fff6db,#30290f);color:light-dark(#7a5a00,#ffd56b)}.at.rt{background:light-dark(#efeaff,#241d3d);color:light-dark(#5b3cc4,#b9a6ff)}
+.cmpbox{margin-top:16px}.cmpbox table td,.cmpbox table th{padding:9px 12px}.cmpbox .src{font-size:12px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--mute)}
+.cmpbox tr.us td{background:light-dark(#eef4ff,#17223a)}.cmpbox .save{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-top:1px solid var(--line);background:light-dark(#f2fbf5,#12241a);color:var(--save);font-weight:700}
+.cmpbox .note{padding:10px 14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mute)}
+.ic .save{display:block;margin-top:4px;font-size:12px;font-weight:700;color:var(--save)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 16px}.kpis div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}.kpis b{display:block;font-size:22px}.kpis span{font-size:12.5px;color:var(--mute)}
+.st{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}.st.ok{background:light-dark(#e6f6ec,#163223);color:var(--save)}.st.pz{background:var(--warnbg);color:var(--warn)}.st.nc{background:var(--soft);color:var(--mute)}
+.rules{display:flex;gap:14px;flex-wrap:wrap;align-items:end}.rules .btn{align-self:end;height:auto}.rules label{display:grid;gap:4px;font-size:13px;color:var(--mute)}.rules input{width:110px}
+.at.house{background:var(--ink);color:var(--bg)}.at.beat{background:light-dark(#e6f6ec,#163223);color:var(--save);font-weight:700}
+.sel{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--mute)}
+.sel b{color:var(--ink);font-weight:600}.st{color:var(--star)}
+.row{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:auto}
+.dl{font-size:13px;color:var(--mute)}
+.op{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start;padding:20px 0}
+.op .main .im{width:100%;height:280px;border-radius:8px}.op .main .im .ph{font-size:34px}
+.crumb{font-size:14px;color:var(--mute);margin:16px 0 0}.crumb a{color:var(--mute)}
+dl.spec{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:0;font-size:15px}
+dl.spec dt{color:var(--mute)}dl.spec dd{margin:0}
+.buy{position:sticky;top:76px}
+.buy .line{display:flex;justify-content:space-between;padding:6px 0;font-size:15px}
+.buy .tot{border-top:1px solid var(--line);margin-top:6px;padding-top:10px;font-weight:700;font-size:20px}
+.qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:6px;height:44px;overflow:hidden}
+.qty button{width:44px;height:100%;border:0;background:var(--soft);color:var(--ink);font-size:20px;cursor:pointer}
+.qty input{flex:1;text-align:center;border:0;height:100%;font:inherit;font-size:16px;background:var(--card);color:var(--ink);width:60px}
+.gl{list-style:none;padding:0;margin:14px 0 0;font-size:14px;display:grid;gap:8px}
+.gl li{padding-left:22px;position:relative}.gl li::before{content:"";position:absolute;left:2px;top:6px;width:10px;height:6px;border-left:2px solid var(--save);border-bottom:2px solid var(--save);transform:rotate(-45deg)}
+.notice{background:var(--warnbg);color:var(--warn);border-radius:6px;padding:10px 12px;font-size:14px;margin-top:12px}
+.ack{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:12px 0}.ack input{width:18px;height:18px;margin-top:2px}
+.seller{display:flex;gap:10px;align-items:center}
+.av{width:40px;height:40px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--mute);flex:none}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600;background:var(--soft)}
+td.n,th.n{text-align:right}
+tr.cur td{background:light-dark(#f2f6ff,#18213a)}
+.rev{padding:14px 0;border-bottom:1px solid var(--line)}
+.rep{margin:10px 0 0 16px;padding:10px 12px;background:var(--soft);border-radius:6px;font-size:14.5px}
+.rep b{display:block;font-size:13px;margin-bottom:2px}
+.rf{display:flex;gap:8px;margin-top:8px}.rf input{flex:1;height:38px;border:1px solid var(--line);border-radius:6px;padding:0 10px;font:inherit;background:var(--card);color:var(--ink)}
+.auto{color:var(--mute);font-size:14px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.steps .box{padding:16px}.steps b{display:block;margin-bottom:4px}.steps p{margin:0;color:var(--mute);font-size:14.5px}
+.dot{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--soft);align-items:center;justify-content:center;font-weight:700;font-size:13px;margin-bottom:8px}
+details{border-bottom:1px solid var(--line);padding:12px 0}details summary{cursor:pointer;font-weight:600}details p{margin:8px 0 0;color:var(--mute)}
+.form{display:grid;gap:12px}.form label{display:grid;gap:5px;font-size:14px;font-weight:600}
+.form input,.form textarea,.form select{height:40px;border:1px solid var(--line);border-radius:6px;padding:0 10px;font:inherit;font-weight:400;background:var(--card);color:var(--ink);width:100%}
+.form textarea{height:auto;padding:10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.statgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.statgrid .box{padding:14px}.statgrid b{display:block;font-size:22px}
+.timeline{list-style:none;margin:0;padding:0}.timeline li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:8px 0}
+.timeline .dot{margin:0}
+.pb{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.pb i{display:block;height:100%;background:var(--blue)}
+.badge{position:absolute;top:2px;right:0;background:#d92d20;color:#fff;font:700 11px/16px inherit;font-style:normal;min-width:16px;height:16px;border-radius:8px;text-align:center;padding:0 4px}.badge[data-z]{display:none}
+.actw{position:relative}.actb{background:none;border:0;color:var(--ink);padding:8px 10px;border-radius:6px;cursor:pointer;position:relative;display:flex}.actb:hover{background:var(--soft)}
+.apanel{position:absolute;right:0;top:46px;width:390px;max-width:94vw;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 32px #0003;display:none;z-index:40}
+.apanel.on{display:block}.ahead{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mute);margin-left:8px}.live i{width:8px;height:8px;border-radius:50%;background:#12b76a;box-shadow:0 0 0 3px #12b76a33}
+.atabs{display:flex;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line)}.atabs button{border:0;background:none;color:var(--mute);font:inherit;font-size:14px;padding:6px 10px;border-radius:6px;cursor:pointer}.atabs button.on{background:var(--soft);color:var(--ink);font-weight:600}
+.alist{max-height:60vh;overflow:auto}.aitem{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);color:var(--ink);font-size:14.5px}.aitem:hover{background:var(--soft);text-decoration:none}
+.aitem.unread{background:light-dark(#f2f6ff,#18213a)}.aitem .mute{display:block;margin-top:2px}
+.aic{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--soft)}.aic svg{width:18px;height:18px}
+.t-order{color:#1a56db}.t-msg{color:#6941c6}.t-delivered,.t-completed{color:#0b7a3e}.t-dispute{color:#b91c1c}.t-payout{color:#b45309}
+.aempty{padding:36px 24px;text-align:center;color:var(--mute);font-size:14.5px}.afoot{display:flex;justify-content:space-between;padding:10px 14px;font-size:14px}
+.olist a{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--ink)}.olist a:hover{background:var(--soft);text-decoration:none}
+.pill{font-size:12.5px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap;border:1px solid currentColor}
+.chat{display:flex;flex-direction:column;height:520px}.msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--soft)}
+.msg{max-width:78%;padding:9px 12px;border-radius:10px;font-size:15px;line-height:1.4;overflow-wrap:anywhere}.msg small{display:block;font-size:11.5px;opacity:.7;margin-top:3px}
+.msg.me{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:3px}.msg.them{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:3px}
+.msg.sys{align-self:center;background:none;color:var(--mute);font-size:13px;text-align:center;max-width:90%;padding:2px 8px}
+.cform{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--card)}.cform input{flex:1;height:42px;border:1px solid var(--line);border-radius:6px;padding:0 12px;font:inherit;background:var(--card);color:var(--ink)}
+.track{display:flex;gap:0;margin:6px 0 14px}.track div{flex:1;text-align:center;font-size:12.5px;color:var(--mute);position:relative;padding-top:18px}.track div::before{content:"";position:absolute;top:4px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--line)}.track div.on{color:var(--ink);font-weight:600}.track div.on::before{background:var(--save)}
+.at.new{background:light-dark(#fff1e6,#33210f);color:light-dark(#b54708,#ffb780);font-weight:700}
+@media(max-width:640px){.apanel{position:fixed;left:8px;right:8px;top:60px;width:auto}.chat{height:440px}}
+footer{background:var(--card);border-top:1px solid var(--line);margin-top:40px;padding:28px 0;font-size:14px;color:var(--mute)}
+footer .cols{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:20px}footer b{color:var(--ink);display:block;margin-bottom:8px}footer a{display:block;color:var(--mute);padding:2px 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111418;color:#fff;padding:11px 16px;border-radius:6px;font-size:14.5px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60;max-width:92vw}
+.toast.on{opacity:1}
+.scroll{overflow-x:auto}td .btn{height:34px;padding:0 12px;font-size:14px}.ptop>.im{height:220px;border-radius:8px}
+.proto{font-size:13px;color:var(--mute);margin-top:10px}
+@media(max-width:900px){.op{grid-template-columns:minmax(0,1fr)}.buy{position:static}footer .cols{grid-template-columns:1fr 1fr}.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.hd{height:auto;flex-wrap:wrap;padding:8px 16px}.ptop{grid-template-columns:minmax(0,1fr)!important}.ptop>.im{height:200px}.search{order:3;flex-basis:100%;max-width:none}.hl a.tx{display:none}.two,.statgrid{grid-template-columns:minmax(0,1fr)}.igrid{grid-template-columns:repeat(2,minmax(0,1fr))}.agrid{grid-template-columns:minmax(0,1fr)}
+table.stack thead{display:none}table.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}table.stack td{border:0;padding:3px 12px;display:flex;justify-content:space-between;gap:10px}table.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px}}
+</style>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("lw_theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
+</head>
+<body>
+<header>
+  <div class="wrap hd">
+    <a class="logo" href="#home">Loot<b>wyn</b></a>
+    <div class="search"><input id="q" type="search" placeholder="Search games and items" autocomplete="off" aria-label="Search"><div class="sug" id="sug"></div></div>
+    <nav class="hl">
+      <a class="tx" href="#sell">Sell</a><a class="tx" href="#orders">Orders</a><a class="tx" href="#support">Support</a>
+      <button class="thb" id="thb" aria-label="Switch to dark mode" title="Dark mode"><svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <div class="actw"><button class="actb" id="actb" aria-label="Activity" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><i class="badge" id="actn" data-z></i></button>
+        <div class="apanel" id="apanel" role="dialog" aria-label="Activity"><div class="ahead"><div><b>Activity</b><span class="live"><i></i>Live</span></div><button class="btn sec" id="aclose" style="height:32px;padding:0 10px" aria-label="Close">✕</button></div>
+          <div class="atabs" id="atabs"><button data-t="all" class="on">All</button><button data-t="buy">Buying</button><button data-t="sell">Selling</button></div>
+          <div class="alist" id="alist"></div><div class="afoot"><a href="#" id="aread">Mark all as read</a><a href="#orders">All orders</a></div></div></div>
+      <a class="cartb" href="#cart" aria-label="Cart"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg><i id="cc">0</i></a>
+      <button class="btn" id="signin">Sign in</button>
+    </nav>
+  </div>
+  <div class="gbar"><div class="wrap" id="gbar"></div></div>
+</header>
+
+<main>
+<div class="view" id="v-home">
+  <div class="homehead"><div class="wrap">
+    <h1>Buy and sell game items, accounts and currency</h1>
+    <div class="mute">The price on the card is the price you pay. Your money is held until your order arrives.</div>
+    <form class="bigsearch" id="hsearch"><input id="hq" type="search" placeholder="Try “Harvester”, “MVP+”, “Nitro” or “DonutSMP”" aria-label="Search the store"><button class="btn" style="height:48px">Search</button></form>
+    <div class="quick" id="quick"></div>
+  </div></div>
+  <div class="wrap">
+    <div class="sec"><h2>Games</h2><div class="ggrid" id="games"></div></div>
+    <div class="sec" style="padding-top:0"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Popular items</h2><a href="#g-mm2-items">All 894 MM2 items</a></div><div class="igrid" id="popItems"></div></div>
+    <div class="sec" style="padding-top:0"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Popular accounts</h2><a href="#g-minecraft-accounts">All Minecraft accounts</a></div><div class="agrid" id="popAcc"></div><p class="proto">Prototype: prices, sellers and ratings are sample data.</p></div>
+    <div class="sec" style="padding-top:0"><h2>How buying works</h2>
+      <div class="steps">
+        <div class="box"><span class="dot">1</span><b>Pick an offer</b><p>Compare sellers by price, rating and delivery time. Every price already includes the payment fee.</p></div>
+        <div class="box"><span class="dot">2</span><b>We hold your payment</b><p>The seller isn't paid until you confirm the order, or the protection period ends without a problem.</p></div>
+        <div class="box"><span class="dot">3</span><b>Something wrong? Get your money back</b><p>Open a dispute from the order page. Refunds go back to the card or wallet you paid with.</p></div>
+      </div>
+    </div>
+    <div class="sec" style="padding-top:0"><h2>Questions</h2><div class="box pad">
+      <details><summary>How long am I protected after delivery?</summary><p>3 days for items and currency, 4 days for gift cards and codes, 10 days for accounts, and 21 days for games where accounts are often recovered (Roblox, Fortnite, Valorant, GTA). Subscriptions are covered for their whole term.</p></details>
+      <details><summary>What do Full Access, Play Only and Rented mean?</summary><p>Full Access: you get the login and the original email, so you can change everything. Play Only: you can log in and play, but you don't get the original email. Rented: time-limited access, and you don't own the account. The type is shown on every listing and you confirm it before paying.</p></details>
+      <details><summary>Will I ever be asked for my password?</summary><p>No. For items and currency we only need your public username. Nobody from Lootwyn will ever ask for your password, cookies or 2FA codes.</p></details>
+      <details><summary>Can I reach a real person?</summary><p>Yes. Type "human" in support chat, or wait two messages, and a person joins. Tickets about money or bans are covered 24/7.</p></details>
+    </div></div>
+  </div>
+</div>
+
+<div class="view" id="v-game">
+  <div class="ghead"><div class="wrap" id="gTop"></div><div class="wrap"><nav class="tabs" id="gTabs"></nav></div></div>
+  <div class="wrap" id="gBody"></div>
+</div>
+
+<div class="view" id="v-offer"><div class="wrap" id="oBody"></div></div>
+
+<div class="view" id="v-cart"><div class="wrap sec" id="cartBody"></div></div>
+
+<div class="view" id="v-sell"><div class="wrap sec">
+  <h1>Sell on Lootwyn</h1>
+  <p class="mute" style="max-width:70ch">Enter a sale price to see what you keep after commission and cash-out, next to Eldorado, G2G and PlayerAuctions.</p>
+  <div class="two">
+    <div class="box pad form">
+      <label>Sale price (USD)<input id="amt" type="number" min="1" value="100"></label>
+      <label>Category<select id="cat"><option value="acc">Accounts (general)</option><option value="rbx">Roblox items or accounts</option><option value="cur">Currency (not Roblox)</option></select></label>
+      <label>Your Lootwyn rank<select id="rank"><option value="6.5">Bronze</option><option value="5.5">Silver</option><option value="4.5">Gold</option><option value="3.5">Diamond</option><option value="2.5">Legend</option></select></label>
+    </div>
+    <div class="box pad"><div class="mute sm">You keep on Lootwyn</div><div class="num" style="font-size:34px;font-weight:800" id="usNet">$0</div><div class="sm" style="color:var(--save)" id="usLine"></div><div id="bars" style="margin-top:14px"></div></div>
+  </div>
+  <p class="proto">Lootwyn's ~1% cash-out cost is a target, not yet live. Competitor rates come from their help-centre fee pages (December 2026): Eldorado currency 5%, accounts 10%, Roblox 15%, Payoneer cash-out 4% + $2. G2G new-seller accounts 12.99%, other categories 9.99%. PlayerAuctions accounts 12.99% + $0.99 and other categories 9.99% + $0.99, with 3% taken per order at cash-out.</p>
+  <h2 style="margin-top:24px">Seller ranks</h2>
+  <div class="box scroll"><table class="stack"><thead><tr><th>Rank</th><th class="n">Items and currency</th><th class="n">Accounts</th><th>What it takes (last 90 days)</th></tr></thead><tbody id="ranks"></tbody></table></div>
+  <h2 style="margin-top:24px">What we promise sellers</h2>
+  <div class="box pad"><ul style="margin:0;padding-left:20px;line-height:1.9">
+    <li>Every restriction, hold or deduction comes with a written reason and the order IDs.</li>
+    <li>Appeals are reviewed by a person who wasn't involved in the first decision.</li>
+    <li>We hold only the money tied to open orders, and release the rest within 7 days, even after a ban.</li>
+    <li>Chargebacks on deliveries you can prove are covered by us.</li>
+    <li>30 days' notice before any fee goes up, and your current rate stays on listings that are already live.</li>
+    <li>You can reply once, publicly, to every review you receive.</li>
+  </ul></div>
+</div></div>
+
+<div class="view" id="v-support"><div class="wrap sec">
+  <h1>Support</h1>
+  <p class="mute" style="max-width:70ch">A person takes your ticket, gathers the evidence and stays on it until it's decided, with the reasons in writing. Sellers get the same treatment as buyers.</p>
+  <div class="statgrid" style="margin:16px 0">
+    <div class="box"><b class="num">2 messages</b><span class="mute sm">Most a bot sends before a person takes over</span></div>
+    <div class="box"><b class="num">24/7</b><span class="mute sm">Tickets about money, payouts or bans</span></div>
+    <div class="box"><b class="num">72 hours</b><span class="mute sm">Target for a dispute decision</span></div>
+  </div>
+  <div class="two">
+    <form class="box pad form" id="tForm">
+      <h2 style="margin:0">Open a ticket</h2>
+      <label>Topic<select id="tType"><option>My order hasn't arrived or isn't right</option><option>An account I bought was recovered</option><option>Refund</option><option>Balance, payout or hold</option><option>My account was restricted</option><option>A buyer made a false claim</option><option>Something else</option></select></label>
+      <label>Order number (optional)<input id="tOrd" placeholder="ORD-12345"></label>
+      <label>What happened?<textarea id="tMsg" rows="4" required></textarea></label>
+      <button class="btn">Send to support</button>
+    </form>
+    <div class="box pad">
+      <h2>What happens next</h2>
+      <ol class="timeline" id="tl">
+        <li><span class="dot">1</span><div><b>We collect the facts</b><div class="mute sm">Order chat, delivery logs and timestamps are attached to your ticket automatically.</div></div></li>
+        <li><span class="dot">2</span><div><b>A named agent takes it</b><div class="mute sm">You'll see who's handling it. No bot loops.</div></div></li>
+        <li><span class="dot">3</span><div><b>Both sides are heard</b><div class="mute sm">If the other side goes quiet, your deadline pauses.</div></div></li>
+        <li><span class="dot">4</span><div><b>A written decision</b><div class="mute sm">What we decided, which rule applied and which evidence we used.</div></div></li>
+        <li><span class="dot">5</span><div><b>Appeal if you disagree</b><div class="mute sm">A different agent reviews the case.</div></div></li>
+      </ol>
+    </div>
+  </div>
+</div></div>
+
+<div class="view" id="v-request"><div class="wrap sec two">
+  <div>
+    <h1>Request a game</h1>
+    <p class="mute">Sellers choose what we add next. A request goes to review when it has 10 votes from verified sellers and 3 sellers ready to list. We check the publisher's rules, set the fee and protection period, then publish our decision.</p>
+    <form class="box pad form" id="reqForm">
+      <label>Game<input id="rGame" required placeholder="e.g. Blox Fruits"></label>
+      <label>Category<select id="rCat"><option>Items</option><option>Currency</option><option>Accounts</option><option>Top-ups</option><option>Boosting</option></select></label>
+      <button class="btn">Submit request</button>
+    </form>
+  </div>
+  <div><h2>Open requests</h2><div id="reqList"></div></div>
+</div></div>
+
+<div class="view" id="v-wallet"><div class="wrap sec">
+  <h1>Wallet</h1>
+  <div class="statgrid" style="margin-bottom:16px">
+    <div class="box"><span class="mute sm">Available</span><b class="num">$412.60</b></div>
+    <div class="box"><span class="mute sm">On hold (3 orders still in protection)</span><b class="num">$58.20</b></div>
+    <div class="box"><span class="mute sm">You'd receive via Payoneer</span><b class="num">$408.47</b></div>
+  </div>
+  <div class="box scroll"><table class="stack"><thead><tr><th>Date</th><th>Description</th><th>Reference</th><th class="n">Amount</th></tr></thead><tbody id="ledger"></tbody></table></div>
+  <p class="proto">Sample data. Every line has a reason and a reference you can dispute.</p>
+</div></div>
+
+<div class="view" id="v-orders"><div class="wrap sec">
+  <h1>Orders</h1>
+  <nav class="tabs" id="otabs" style="margin:0 0 14px"><a href="#orders" data-t="buy" class="on">Purchases</a><a href="#orders" data-t="sell">Sales</a></nav>
+  <div class="box olist" id="olist"></div>
+  <p class="proto">Prototype: orders, chat and activity are stored in this browser. The other side's replies are simulated.</p>
+</div></div>
+<div class="view" id="v-order"><div class="wrap" id="ordBody"></div></div>
+<div class="view" id="v-pricing"><div class="wrap sec">
+  <h1>House pricing</h1><p class="mute" style="max-width:85ch">Staff only. The House buys on BHOPP. Each item is priced just under the rival sites it beats: Eldorado first, then as many others as possible while the markup stays above the good-profit line, and never below cost plus the minimum markup. Buyers only see the sites we beat. Prices refresh by themselves every 15 minutes.</p>
+  <div class="kpis" id="pk"></div>
+  <div class="box pad" style="margin-bottom:16px"><div class="rules">
+   <label>Minimum markup over cost (%)<input type="number" id="ru1" step="1" min="0"></label>
+   <label>Good profit line (%)<input type="number" id="ru2" step="1" min="0"></label>
+   <label>Beat a rival by (%)<input type="number" id="ru3" step="0.5" min="0"></label>
+   <label>Markup when nobody else sells it (%)<input type="number" id="ru4" step="1" min="0"></label>
+   <button class="btn sec" id="ruSave">Apply</button><button class="btn sec" id="ruReset">Defaults</button></div>
+   <p class="mute sm" style="margin:10px 0 0" id="pAge"></p></div>
+  <div class="bar"><input type="search" id="pq" placeholder="Search items"><select id="pf" aria-label="Filter"><option value="">All House items</option><option value="all">Cheapest anywhere</option><option value="ok">Beating some sites</option><option value="pz">Paused</option><option value="nc">Nobody else sells it</option></select><span class="count" id="pcount"></span></div>
+  <div class="box scroll"><table class="stack"><thead><tr><th>Item</th><th class="n">BHOPP cost</th><th class="n">Our price</th><th class="n">Markup</th><th class="n">Profit</th><th>Sites beaten</th><th>Status</th></tr></thead><tbody id="prows"></tbody></table></div>
+</div></div>
+<div class="view" id="v-images"><div class="wrap sec">
+  <h1>Product images</h1>
+  <div class="box pad" style="margin-bottom:16px"><b>Keeping the MM2 list up to date</b><p class="mute sm" style="margin:4px 0 0">Run <i>get_mm2_images.py</i>. It reads mm2checker's live item list, downloads images for any new items and writes <i>mm2-catalogue.json</i>. Select that file together with the images in "Upload many at once" and new items appear in the store automatically, marked <span class="at new">New</span>. On the live site a server job does this on a schedule, so you won't need to.</p></div>
+  <p class="mute" style="max-width:75ch">Upload the real image for each game, item and listing here. Images are saved in this browser only (in its local database) for the prototype; on the live site they'd be stored on our own image server. Only use images you have the rights to.</p>
+  <div class="box pad" style="margin-bottom:16px"><b>Upload many at once</b><p class="mute sm" style="margin:4px 0 10px">Select a whole folder's worth of images. Each file is matched to an item by its name, so <i>Harvester.png</i>, <i>harvester_2021.png</i> and <i>Chroma-Luger.webp</i> all find the right item. Files that don't match are listed so you can add them one by one below.</p><input type="file" id="bulk" multiple accept="image/png,image/jpeg,image/webp,.json,application/json"><div id="bulkRes" class="sm" style="margin-top:10px"></div></div>
+  <div class="bar"><input type="search" id="imgQ" placeholder="Filter by name or game"><label class="sm" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="imgMiss"> Only items without an image</label><span class="count" id="imgStat"></span></div>
+  <div class="box scroll"><table><thead><tr><th style="width:70px">Image</th><th>Name</th><th>Type</th><th>Upload</th></tr></thead><tbody id="imgRows"></tbody></table></div><div style="text-align:center;margin:16px 0"><button class="btn sec" id="imgMore">Show more</button></div>
+</div></div>
+</main>
+
+<footer><div class="wrap cols">
+  <div><b>Lootwyn</b>Working name until domain and trademark checks are done.<br>Buying game accounts or items can break a game's terms of service. Each listing shows the risk before you pay.</div>
+  <div><b>Buy</b><a href="#g-mm2-items">MM2 items</a><a href="#g-minecraft-accounts">Minecraft accounts</a><a href="#g-donutsmp-currency">DonutSMP money</a></div>
+  <div><b>Sell</b><a href="#sell">Fees and ranks</a><a href="#wallet">Wallet</a><a href="#request">Request a game</a></div>
+  <div><b>Help</b><a href="#support">Support</a><a href="#images">Product images</a><a href="#pricing">House pricing</a></div>
+</div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $f=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const FEE=t=>t*0.035+0.30, ALL=p=>p+FEE(p), MARK=1.15, HOUSE='Lootwyn';
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};
+
+const G={
+ mm2:{n:'Murder Mystery 2',s:'MM2',cats:['items']},
+ adoptme:{n:'Adopt Me',s:'Adopt Me',cats:['items']},
+ roblox:{n:'Roblox',s:'Roblox',cats:['items','accounts']},
+ minecraft:{n:'Minecraft',s:'Minecraft',cats:['accounts']},
+ donutsmp:{n:'DonutSMP',s:'DonutSMP',cats:['currency']},
+ hytale:{n:'Hytale',s:'Hytale',cats:['accounts']},
+ fc26:{n:'EA Sports FC 26',s:'FC 26',cats:['accounts']},
+ apex:{n:'Apex Legends',s:'Apex',cats:['accounts']},
+ discord:{n:'Discord',s:'Discord',cats:['giftcards','accounts']},
+ chatgpt:{n:'ChatGPT',s:'ChatGPT',cats:['accounts']}
+};
+const CATN={items:'Items',accounts:'Accounts',currency:'Money',giftcards:'Gift cards'};
+
+/* items with several sellers */
+const S=(s,p,r,c,d)=>({s,p,r,c,d});
+const H=(cost,d)=>({s:HOUSE,p:+(cost*MARK).toFixed(2),r:4.9,c:214,d,house:1});
+const MM2RAW='other~corrupt~Corrupt|ancients~niksscythe~Nik\'s Scythe|ancients~gingerscope~Gingerscope|ancients~travelersaxe~Traveler\'s Axe|ancients~celestial~Celestial|ancients~vampiresaxe~Vampire\'s Axe|ancients~harvester~Harvester|ancients~icepiercer~Icepiercer|ancients~icebreaker~Icebreaker|ancients~batwing~Batwing|ancients~elderwoodscythe~Elderwood Scythe|ancients~swirlyaxe~Swirly Axe|ancients~hallowscythe~Hallowscythe|ancients~logchopper~Logchopper|ancients~icewing~Icewing|vintages~ghost~Ghost|vintages~blood~Blood|vintages~laser~Laser|vintages~america~America|vintages~prince~Prince|vintages~shadow~Shadow|vintages~phaser~Phaser|vintages~cowboy~Cowboy|vintages~golden~Golden|vintages~splitter~Splitter|godlies~ctravelersgun~C. Traveler\'s Gun|godlies~chromaevergun~Chroma Evergun|godlies~chromaevergreen~Chroma Evergreen|godlies~chromabauble~Chroma Bauble|godlies~cconstellation~C. Constellation|godlies~cvampiresgun~C. Vampire\'s Gun|godlies~chromaalienbeam~Chroma Alienbeam|godlies~chromaraygun~Chroma Raygun|godlies~chromasunrise~Chroma Sunrise|godlies~csnowcannon~C. Snowcannon|godlies~chromablizzard~Chroma Blizzard|godlies~chromasunset~Chroma Sunset|godlies~csnowdagger~C. Snow Dagger|godlies~chromatreat~Chroma Treat|godlies~cheartwand~C. Heart Wand|godlies~chromasnowstorm~Chroma Snowstorm|godlies~chromawatergun~Chroma Watergun|godlies~chromasweet~Chroma Sweet|godlies~chromaornament~Chroma Ornament|godlies~cdarkbringer~C. Darkbringer|godlies~clightbringer~C. Lightbringer|godlies~chromaluger~Chroma Luger|godlies~ccandleflame~C. Candleflame|godlies~celderwoodblade~C. Elderwood Blade|godlies~cswirlygun~C. Swirly Gun|godlies~chromalaser~Chroma Laser|godlies~ccookiecane~C. Cookiecane|godlies~cdeathshard~C. Deathshard|godlies~chromaslasher~Chroma Slasher|godlies~chromafang~Chroma Fang|godlies~chromashark~Chroma Shark|godlies~chromagemstone~Chroma Gemstone|godlies~cgingerblade~C. Gingerblade|godlies~chromaheat~Chroma Heat|godlies~chromaseer~Chroma Seer|godlies~chromasaw~Chroma Saw|godlies~chromatides~Chroma Tides|godlies~chromaboneblade~Chroma Boneblade|godlies~travelersgun~Traveler\'s Gun|godlies~evergun~Evergun|godlies~constellation~Constellation|godlies~evergreen~Evergreen|godlies~turkey~Turkey|godlies~alienbeam~Alienbeam|godlies~vampiresgun~Vampire\'s Gun|godlies~darkshot~Darkshot|godlies~darksword~Darksword|godlies~raygun~Raygun|godlies~blossom~Blossom|godlies~sakura~Sakura|godlies~sunrise~Sunrise|godlies~snowcannon~Snowcannon|godlies~bauble~Bauble|godlies~sunset~Sunset|godlies~heartwand~Heart Wand|godlies~soul~Soul|godlies~spirit~Spirit|godlies~flora~Flora|godlies~bloom~Bloom|godlies~rainbowgun~Rainbow Gun|godlies~rainbow~Rainbow|godlies~snowdagger~Snow Dagger|godlies~flowerwoodgun~Flowerwood Gun|godlies~flowerwood~Flowerwood|godlies~xenoknife~Xenoknife|godlies~xenoshot~Xenoshot|godlies~watergun~Watergun|godlies~ocean~Ocean|godlies~waves~Waves|godlies~treat~Treat|godlies~sweet~Sweet|godlies~blizzard~Blizzard|godlies~snowstorm~Snowstorm|godlies~bat~Bat|godlies~borealis~Borealis|godlies~australis~Australis|godlies~candy~Candy|godlies~heartblade~Heartblade|godlies~pearlshine~Pearlshine|godlies~pearl~Pearl|godlies~luger~Luger|godlies~redluger~Red Luger|godlies~candleflame~Candleflame|godlies~darkbringer~Darkbringer|godlies~elderwoodblade~Elderwood Blade|godlies~elderwoodrevolver~Elderwood Revolver|godlies~iceblaster~Iceblaster|godlies~makeshift~Makeshift|godlies~phantom~Phantom|godlies~spectre~Spectre|godlies~sugar~Sugar|godlies~lightbringer~Lightbringer|godlies~ornament~Ornament|godlies~greenluger~Green Luger|godlies~amerilaser~Amerilaser|godlies~hallowgun~Hallowgun|godlies~laser~Laser|godlies~swirlygun~Swirly Gun|godlies~icebeam~Icebeam|godlies~nightblade~Nightblade|godlies~shark~Shark|godlies~blaster~Blaster|godlies~iceflake~Iceflake|godlies~plasmabeam~Plasmabeam|godlies~battleaxeii~Battleaxe II|godlies~gingerluger~Ginger Luger|godlies~oldglory~Old Glory|godlies~pixel~Pixel|godlies~plasmablade~Plasmablade|godlies~slasher~Slasher|godlies~cookiecane~Cookiecane|godlies~eternalcane~Eternalcane|godlies~gemstone~Gemstone|godlies~gingerblade~Gingerblade|godlies~gingermint~Gingermint|godlies~jinglegun~Jinglegun|godlies~lugercane~Lugercane|godlies~minty~Minty|godlies~nebula~Nebula|godlies~swirlyblade~Swirly Blade|godlies~vampiresedge~Vampire\'s Edge|godlies~virtual~Virtual|godlies~deathshard~Deathshard|godlies~battleaxe~Battleaxe|godlies~bioblade~Bioblade|godlies~chill~Chill|godlies~clockwork~Clockwork|godlies~eternaliii~Eternal III|godlies~eternaliv~Eternal IV|godlies~fang~Fang|godlies~frostsaber~Frostsaber|godlies~heat~Heat|godlies~spider~Spider|godlies~tides~Tides|godlies~eternal~Eternal|godlies~eternalii~Eternal II|godlies~hallowsblade~Hallow\'s Blade|godlies~hallowsedge~Hallow\'s Edge|godlies~handsaw~Handsaw|godlies~xmas~Xmas|godlies~boneblade~Boneblade|godlies~frostbite~Frostbite|godlies~ghostblade~Ghostblade|godlies~icedragon~Ice Dragon|godlies~iceshard~Ice Shard|godlies~prismatic~Prismatic|godlies~pumpking~Pumpking|godlies~saw~Saw|godlies~eggblade~Eggblade|godlies~flames~Flames|godlies~snowflake~Snowflake|godlies~wintersedge~Winter\'s Edge|godlies~peppermint~Peppermint|godlies~cookieblade~Cookieblade|godlies~blueseer~Blue Seer|godlies~purpleseer~Purple Seer|godlies~redseer~Red Seer|godlies~seer~Seer|godlies~orangeseer~Orange Seer|godlies~yellowseer~Yellow Seer|legendaries~jd~JD|legendaries~lattegun~Latte (Gun)|legendaries~latteknife~Latte (Knife)|legendaries~cottoncandy~Cotton Candy|legendaries~travelergun~Traveler (Gun)|legendaries~beach~Beach|legendaries~spectralknife~Spectral (Knife)|legendaries~vampiregun~Vampire (Gun)|legendaries~auroragun~Aurora (Gun)|legendaries~cavernknife~Cavern (Knife)|legendaries~broken~Broken|legendaries~arcticgun~Arctic (Gun)|legendaries~skulls~Skulls|legendaries~icedriller~Icedriller|legendaries~nightsky~Nightsky|legendaries~ghostknife~Ghost (Knife)|legendaries~gingergun~Ginger (Gun)|legendaries~bunnies~Bunnies|legendaries~redscratch~Red Scratch|legendaries~auroraknife~Aurora (Knife)|legendaries~spectralgun~Spectral (Gun)|legendaries~vampireknife~Vampire (Knife)|legendaries~witched~Witched|legendaries~blueelite~Blue Elite|legendaries~greenelite~Green Elite|legendaries~santasmagic~Santa\'s Magic|legendaries~santasspirit~Santa\'s Spirit|legendaries~travelerknife~Traveler (Knife)|legendaries~bluescratch~Blue Scratch|legendaries~ghostgun~Ghost (Gun)|legendaries~chromaticknife~Chromatic (Knife)|legendaries~energizedgun~Energized (Gun)|legendaries~frostfadeknife~Frostfade (Knife)|legendaries~icecracker~Icecracker|legendaries~redfire~Red Fire|legendaries~caverngun~Cavern (Gun)|legendaries~arcticknife~Arctic (Knife)|legendaries~chromaticgun~Chromatic (Gun)|legendaries~emerald~Emerald|legendaries~energizedknife~Energized (Knife)|legendaries~overseergun~Overseer (Gun)|legendaries~predatorknife~Predator (Knife)|legendaries~ripperknife~Ripper (Knife)|legendaries~rupture~Rupture|legendaries~treegun~Tree (Gun)|legendaries~treeknife~Tree (Knife)|legendaries~web~Web|legendaries~greenfire~Green Fire|legendaries~aquariumgun~Aquarium (Gun)|legendaries~cupid~Cupid|legendaries~cursedknife~Cursed (Knife)|legendaries~frozengun~Frozen (Gun)|legendaries~frozenknife~Frozen (Knife)|legendaries~midnight~Midnight|legendaries~nightstar~Nightstar|legendaries~palmsgun~Palms (Gun)|legendaries~sparkle~Sparkle|legendaries~cursedgun~Cursed (Gun)|legendaries~frostfadegun~Frostfade (Gun)|legendaries~rippergun~Ripper (Gun)|legendaries~gingerknife~Ginger (Knife)|legendaries~aquariumknife~Aquarium (Knife)|legendaries~palmsknife~Palms (Knife)|legendaries~overseerknife~Overseer (Knife)|legendaries~predatorgun~Predator (Gun)|legendaries~rune~Rune|legendaries~universe~Universe|legendaries~viper~Viper|legendaries~fade~Fade|legendaries~fusion~Fusion|legendaries~plasmite~Plasmite|legendaries~shiny~Shiny|legendaries~splashknife~Splash (Knife)|legendaries~elite~Elite|legendaries~splashgun~Splash (Gun)|rares~caneknife2018~Cane Knife (2018)|rares~dungeon~Dungeon|rares~silentnightknife~Silent Night (Knife)|rares~zombified~Zombified|rares~makeshiftknife~Makeshift (Knife)|rares~darkknife~Darkknife|rares~starrygun~Starry (Gun)|rares~auroraknife~Aurora (Knife)|rares~silentnightgun~Silent Night (Gun)|rares~swirl~Swirl|rares~floralknife~Floral (Knife)|rares~iciclesgun~Icicles (Gun)|rares~toxicknife~Toxic (Knife)|rares~vampiregun~Vampire (Gun)|rares~magmagun~Magma (Gun)|rares~watchergun~Watcher (Gun)|rares~candyswirlgun~Candy Swirl (Gun)|rares~magma~Magma|rares~ghastlygun~Ghastly (Gun)|rares~jack~Jack|rares~snakebiteknife~Snakebite (Knife)|rares~bats~Bats|rares~monster~Monster|rares~sun~Sun|rares~greenmarble~Green Marble|rares~orangemarble~Orange Marble|rares~toxicgun~Toxic (Gun)|rares~snowflakes~Snowflakes|rares~gingerbread~Gingerbread|rares~auroragun~Aurora (Gun)|rares~candyswirlknife~Candy Swirl (Knife)|rares~snakebitegun~Snakebite (Gun)|rares~vampireknife~Vampire (Knife)|rares~darkgun~Darkgun|rares~ghostfire~Ghostfire|rares~starryknife~Starry (Knife)|rares~canegun~Cane (Gun)|rares~caneknife~Cane (Knife)|rares~gingergun~Ginger (Gun)|rares~gingerknife~Ginger (Knife)|rares~mummy~Mummy|rares~wraithknife~Wraith (Knife)|rares~cane2018gun~Cane 2018 (Gun)|rares~moltengun~Molten (Gun)|rares~moltenknife~Molten (Knife)|rares~snowy~Snowy|rares~gingerbreadgun~Gingerbread (Gun)|rares~iciclesknife~Icicles (Knife)|rares~butterflies~Butterflies|rares~ghastlyknife~Ghastly (Knife)|rares~heart~Heart|rares~neon~Neon|rares~nuke~Nuke|rares~paintedknife~Painted (Knife)|rares~candleflamegun~Candleflame (Gun)|rares~damp~Damp|rares~frostflameknife~Frostflame (Knife)|rares~icecamo~Ice Camo|rares~logcutter~Logcutter|rares~magmaknife~Magma (Knife)|rares~nether~Nether|rares~spitfire~Spitfire|rares~watcherknife~Watcher (Knife)|rares~wraithgun~Wraith (Gun)|rares~tree2023~Tree (2023)|rares~treeknife~Tree (Knife)|rares~bio~Bio|rares~bonesknife~Bones (Knife)|rares~curse~Curse|rares~frostflamegun~Frostflame (Gun)|rares~ghostsgun~Ghosts (Gun)|rares~gingerbreadknife~Gingerbread (Knife)|rares~gingercookiegun~Gingercookie (Gun)|rares~gingercookieknife~Gingercookie (Knife)|rares~hologramgun~Hologram (Gun)|rares~popartknife~Pop Art (Knife)|rares~sharky~Sharky|rares~spearmintgun~Spearmint (Gun)|rares~spearmintknife~Spearmint (Knife)|rares~spring~Spring|rares~storm~Storm|rares~sunny~Sunny|rares~tropical~Tropical|rares~xenoknife~Xeno (Knife)|rares~hologramknife~Hologram (Knife)|rares~popartgun~Pop Art (Gun)|rares~portalknife~Portal (Knife)|rares~robot~Robot|rares~treegun~Tree (Gun)|rares~xenogun~Xeno (Gun)|rares~heartbreak~Heartbreak|rares~kraken~Kraken|rares~ritual~Ritual|rares~snowflake~Snowflake|rares~snowglobe~Snowglobe|rares~yummy~Yummy|rares~floralgun~Floral (Gun)|rares~sleigh~Sleigh|rares~waves~Waves|rares~black~Black|rares~abstract~Abstract|rares~ace~Ace|rares~bacon~Bacon|rares~galactic~Galactic|rares~galaxy~Galaxy|rares~hacker~Hacker|rares~imbued~Imbued|rares~irevolver~iRevolver|rares~korblox~Korblox|rares~krypto~Krypto|rares~musical~Musical|rares~nightfire~Nightfire|rares~nova~Nova|rares~purple~Purple|rares~rainbowgun~Rainbow (Gun)|rares~rainbowknife~Rainbow (Knife)|rares~space~Space|rares~spectrum~Spectrum|rares~squire~Squire|rares~vortex~Vortex|rares~deepsea~Deep Sea|uncommons~bones~Bones|uncommons~zombifiedknife~Zombified (Knife)|uncommons~brains~Brains|uncommons~gingerbreadknife~Gingerbread (Knife)|uncommons~sweaterknife~Sweater (Knife)|uncommons~branches~Branches|uncommons~zombifiedgun~Zombified (Gun)|uncommons~skulls~Skulls|uncommons~snowflake~Snowflake|uncommons~void~Void|uncommons~zombiegun~Zombie (Gun)|uncommons~frozengun~Frozen (Gun)|uncommons~lightsgun~Lights (Gun)|uncommons~mummy2018gun~Mummy 2018 (Gun)|uncommons~potionknife~Potion (Knife)|uncommons~gothicgun~Gothic (Gun)|uncommons~gingerbreadgun~Gingerbread (Gun)|uncommons~webs~Webs|uncommons~pumpkinpie~Pumpkin Pie|uncommons~hollygun~Holly (Gun)|uncommons~potion2017~Potion (2017)|uncommons~potiongun~Potion (Gun)|uncommons~frozenknife~Frozen (Knife)|uncommons~mummy2017~Mummy (2017)|uncommons~mummy2018knife~Mummy 2018 (Knife)|uncommons~zombieknife~Zombie (Knife)|uncommons~zombie~Zombie|uncommons~wrapgun~Wrap (Gun)|uncommons~wrapknife~Wrap (Knife)|uncommons~lightsknife~Lights (Knife)|uncommons~moons~Moons|uncommons~vampire~Vampire|uncommons~wolf~Wolf|uncommons~gothicknife~Gothic (Knife)|uncommons~nutcracker~Nutcracker|uncommons~snowmangun~Snowman (Gun)|uncommons~snowmanknife~Snowman (Knife)|uncommons~snowy~Snowy|uncommons~wrappedgun~Wrapped (Gun)|uncommons~wrappedknife~Wrapped (Knife)|uncommons~gifted~Gifted|uncommons~zombie2023~Zombie (2023)|uncommons~tree2021~Tree (2021)|uncommons~hazardgun~Hazard (Gun)|uncommons~lantern~Lantern|uncommons~meltdown~Meltdown|uncommons~starsknife~Stars (Knife)|uncommons~steelgun~Steel (Gun)|uncommons~cookieknife~Cookie (Knife)|uncommons~moonlight~Moonlight|uncommons~poolnoodle~Pool Noodle|uncommons~hazardknife~Hazard (Knife)|uncommons~lovegun~Love (Gun)|uncommons~mistletoegun~Mistletoe (Gun)|uncommons~snowflake2022knife~Snowflake 2022 (Knife)|uncommons~wraithsknife~Wraiths (Knife)|uncommons~gingerheart~Gingerheart|uncommons~rose~Rose|uncommons~wrappedgun2024~Wrapped Gun (2024)|uncommons~frosty~Frosty|uncommons~hollyknife~Holly (Knife)|uncommons~carrotknife~Carrot (Knife)|uncommons~clowngun2024~Clown Gun (2024)|uncommons~fireplace~Fireplace|uncommons~forest~Forest|uncommons~marble~Marble|uncommons~melon~Melon|uncommons~mummy2020knife~Mummy 2020 (Knife)|uncommons~steelknife~Steel (Knife)|uncommons~canesgun~Canes (Gun)|uncommons~carrotgun~Carrot (Gun)|uncommons~stockingsknife~Stockings (Knife)|uncommons~brains2022~Brains 2022|uncommons~carrot~Carrot|uncommons~cookiegun~Cookie (Gun)|uncommons~decorated~Decorated|uncommons~eyes~Eyes|uncommons~fallcamo~Fall Camo|uncommons~floatie~Floatie|uncommons~gingerbread~Gingerbread|uncommons~meadow~Meadow|uncommons~monster~Monster|uncommons~moons2024~Moons (2024)|uncommons~mummy2020gun~Mummy 2020 (Gun)|uncommons~paintedgun~Painted (Gun)|uncommons~pumpkin2025~Pumpkin (2025)|uncommons~snowflakegun~Snowflake (Gun)|uncommons~snowflake2022gun~Snowflake 2022 (Gun)|uncommons~sweatergun~Sweater (Gun)|uncommons~treatsgun~Treats (Gun)|uncommons~witchbrew~Witchbrew|uncommons~wraithsgun~Wraiths (Gun)|uncommons~starsgun~Stars (Gun)|uncommons~sweater~Sweater|uncommons~tree2017~Tree (2017)|uncommons~checkers~Checkers|uncommons~eclipse~Eclipse|uncommons~future~Future|uncommons~glowy~Glowy|uncommons~lavaknife~Lava (Knife)|uncommons~night~Night|uncommons~polarbear~Polar Bear|uncommons~pool~Pool|uncommons~popsicle~Popsicle|uncommons~sodagun~Soda (Gun)|uncommons~ghostly~Ghostly|uncommons~ghostsknife~Ghosts (Knife)|uncommons~portalgun~Portal (Gun)|uncommons~pumpkinknife~Pumpkin (Knife)|uncommons~wrappedknife2024~Wrapped Knife (2024)|uncommons~donut~Donut|uncommons~mistletoeknife~Mistletoe (Knife)|uncommons~stockingsgun~Stockings (Gun)|uncommons~abduction~Abduction|uncommons~blossom~Blossom|uncommons~bonesknife~Bones (Knife)|uncommons~canesknife~Canes (Knife)|uncommons~jellyfish~Jellyfish|uncommons~lavagun~Lava (Gun)|uncommons~leaves~Leaves|uncommons~ornaments~Ornaments|uncommons~paws~Paws|uncommons~popsiclegun~Popsicle (Gun)|uncommons~pumpkinpatch~Pumpkin Patch|uncommons~retro~Retro|uncommons~snowman2023~Snowman (2023)|uncommons~snowman2024~Snowman (2024)|uncommons~sodaknife~Soda (Knife)|uncommons~starry~Starry|uncommons~treatsknife~Treats (Knife)|uncommons~turtle~Turtle|uncommons~witchsbrew~Witch\'s Brew|uncommons~wreaths~Wreaths|uncommons~doge~Doge|uncommons~sketch~Sketch|uncommons~aduritegun~Adurite (Gun)|uncommons~aduriteknife~Adurite (Knife)|uncommons~biogun~Biogun|uncommons~blue~Blue|uncommons~bluesteelgun~Bluesteel (Gun)|uncommons~bluesteelknife~Bluesteel (Knife)|uncommons~brush~Brush|uncommons~camogun~Camo (Gun)|uncommons~camoknife~Camo (Knife)|uncommons~caution~Caution|uncommons~cheddar~Cheddar|uncommons~cheesy~Cheesy|uncommons~circuit~Circuit|uncommons~hazmat~Hazmat|uncommons~hive~Hive|uncommons~jigsaw~Jigsaw|uncommons~lucky~Lucky|uncommons~marina~Marina|uncommons~missing~Missing|uncommons~paper~Paper|uncommons~pink~Pink|uncommons~pirate~Pirate|uncommons~red~Red|uncommons~soda~Soda|uncommons~stalker~Stalker|uncommons~tiger~Tiger|uncommons~wanwood~Wanwood|uncommons~wooden~Wooden|uncommons~graffiti~Graffiti|uncommons~hightech~High Tech|commons~defaultknife~Default Knife|commons~defaultgun~Default Gun|commons~glitch1~Glitch1|commons~glitch2~Glitch2|commons~batsknife~Bats (Knife)|commons~giftsknife~Gifts (Knife)|commons~pineknife~Pine (Knife)|commons~ghoulish~Ghoulish|commons~sparkle9~Sparkle9|commons~snowmangun~Snowman Gun|commons~wrappedgun~Wrapped Gun|commons~sparkle10~Sparkle10|commons~sparkle8~Sparkle8|commons~sparkle7~Sparkle7|commons~elfknife~Elf (Knife)|commons~frostedknife~Frosted (Knife)|commons~rip~RIP|commons~snowflakesgun~Snowflakes (Gun)|commons~candycorn2017~CandyCorn 2017|commons~coalknife~Coal (Knife)|commons~sparkle6~Sparkle6|commons~combatii~Combat II|commons~prism~Prism|commons~sparkle4~Sparkle4|commons~phantom~Phantom|commons~ecto~Ecto|commons~skool~Skool|commons~sparkle5~Sparkle5|commons~tailslide~Tailslide|commons~pumpkin2019~Pumpkin (2019)|commons~ollie~Ollie|commons~sidewinder~Sidewinder|commons~webbedgun~Webbed (Gun)|commons~zombie~Zombie|commons~euro~Euro|commons~sketchy~Sketchy|commons~gravegun~Grave (Gun)|commons~slimeknife~Slime (Knife)|commons~candycorn2019~CandyCorn (2019)|commons~mummified~Mummified|commons~alex~Alex|commons~corl~Corl|commons~denis~Denis|commons~sub~Sub|commons~ghosty~Ghosty|commons~sparkle1~Sparkle1|commons~sparkle2~Sparkle2|commons~sparkle3~Sparkle3|commons~asteroid~Asteroid|commons~slimegun~Slime (Gun)|commons~grind~Grind|commons~indy~Indy|commons~elf2018~Elf (2018)|commons~slimy~Slimy|commons~batsgun~Bats (Gun)|commons~graveknife~Grave (Knife)|commons~hauntedgun~Haunted (Gun)|commons~hauntedknife~Haunted (Knife)|commons~bones~Bones|commons~brains~Brains|commons~witch~Witch|commons~2015~2015|commons~blossom~Blossom|commons~bunny~Bunny|commons~carrot~Carrot|commons~choco~Choco|commons~egg~Egg|commons~elfgun~Elf (Gun)|commons~goo~Goo|commons~hearts~Hearts|commons~ornament~Ornament|commons~ornament1~Ornament1|commons~ornament2gun~Ornament2 (Gun)|commons~ornament2knife~Ornament2 (Knife)|commons~passion~Passion|commons~patrick~Patrick|commons~reptile~Reptile|commons~roses~Roses|commons~santagun~Santa (Gun)|commons~santaknife~Santa (Knife)|commons~sweetheart~Sweetheart|commons~tulip~Tulip|commons~valentine~Valentine|commons~infected~Infected|commons~neon~Neon|commons~tnl~TNL|commons~apocalypsegun~Apocalypse (Gun)|commons~apocalypseknife~Apocalypse (Knife)|commons~frostedgun~Frosted (Gun)|commons~infectedgun~Infected (Gun)|commons~infectedknife~Infected (Knife)|commons~bats2020~Bats (2020)|commons~giftsgun~Gifts (Gun)|commons~slashed~Slashed|commons~starry~Starry|commons~webbedknife~Webbed (Knife)|commons~snowflakesknife~Snowflakes (Knife)|commons~toyknife~Toy (Knife)|commons~hunter~Hunter|commons~ribbons~Ribbons|commons~fragilegun~Fragile (Gun)|commons~fragileknife~Fragile (Knife)|commons~rbknife~RB Knife|commons~giftbagknife~Gift Bag (Knife)|commons~pinegun~Pine (Gun)|commons~love2023~Love 2023|commons~cane2021gun~Cane 2021 (Gun)|commons~coal2021knife~Coal 2021 (Knife)|commons~etched~Etched|commons~ornamentsgun~Ornaments (Gun)|commons~scarf~Scarf|commons~candiedknife~Candied (Knife)|commons~moon~Moon|commons~aliens~Aliens|commons~coalgun~Coal (Gun)|commons~cracksgun~Cracks (Gun)|commons~pumpkin2023~Pumpkin (2023)|commons~snowman2022gun~Snowman 2022 (Gun)|commons~vinesknife~Vines (Knife)|commons~webs~Webs|commons~cat~Cat|commons~coal2022gun~Coal 2022 (Gun)|commons~darknessknife~Darkness (Knife)|commons~giftbaggun~Gift Bag (Gun)|commons~penguin~Penguin|commons~reindeer~Reindeer|commons~ribbon~Ribbon|commons~toygun~Toy (Gun)|commons~wavygun~Wavy (Gun)|commons~ghosts2023~Ghosts (2023)|commons~candle~Candle|commons~candycorngun~Candy Corn (Gun)|commons~candycornknife~Candy Corn (Knife)|commons~carrots~Carrots|commons~carvedgun~Carved (Gun)|commons~carvedknife~Carved (Knife)|commons~chick~Chick|commons~coal~Coal|commons~coal2021gun~Coal 2021 (Gun)|commons~elf2017~Elf 2017|commons~frozenknife~Frozen (Knife)|commons~gifts2024~Gifts (2024)|commons~hotchocolate~Hot Chocolate|commons~igloogun~Igloo (Gun)|commons~ornamentsknife~Ornaments (Knife)|commons~present~Present|commons~present2023~Present (2023)|commons~santa~Santa|commons~santa2023~Santa (2023)|commons~watchergun~Watcher (Gun)|commons~batsgun2024~Bats Gun (2024)|commons~candles~Candles|commons~stickersgun~Stickers (Gun)|commons~stickersknife~Stickers (Knife)|commons~wavyknife~Wavy (Knife)|commons~cats~Cats|commons~clownfishknife~Clownfish (Knife)|commons~haunted2025~Haunted (2025)|commons~ufosknife~UFOs (Knife)|commons~candiedgun~Candied (Gun)|commons~cane2021knife~Cane 2021 (Knife)|commons~coal2022knife~Coal 2022 (Knife)|commons~cracksknife~Cracks (Knife)|commons~darknessgun~Darkness (Gun)|commons~giftwrap~Giftwrap|commons~haunted~Haunted|commons~santa2018~Santa (2018)|commons~snowman2018~Snowman (2018)|commons~stockings~Stockings|commons~trees~Trees|commons~watcherknife~Watcher (Knife)|commons~wrappedknife~Wrapped (Knife)|commons~eyeball~Eyeball|commons~leaves~Leaves|commons~snowman2022knife~Snowman 2022 (Knife)|commons~spider2023~Spider (2023)|commons~stripedgun~Striped (Gun)|commons~vinesgun~Vines (Gun)|commons~wood~Wood|commons~balloons~Balloons|commons~batsknife2024~Bats Knife (2024)|commons~bells~Bells|commons~clownfishgun~Clownfish (Gun)|commons~coconut~Coconut|commons~dolphins~Dolphins|commons~elf2023~Elf (2023)|commons~fall~Fall|commons~frozengun~Frozen (Gun)|commons~ghosts2024~Ghosts (2024)|commons~hallowsstickers2022~Hallows Stickers 2022|commons~hearts2026~Hearts (2026)|commons~iglooknife~Igloo (Knife)|commons~lightsgun~Lights (Gun)|commons~lightsknife~Lights (Knife)|commons~peppermintgun~Peppermint (Gun)|commons~peppermintknife~Peppermint (Knife)|commons~plaid~Plaid|commons~sandygun~Sandy (Gun)|commons~skyline~Skyline|commons~snowballgun~Snowball (Gun)|commons~snowballknife~Snowball (Knife)|commons~snowfall~Snowfall|commons~starfishgun~Starfish (Gun)|commons~starfishknife~Starfish (Knife)|commons~stickers~Stickers|commons~stockings2024~Stockings (2024)|commons~strawberriesgun~Strawberries (Gun)|commons~strawberriesknife~Strawberries (Knife)|commons~stripedknife~Striped (Knife)|commons~ufosgun~UFOs (Gun)|commons~xbox~Xbox|commons~clowngun~Clown (Gun)|commons~clownknife~Clown (Knife)|commons~8bit~8Bit|commons~aqua~Aqua|commons~bigkill~Big Kill|commons~bit~Bit|commons~bleached~Bleached|commons~borders~Borders|commons~brown~Brown|commons~cardboard~Cardboard|commons~cherry~Cherry|commons~clan~Clan|commons~cold~Cold|commons~combat~Combat|commons~copper~Copper|commons~eco~Eco|commons~engraved~Engraved|commons~fallout~Fallout|commons~green~Green|commons~hardened~Hardened|commons~hl2~HL2|commons~ice~Ice|commons~infiltrator~Infiltrator|commons~iron~Iron|commons~juice~Juice|commons~leaf~Leaf|commons~linked~Linked|commons~log~Log|commons~loveknife~Love (Knife)|commons~lovely~Lovely|commons~news~News|commons~oily~Oily|commons~orange~Orange|commons~pea~Pea|commons~sandy~Sandy|commons~shaded~Shaded|commons~slate~Slate|commons~splat~Splat|commons~splatter~Splatter|commons~stainless~Stainless|commons~star~Star|commons~static~Static|commons~whiteout~Whiteout|commons~yellow~Yellow|other~mysterykey~Mystery Key|other~boxofbluepapers~Box of Blue Papers|other~boxoffertilizer~Box of Fertilizer|other~boxofgoldpapers~Box of Gold Papers|other~boxofgreenpapers~Box of Green Papers|other~boxofpurplepapers~Box of Purple Papers|other~boxofredpapers~Box of Red Papers|other~boxofultrawrap~Box of Ultra Wrap|other~gifts2015~Gifts 2015|other~snowflakekey~Snowflake Key|other~skeletonkey~Skeleton Key|other~candies2016~Candies (2016)|other~candies2017~Candies (2017)|pets~zombiedog~Zombie Dog|pets~bluepumpkin2018~Blue Pumpkin (2018)|pets~elf2019~Elf (2019)|pets~blackcat~Black Cat|pets~redpumpkin2018~Red Pumpkin (2018)|pets~dogey~Dogey|pets~greenpumpkin2018~Green Pumpkin (2018)|pets~pumpkin2017~Pumpkin (2017)|pets~mrreindeer~Mr. Reindeer|pets~piggy~Piggy|pets~elf~Elf|pets~redpumpkin2020~Red Pumpkin (2020)|pets~3~<3|pets~greenpumpkin2020~Green Pumpkin (2020)|pets~redpumpkin2021~Red Pumpkin (2021)|pets~skully~Skully|pets~fairy~Fairy|pets~nobledragon~Nobledragon|pets~seahorsey~Seahorsey|pets~greenpumpkin2021~Green Pumpkin (2021)|pets~chilly~Chilly|pets~eyeball~Eyeball|pets~greenpumpkin2019~Green Pumpkin (2019)|pets~jetstream~Jetstream|pets~overseereye~Overseer Eye|pets~pengy~Pengy|pets~purplepumpkin2018~Purple Pumpkin (2018)|pets~redpumpkin2019~Red Pumpkin (2019)|pets~reindeer~Reindeer|pets~rudolph~Rudolph|pets~tankie~Tankie|pets~vampirebat~Vampire Bat|pets~mechbug~Mechbug|pets~ufo~UFO|pets~bluepumpkin2020~Blue Pumpkin (2020)|pets~mrsnowman~Mr. Snowman|pets~bluepumpkin2019~Blue Pumpkin (2019)|pets~shadowpumpkin~Shadow Pumpkin|pets~chromafirebat~Chroma Fire Bat|pets~badger~Badger|pets~chromafirebear~Chroma Fire Bear|pets~deathspeaker~Deathspeaker|pets~cfirebunny~C. Fire Bunny|pets~electro~Electro|pets~chromafirecat~Chroma Fire Cat|pets~frostbird~Frostbird|pets~chromafiredog~Chroma Fire Dog|pets~icephoenix~Ice Phoenix|pets~chromafirefox~Chroma Fire Fox|pets~phoenix~Phoenix|pets~chromafirepig~Chroma Fire Pig|pets~sammy~Sammy|pets~skelly~Skelly|pets~steambird~Steambird|pets~traveller~Traveller|pets~firebat~Fire Bat|pets~firebear~Fire Bear|pets~firebunny~Fire Bunny|pets~firecat~Fire Cat|pets~firedog~Fire Dog|pets~firefox~Fire Fox|pets~firepig~Fire Pig|pets~icey~Icey|pets~lilalien~Lil\' Alien|pets~scarecrow~Scarecrow|pets~snowbear~Snowbear|pets~carrotbunny~Carrot Bunny|pets~pumpkin2018~Pumpkin (2018)|pets~teddy~Teddy|pets~bat~Bat|pets~pumpkin2019~Pumpkin (2019)|pets~elitey~Elitey|pets~bear~Bear|pets~santadog~Santa Dog|pets~fox~Fox|pets~pig~Pig|pets~pumpkin2020~Pumpkin (2020)|pets~cat~Cat|pets~dog~Dog|pets~pumpkin2021~Pumpkin (2021)';
+const RAR={ancients:'Ancient',vintages:'Vintage',godlies:'Godly',legendaries:'Legendary',rares:'Rare',uncommons:'Uncommon',commons:'Common',pets:'Pet',other:'Other'};
+const MM2OFF={}; // MM2 offers come from the House price feed (img/prices.json) until real sellers list
+const ITEMS=[
+ {k:'am-frost-dragon',g:'adoptme',n:'Frost Dragon',sub:'Legendary pet',of:[H(15.5,'10 min'),S('PetPantry',17.4,4.9,2210,'15 min')]},
+ {k:'am-mega-frost-dragon',g:'adoptme',n:'Mega Neon Frost Dragon',sub:'Legendary pet',of:[H(62,'10 min'),S('PetPantry',69,4.9,2210,'15 min')]},
+ {k:'am-shadow-dragon',g:'adoptme',n:'Shadow Dragon',sub:'Legendary pet',of:[H(21,'10 min'),S('NeonNest',22.5,4.8,612,'30 min')]},
+ {k:'am-giraffe',g:'adoptme',n:'Giraffe',sub:'Legendary pet',of:[S('NeonNest',8.9,4.8,612,'30 min'),H(8.1,'10 min')]},
+ {k:'rb-valkyrie',g:'roblox',n:'Valkyrie Helm',sub:'Limited, trade delivery',of:[H(118,'15 min'),S('RapRoom',124,4.9,380,'30 min')]},
+ {k:'rb-sparkle-fedora',g:'roblox',n:'Sparkle Time Fedora',sub:'Limited, trade delivery',of:[S('RapRoom',265,4.9,380,'30 min'),H(250,'15 min')]},
+ {k:'rb-clockwork',g:'roblox',n:"Clockwork's Headphones",sub:'Limited, trade delivery',of:[H(140,'15 min')]}
+];
+MM2RAW.split('|').forEach(r=>{const [f,sl,n]=r.split('~');const sub=f==='godlies'&&/^(Chroma |C\. )/.test(n)?'Chroma':RAR[f];ITEMS.push({k:'mm2-'+f+'-'+sl,g:'mm2',n,sub,rar:sub,of:MM2OFF[f+'-'+sl]||[]})});
+ITEMS.forEach(it=>{it.of.forEach((o,i)=>o.id=it.k+'-'+i);it.min=it.of.length?Math.min(...it.of.map(o=>o.p)):null});
+ITEMS.forEach(it=>{const h=it.of.find(o=>o.house);if(h)it.of.forEach(o=>{if(!o.house&&o.p<h.p)o.beat=1})});
+let EXTRA=[];try{EXTRA=JSON.parse(store.get('lw_mm2_extra')||'[]')}catch(e){}
+function addMM2(list){const added=[];for(const x of list){const f=x.folder||x[0],sl=x.slug||x[1],n=x.name||x[2];if(!f||!sl||!n||!RAR[f])continue;const k='mm2-'+f+'-'+sl;if(ITEMS.some(i=>i.k===k))continue;
+  const sub=f==='godlies'&&/^(Chroma |C\. )/.test(n)?'Chroma':RAR[f];ITEMS.push({k,g:'mm2',n,sub,rar:sub,of:[],min:null,isNew:x.added||new Date().toISOString().slice(0,10)});added.push({folder:f,slug:sl,name:n,added:x.added||new Date().toISOString().slice(0,10)})}return added}
+addMM2(EXTRA);
+
+/* ---------- live MM2 pricing ----------
+   Cost = what the House pays on BHOPP. Rivals = cheapest current in-stock price on each other site
+   (Eldorado: cheapest seller with 20+ reviews). The House price is the highest price that still sits
+   under the rivals we choose to beat, and never below cost + minimum markup. Only beaten sites are
+   shown to buyers. House items carry no payment fee. Prices come from img/prices.json, which the
+   cloud checker rewrites every 15 minutes. */
+const PRDEF={minMarkup:10,goodMarkup:25,undercut:1,defMarkup:30};
+let PR=Object.assign({},PRDEF);try{Object.assign(PR,JSON.parse(store.get('lw_price_rules2')||'{}'))}catch(e){}
+let PFEED=null;
+const nk=n=>String(n).toLowerCase().replace(/\(\s*\d{4}\s*\)/g,'').replace(/^c\.\s*/,'chroma ').replace(/[^a-z0-9]/g,'');
+const r2=x=>Math.round(x*100)/100, fl2=x=>Math.floor(x*100+1e-6)/100;
+const PAY=o=>o.nofee?o.p:ALL(o.p);
+const SITE=k=>(PFEED&&PFEED.sites&&PFEED.sites[k])||{name:k,base:''};
+const under=p=>fl2(p-Math.max(0.01,p*PR.undercut/100));
+function quote(cost,comps){
+  const floor=r2(cost*(1+PR.minMarkup/100));
+  if(!comps.length)return{p:r2(cost*(1+PR.defMarkup/100)),st:'nc',beat:[]};
+  const tiers=[...new Set(comps.map(c=>c[1]))].sort((a,b)=>a-b).map(x=>{const p=under(x);return{p,beat:comps.filter(c=>c[1]>p)}}).filter(t=>t.p>=floor&&t.beat.length);
+  if(!tiers.length)return{p:null,st:'pz',beat:[],floor};
+  const hasEl=comps.some(c=>c[0]==='eldorado');
+  let pool=hasEl?tiers.filter(t=>t.beat.some(c=>c[0]==='eldorado')):tiers;if(!pool.length)pool=tiers;
+  const good=pool.filter(t=>t.p>=cost*(1+PR.goodMarkup/100));
+  const t=good.length?good[0]:pool[pool.length-1];   // beat as many sites as possible while profit stays good, else take max profit
+  return{p:t.p,st:t.beat.length===comps.length?'all':'ok',beat:t.beat.slice().sort((a,b)=>a[1]-b[1])};
+}
+function applyPrices(d){
+  if(!d||!d.items)return;PFEED=d;const I=d.items;
+  const have=new Set(ITEMS.filter(i=>i.g==='mm2').map(i=>nk(i.n)));let grew=0;
+  for(const k in I)if(!have.has(k)){const n=I[k].n;const sub=/ set$/i.test(n)?'Set':/^chroma /i.test(n)?'Chroma':I[k].r||'Other';ITEMS.push({k:'mm2-bh-'+k,g:'mm2',n,sub,rar:sub,of:[],min:null});have.add(k);grew++}
+  if(grew&&typeof rebuildImgList==='function')rebuildImgList();
+  ITEMS.filter(i=>i.g==='mm2').forEach(it=>{
+    it.of=it.of.filter(o=>!o.house);const x=I[nk(it.n)];it.cmp=null;it.save=null;
+    if(x){const comps=(x.c||[]).filter(c=>c[1]>0);const q=quote(x.cost,comps);it.cmp={cost:x.cost,bu:x.bu,comps,q};
+      if(q.p!=null)it.of.push({s:HOUSE,p:q.p,r:4.9,c:214,d:'5 min',house:1,nofee:1,id:it.k+'-h'});
+      if(q.p!=null&&q.beat.length){const el=q.beat.find(c=>c[0]==='eldorado');const ref=el||q.beat[0];it.save={site:SITE(ref[0]).name,amt:r2(ref[1]-q.p)}}}
+    it.of.forEach((o,i)=>{if(!o.id)o.id=it.k+'-'+i;o.beat=0});
+    it.min=it.of.length?Math.min(...it.of.map(PAY)):null;
+    const h=it.of.find(o=>o.house);if(h)it.of.forEach(o=>{if(!o.house&&PAY(o)<h.p)o.beat=1});
+  });
+}
+function agoIso(iso){if(!iso)return'unknown';const m=Math.max(0,Math.round((Date.now()-new Date(iso))/60000));return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'}
+function loadPrices(){return fetch('img/prices.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{if(d)applyPrices(d)})}
+setInterval(()=>{loadPrices().then(()=>{if(/^#(p-|g-mm2|pricing)/.test(location.hash))route()})},5*60*1000);   // pick up fresh prices without a reload
+
+/* single listings */
+const L=[];let nid=1;
+const A=(g,cat,t,acc,s,price,r,c,d,prot,f,risk)=>L.push({id:'a'+nid++,g,cat,t,acc,s,p:price,r,c,d,prot,f:f||{},risk,house:s===HOUSE});
+const hp=c=>+(c*MARK).toFixed(2);
+const HYP='Hypixel rules ban account trading. The network can remove ranks or ban the account.';
+A('minecraft','accounts','Java & Bedrock, Play Only','Play Only',HOUSE,5.00,4.9,214,'Instant',3,{Type:'Java & Bedrock'},'You don\'t get the original email, so the previous owner could take the account back. Protected for 3 days.');
+A('minecraft','accounts','Java & Bedrock, Full Access','Full Access',HOUSE,hp(11.3),4.9,214,'Instant',10,{Type:'Java & Bedrock'});
+A('minecraft','accounts','Java & Bedrock with a cape','Full Access',HOUSE,hp(21),4.9,214,'Instant',10,{Type:'Java & Bedrock',Extra:'Cape'});
+A('minecraft','accounts','Java & Bedrock, Hypixel VIP','Full Access',HOUSE,hp(16),4.9,214,'Instant',10,{Type:'Java & Bedrock',Rank:'VIP'},HYP);
+A('minecraft','accounts','Java & Bedrock, Hypixel VIP+','Full Access',HOUSE,hp(22),4.9,214,'Instant',10,{Type:'Java & Bedrock',Rank:'VIP+'},HYP);
+A('minecraft','accounts','Java & Bedrock, Hypixel MVP','Full Access',HOUSE,hp(30),4.9,214,'Instant',10,{Type:'Java & Bedrock',Rank:'MVP'},HYP);
+A('minecraft','accounts','Java & Bedrock, Hypixel MVP+','Full Access',HOUSE,hp(41),4.9,214,'Instant',10,{Type:'Java & Bedrock',Rank:'MVP+'},HYP);
+A('minecraft','accounts','Game Pass account, 2–3 months','Rented',HOUSE,hp(4.2),4.9,214,'Instant','term',{Type:'Game Pass'},'This is a subscription that runs out. Protection covers the whole term, prorated.');
+A('minecraft','accounts','Java & Bedrock, 3-year-old account, MVP+','Full Access','BlockForge',44,4.9,3120,'20 min',10,{Type:'Java & Bedrock',Rank:'MVP+'},HYP);
+A('minecraft','accounts','Java & Bedrock, Full Access, never banned','Full Access','CraftCorner',12.4,4.8,880,'Instant',10,{Type:'Java & Bedrock'});
+A('roblox','accounts','4-letter username account','Full Access',HOUSE,hp(58),4.9,214,'Instant',21,{Type:'Username'});
+A('roblox','accounts','Account with limiteds, RAP 25k+','Full Access',HOUSE,hp(74),4.9,214,'Instant',21,{Type:'Limiteds / RAP'});
+A('roblox','accounts','Alt with customised avatar','Full Access',HOUSE,hp(3.5),4.9,214,'Instant',10,{Type:'Alt'});
+A('hytale','accounts','Hytale account, Standard edition','Full Access',HOUSE,hp(17),4.9,214,'Instant',10,{Edition:'Standard'});
+A('fc26','accounts','EA Sports FC 26, Full Access','Full Access',HOUSE,hp(19),4.9,214,'Instant',10,{Platform:'PC'});
+A('apex','accounts','Ranked-ready account, level 20+','Full Access',HOUSE,hp(7.5),4.9,214,'Instant',10,{Level:'20+'});
+A('discord','giftcards','Nitro 1 month + 2 boosts (promo link)','Code',HOUSE,hp(2.4),4.9,214,'20 min',4,{Length:'1 month'});
+A('discord','giftcards','Nitro 3 months + 2 boosts (promo link)','Code',HOUSE,hp(5.8),4.9,214,'20 min',4,{Length:'3 months'});
+A('discord','accounts','Discord account with email access, phone verified','Full Access',HOUSE,hp(1.6),4.9,214,'Instant',10,{Type:'Phone verified'});
+A('chatgpt','accounts','ChatGPT Plus account, 1 month','Rented',HOUSE,hp(9),4.9,214,'Instant','term',{Length:'1 month'},'OpenAI\'s terms don\'t allow accounts to be shared or resold, so access can end without a refund from OpenAI. This listing is waiting on legal review.');
+
+const CUR=[{id:'c0',s:HOUSE,ppm:0.0060,min:10,stock:2500000,d:'1–15 min',r:4.9,c:214,house:1},{id:'c1',s:'SpawnerSupply',ppm:0.0058,min:50,stock:4697587,d:'1–20 min',r:5.0,c:1639},{id:'c2',s:'AuctionAce',ppm:0.0099,min:10,stock:71,d:'1–20 min',r:4.9,c:611},{id:'c3',s:'BaseBuilders',ppm:0.0120,min:10,stock:9321098,d:'1–20 min',r:5.0,c:1901}];
+const curHouse=CUR.find(c=>c.house);CUR.forEach(c=>{if(!c.house&&c.ppm<curHouse.ppm)c.beat=1});
+
+/* images */
+const IMGC=new Map(),STATIC=new Map();let IDB=null;
+const IMG=k=>IMGC.get(k)||store.get('lw_img_'+k)||STATIC.get(k);
+function loadManifest(){return fetch('img/mm2.json').then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.items)return;const type=String(d.type||'image/webp');
+  for(const k in d.items){try{const bin=atob(String(d.items[k])),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);STATIC.set('p:mm2-'+k,URL.createObjectURL(new Blob([u],{type})))}catch(e){}}if(!STATIC.has('g:mm2')&&STATIC.has('p:mm2-godlies-chromaluger'))STATIC.set('g:mm2',STATIC.get('p:mm2-godlies-chromaluger'))}).catch(()=>{})}
+function idbOpen(){return new Promise(res=>{try{const r=indexedDB.open('lootwyn',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>{IDB=r.result;res()};r.onerror=()=>res()}catch(e){res()}})}
+function idbLoadAll(){return new Promise(res=>{if(!IDB)return res();try{const st=IDB.transaction('img').objectStore('img'),ks=st.getAllKeys(),vs=st.getAll();vs.onsuccess=()=>{ks.result.forEach((k,i)=>IMGC.set(k,URL.createObjectURL(vs.result[i])));res()};vs.onerror=()=>res()}catch(e){res()}})}
+function idbPut(k,blob){return new Promise(res=>{if(!IDB)return res(false);try{const tx=IDB.transaction('img','readwrite');tx.objectStore('img').put(blob,k);tx.oncomplete=()=>{const old=IMGC.get(k);if(old)URL.revokeObjectURL(old);IMGC.set(k,URL.createObjectURL(blob));res(true)};tx.onerror=()=>res(false)}catch(e){res(false)}})}
+const initials=n=>n.split(/[\s,()+&-]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const im=(k,label,cls='')=>{const u=IMG(k);return `<div class="im ${cls}" role="img" aria-label="${esc(label)}">${u?`<img src="${u}" alt="">`:`<span class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg></span>`}</div>`};
+const gIco=g=>im('g:'+g,G[g].n,'ico');
+
+/* shared bits */
+const stars=(r,c)=>`<span class="st">★</span> <b>${r.toFixed(1)}</b> <span>(${c.toLocaleString()})</span>`;
+const accCls={'Full Access':'fa','Play Only':'po','Rented':'rt','Code':''};
+const accAttr=a=>`<span class="at ${accCls[a]||''}">${esc(a)}</span>`;
+const protTxt=p=>p==='term'?'Whole subscription term':p+' days after delivery';
+
+function itemCard(it){return `<a class="ic" href="#p-${it.k}">${im('p:'+it.k,it.n)}<b>${esc(it.n)}</b><small>${it.isNew?'<span class="at new">New</span> ':''}${esc(it.sub)}${it.of.length?` · ${it.of.length} seller${it.of.length>1?'s':''}`:''}</small><div class="pr">${it.of.length?`<span class="from">From, incl. fees</span><span class="price num">${$f(it.min)}</span>${it.save&&it.save.amt>0?`<span class="save">${$f(it.save.amt)} cheaper than ${esc(it.save.site)}</span>`:''}`:'<span class="from">No offers yet</span><span class="sm" style="color:var(--blue)">Sell this item</span>'}</div></a>`}
+function accCard(x){return `<a class="ac" href="#o-${x.id}">${im('l:'+x.id,x.t)}<div class="b"><span class="t">${esc(x.t)}</span><div class="attrs">${accAttr(x.acc)}${Object.values(x.f).map(v=>`<span class="at">${esc(v)}</span>`).join('')}${x.house?'<span class="at house">Sold by Lootwyn</span>':''}</div><div class="sel"><b>${esc(x.s)}</b> ${stars(x.r,x.c)}</div><div class="row"><span class="price num">${$f(ALL(x.p))}</span><span class="dl">${esc(x.d)}</span></div></div></a>`}
+
+/* header */
+$('#gbar').innerHTML=Object.entries(G).map(([k,g])=>`<a href="#g-${k}-${g.cats[0]}" data-g="${k}">${gIco(k)}${esc(g.s)}</a>`).join('');
+$('#quick').innerHTML=[['MM2 items','#g-mm2-items'],['Minecraft accounts','#g-minecraft-accounts'],['Adopt Me pets','#g-adoptme-items'],['Roblox limiteds','#g-roblox-items'],['DonutSMP money','#g-donutsmp-currency'],['Discord Nitro','#g-discord-giftcards']].map(([t,h])=>`<a href="${h}">${t}</a>`).join('');
+function renderHome(){
+  $('#games').innerHTML=Object.entries(G).map(([k,g])=>{const n=ITEMS.filter(i=>i.g===k).reduce((t,i)=>t+i.of.length,0)+L.filter(l=>l.g===k).length+(k==='donutsmp'?CUR.length:0);return `<a class="gt" href="#g-${k}-${g.cats[0]}">${im('g:'+k,g.n)}<div class="t"><b>${esc(g.n)}</b><span>${g.cats.map(c=>CATN[c]).join(', ')} · ${n} offers</span></div></a>`}).join('');
+  $('#popItems').innerHTML=['mm2-ancients-gingerscope','mm2-ancients-harvester','mm2-godlies-chromaluger','am-mega-frost-dragon','rb-valkyrie','mm2-godlies-candy','am-frost-dragon'].map(k=>itemCard(ITEMS.find(i=>i.k===k))).join('');
+  $('#popAcc').innerHTML=[1,2,7,11,17].map(i=>accCard(L[i-1])).join('');
+}
+
+/* search */
+const IDX=[...Object.entries(G).map(([k,g])=>({t:g.n,sub:'Game',h:`#g-${k}-${g.cats[0]}`,k:'g:'+k})),...ITEMS.map(i=>({t:i.n,sub:G[i.g].s+' · '+i.sub,h:'#p-'+i.k,k:'p:'+i.k})),...L.map(l=>({t:l.t,sub:G[l.g].s+' · '+CATN[l.cat],h:'#o-'+l.id,k:'l:'+l.id})),{t:'DonutSMP money',sub:'Currency',h:'#g-donutsmp-currency',k:'g:donutsmp'}];
+const find=q=>{q=q.trim().toLowerCase();return q?IDX.filter(x=>(x.t+' '+x.sub).toLowerCase().includes(q)).slice(0,8):[]};
+let sIdx=-1;
+function showSug(){const r=find($('#q').value);sIdx=-1;$('#sug').style.display=r.length?'block':'none';$('#sug').innerHTML=r.map(x=>`<a href="${x.h}">${im(x.k,x.t,'ico')}<span><b>${esc(x.t)}</b><br><span class="mute sm">${esc(x.sub)}</span></span></a>`).join('')}
+$('#q').oninput=showSug;$('#q').onfocus=showSug;
+$('#q').onkeydown=e=>{const a=$$('#sug a');if(!a.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sIdx=(sIdx+(e.key==='ArrowDown'?1:-1)+a.length)%a.length;a.forEach((x,i)=>x.classList.toggle('on',i===sIdx))}if(e.key==='Enter'){e.preventDefault();location.hash=(a[sIdx]||a[0]).getAttribute('href').slice(1)}if(e.key==='Escape')$('#sug').style.display='none'};
+document.addEventListener('click',e=>{if(!e.target.closest('.search'))$('#sug').style.display='none'});
+$('#hsearch').onsubmit=e=>{e.preventDefault();const r=find($('#hq').value);if(r.length)location.hash=r[0].h.slice(1);else toast('No match yet. You can request a game from the Request page.')};
+
+/* game pages */
+const F={q:'',sort:'rec',acc:new Set(),attr:{}};
+function renderGame(g,cat){
+  const gm=G[g];
+  $('#gTop').innerHTML=`${im('g:'+g,gm.n)}<div><h1 style="margin:0">${esc(gm.n)}</h1><div class="mute sm">${gm.cats.map(c=>CATN[c]).join(' · ')}</div></div>`;
+  $('#gTabs').innerHTML=gm.cats.map(c=>`<a href="#g-${g}-${c}" class="${c===cat?'on':''}">${CATN[c]}</a>`).join('');
+  $$('#gbar a').forEach(a=>a.classList.toggle('on',a.dataset.g===g));
+  if(cat==='items')return renderItems(g);
+  if(cat==='currency')return renderCur();
+  renderListings(g,cat);
+}
+function renderItems(g){
+  const all=ITEMS.filter(i=>i.g===g);let shown=48;
+  const ORD=['Ancient','Vintage','Godly','Chroma','Set','Legendary','Rare','Uncommon','Common','Pet','Other'];const rars=[...new Set(all.map(i=>i.rar).filter(Boolean))].sort((a,b)=>ORD.indexOf(a)-ORD.indexOf(b));F.rar=F.rar||new Set();
+  const byMin=(a,b,d)=>(a.min==null)-(b.min==null)||d*((a.min||0)-(b.min||0));
+  const draw=()=>{let r=all.filter(i=>(!F.q||i.n.toLowerCase().includes(F.q))&&(!F.rar.size||F.rar.has(i.rar)));
+    r.sort(F.sort==='low'?(a,b)=>byMin(a,b,1):F.sort==='high'?(a,b)=>byMin(a,b,-1):F.sort==='az'?(a,b)=>a.n.localeCompare(b.n):(a,b)=>b.of.length-a.of.length||a.n.localeCompare(b.n));
+    $('#ires').innerHTML=r.length?r.slice(0,shown).map(itemCard).join(''):'<p>No items match your search.</p>';
+    $('#icount').textContent=r.length+' items';
+    $('#more').style.display=r.length>shown?'':'none';$('#more').textContent=`Show more (${r.length-shown} left)`;
+    $$('#rchips .chip').forEach(c=>c.setAttribute('aria-pressed',F.rar.has(c.dataset.v)))};
+  $('#gBody').innerHTML=`<div class="bar"><input type="search" id="fq" placeholder="Search ${esc(G[g].s)} items" value="${esc(F.q)}"><select id="fs" aria-label="Sort"><option value="rec">Most sellers</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="az">Name A–Z</option></select><span class="count" id="icount"></span></div>${rars.length>1?`<div class="chips" id="rchips"><span class="mute sm" style="align-self:center;margin-right:4px">Rarity</span>${rars.map(v=>`<button class="chip" data-v="${esc(v)}" aria-pressed="false">${esc(v)}</button>`).join('')}</div>`:''}<div class="igrid" id="ires"></div><div style="text-align:center;margin:18px 0"><button class="btn sec" id="more">Show more</button></div><p class="proto">Prices include the 3.5% + $0.30 payment fee. Items are delivered in-game by trade; we only ask for your username.</p>`;
+  $('#fs').value=F.sort;$('#fq').oninput=e=>{F.q=e.target.value.toLowerCase();shown=48;draw()};$('#fs').onchange=e=>{F.sort=e.target.value;draw()};
+  $('#more').onclick=()=>{shown+=48;draw()};
+  $('#gBody').onclick=e=>{const c=e.target.closest('#rchips .chip');if(!c)return;const v=c.dataset.v;F.rar.has(v)?F.rar.delete(v):F.rar.add(v);shown=48;draw()};
+  draw();
+}
+function renderListings(g,cat){
+  const all=L.filter(l=>l.g===g&&l.cat===cat);
+  const accs=[...new Set(all.map(l=>l.acc))];
+  const keys=[...new Set(all.flatMap(l=>Object.keys(l.f)))];
+  const vals=k=>[...new Set(all.map(l=>l.f[k]).filter(Boolean))];
+  const draw=()=>{
+    let r=all.filter(l=>(!F.q||l.t.toLowerCase().includes(F.q))&&(!F.acc.size||F.acc.has(l.acc))&&Object.entries(F.attr).every(([k,s])=>!s.size||s.has(l.f[k])));
+    r.sort(F.sort==='low'?(a,b)=>a.p-b.p:F.sort==='high'?(a,b)=>b.p-a.p:F.sort==='rated'?(a,b)=>b.r-a.r||b.c-a.c:(a,b)=>(b.r*Math.log(b.c+1)-a.p/40)-(a.r*Math.log(a.c+1)-b.p/40));
+    $('#lres').innerHTML=r.length?r.map(accCard).join(''):'<p>Nothing matches these filters.</p>';
+    $('#lcount').textContent=r.length+' offers';
+    const ap=[...F.acc].map(v=>['acc',v]).concat(Object.entries(F.attr).flatMap(([k,s])=>[...s].map(v=>[k,v])));
+    $('#applied').innerHTML=ap.length?'Filters: '+ap.map(([k,v])=>`<button data-k="${esc(k)}" data-v="${esc(v)}">${esc(v)} ✕</button>`).join('')+' <button data-clear="1">Clear all</button>':'';
+    $$('.chip').forEach(c=>{const k=c.dataset.k,v=c.dataset.v;c.setAttribute('aria-pressed',k==='acc'?F.acc.has(v):!!(F.attr[k]&&F.attr[k].has(v)))});
+  };
+  const chipRow=(label,k,vs)=>vs.length>1?`<div class="chips"><span class="mute sm" style="align-self:center;margin-right:4px">${label}</span>${vs.map(v=>`<button class="chip" data-k="${esc(k)}" data-v="${esc(v)}" aria-pressed="false">${esc(v)}</button>`).join('')}</div>`:'';
+  $('#gBody').innerHTML=`<div class="bar"><input type="search" id="fq" placeholder="Search ${esc(G[g].s)} ${CATN[cat].toLowerCase()}" value="${esc(F.q)}"><select id="fs" aria-label="Sort"><option value="rec">Recommended</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="rated">Best rated</option></select><span class="count" id="lcount"></span></div>
+   ${chipRow('Access','acc',accs)}${keys.map(k=>chipRow(k,k,vals(k))).join('')}<div class="applied" id="applied"></div><div class="agrid" id="lres"></div>
+   <p class="proto">Recommended weighs rating, number of reviews and price. Lootwyn's own listings follow the same rules and are labelled "Sold by Lootwyn".</p>`;
+  $('#fs').value=F.sort;$('#fq').oninput=e=>{F.q=e.target.value.toLowerCase();draw()};$('#fs').onchange=e=>{F.sort=e.target.value;draw()};
+  $('#gBody').onclick=e=>{const c=e.target.closest('.chip,.applied button');if(!c)return;
+    if(c.dataset.clear){F.acc.clear();F.attr={};return draw()}
+    const k=c.dataset.k,v=c.dataset.v,set=k==='acc'?F.acc:(F.attr[k]=F.attr[k]||new Set());set.has(v)?set.delete(v):set.add(v);draw()};
+  draw();
+}
+function renderCur(){
+  const best=[...CUR].sort((a,b)=>a.ppm-b.ppm)[0];
+  $('#gBody').innerHTML=`<div class="op"><div class="main"><div class="box pad"><div class="seller"><div class="av">${esc(initials(best.s))}</div><div><b>${esc(best.s)}</b> ${best.house?'<span class="at house">Sold by Lootwyn</span>':''}<div class="sel">${stars(best.r,best.c)}</div></div></div>
+    <dl class="spec" style="margin-top:14px"><dt>Delivery time</dt><dd>${esc(best.d)}</dd><dt>In stock</dt><dd class="num">${best.stock.toLocaleString()} M</dd><dt>Minimum order</dt><dd class="num">${best.min} M</dd><dt>Delivery method</dt><dd>In-game payment to your username. No password needed.</dd><dt>Protection</dt><dd>3 days after delivery</dd></dl></div>
+    <h2 style="margin-top:22px">All sellers (${CUR.length})</h2><div class="box scroll"><table class="stack"><thead><tr><th>Seller</th><th class="n">In stock</th><th class="n">Min. order</th><th>Delivery</th><th class="n">Price per M</th><th></th></tr></thead><tbody>${[...CUR].sort((a,b)=>a.ppm-b.ppm).map(c=>`<tr class="${c===best?'cur':''}"><td><b>${esc(c.s)}</b> ${c.house?'<span class="at house">Lootwyn</span>':''}${c.beat?' <span class="at beat">Beats Lootwyn price</span>':''}<div class="sel">${stars(c.r,c.c)}</div></td><td class="n num">${c.stock.toLocaleString()} M</td><td class="n num">${c.min} M</td><td>${esc(c.d)}</td><td class="n num"><b>$${c.ppm.toFixed(4)}</b></td><td class="n"><button class="btn sec" data-pick="${c.id}">Select</button></td></tr>`).join('')}</tbody></table></div></div>
+    <div class="buy box pad" id="cbuy"></div></div>`;
+  let cur=best;
+  const drawBuy=()=>{const q=Math.max(cur.min,Math.min(cur.stock,+($('#cq')?$('#cq').value:Math.max(cur.min,100))||cur.min));
+    const sub=q*cur.ppm,fee=FEE(sub);
+    $('#cbuy').innerHTML=`<div class="mute sm">DonutSMP money from <b>${esc(cur.s)}</b></div><div class="num" style="font-size:22px;font-weight:700;margin:4px 0 12px">$${cur.ppm.toFixed(4)} <span class="mute sm">per M</span></div>
+     <label class="sm" for="cq" style="font-weight:600">Amount (M)</label><div class="qty" style="margin:6px 0 4px"><button data-d="-1" aria-label="Less">−</button><input id="cq" inputmode="numeric" value="${q}"><button data-d="1" aria-label="More">+</button></div><div class="mute sm">Min ${cur.min} M · ${cur.stock.toLocaleString()} M in stock</div>
+     <div style="margin-top:12px"><div class="line"><span>Subtotal</span><span class="num">${$f(sub)}</span></div><div class="line"><span>Payment fee (3.5% + $0.30)</span><span class="num">${$f(fee)}</span></div><div class="line tot"><span>Total</span><span class="num">${$f(sub+fee)}</span></div></div>
+     <button class="btn big" id="cadd" style="margin-top:12px">Add to cart</button>
+     <ul class="gl"><li>Money held until your order arrives</li><li>Refund to your original payment method</li><li>A person in support, 24/7</li></ul>`;
+    $('#cq').onchange=drawBuy;$$('#cbuy .qty button').forEach(b=>b.onclick=()=>{$('#cq').value=+$('#cq').value+(+b.dataset.d)*Math.max(10,Math.round(cur.min));drawBuy()});
+    $('#cadd').onclick=()=>addCart({k:'cur-'+cur.id,t:'DonutSMP money, '+q+' M',s:cur.s,p:sub,img:'g:donutsmp'})};
+  $('#gBody').onclick=e=>{const b=e.target.closest('[data-pick]');if(b){cur=CUR.find(c=>c.id===b.dataset.pick);$$('#gBody tr').forEach(tr=>tr.classList.toggle('cur',tr.contains(b)));drawBuy();scrollTo({top:0,behavior:'smooth'})}};
+  drawBuy();
+}
+
+/* offer pages */
+const REV={};
+const revFor=k=>REV[k]||(REV[k]=[{b:'k***9',s:5,t:'Fast and exactly as described.',reply:null},{b:'m***r',s:4,t:'Took about 15 minutes, all good in the end.',reply:'Sorry for the wait, we were restocking. Thanks for your patience!'},{auto:1}]);
+function reviewsHTML(k){return revFor(k).map((r,i)=>r.auto?`<div class="rev auto">Automatic: order completed and the protection period passed with no problems reported. Not written by the buyer.</div>`:
+  `<div class="rev"><div><span class="st">${'★'.repeat(r.s)}</span><span style="color:var(--line)">${'★'.repeat(5-r.s)}</span> <b>${esc(r.b)}</b> <span class="mute sm">· Verified purchase</span></div><div>${esc(r.t)}</div>${r.reply?`<div class="rep"><b>Seller's reply</b>${esc(r.reply)}</div>`:`<form class="rf" data-k="${esc(k)}" data-i="${i}"><input maxlength="1000" placeholder="Seller: reply once, publicly" aria-label="Seller reply"><button class="btn sec">Reply</button></form>`}</div>`).join('')}
+function bindReviews(k,rerender){$$('.rf').forEach(f=>f.onsubmit=e=>{e.preventDefault();const v=f.querySelector('input').value.trim();if(!v)return;revFor(f.dataset.k)[f.dataset.i].reply=v;rerender();toast('Reply posted. You can edit it for 24 hours, then it locks.')})}
+const accText={'Full Access':'You get the game login and the original email, so you can change every detail.','Play Only':'You can log in and play, but the original email is not included.','Rented':'Time-limited access. You don\'t own the account.','Code':'You get a code or link to redeem.'};
+function buyBox(price,acc,addArgs,extra='',nofee=false){
+  const fee=nofee?0:FEE(price);
+  return `<div class="buy box pad"><div class="num" style="font-size:28px;font-weight:800">${$f(price+fee)}</div><div class="mute sm" style="margin-bottom:10px">Total including payment fee</div>
+   <div class="line"><span>Price</span><span class="num">${$f(price)}</span></div><div class="line"><span>Payment fee${nofee?'':' (3.5% + $0.30)'}</span><span class="num">${nofee?'Free':$f(fee)}</span></div>
+   ${extra}${acc&&acc!=='Code'?`<label class="ack"><input type="checkbox" id="ack"> I understand this is a <b>${esc(acc)}</b> account.</label>`:''}
+   <button class="btn big" id="buyNow" ${acc&&acc!=='Code'?'disabled':''}>Buy now</button><button class="btn sec big" id="addC" style="margin-top:8px" ${acc&&acc!=='Code'?'disabled':''}>Add to cart</button>
+   <ul class="gl"><li>Money held until your order arrives</li><li>Refund to your original payment method</li><li>A person in support, 24/7</li></ul></div>`;
+}
+function bindBuy(add){const a=$('#ack');if(a)a.onchange=()=>{$('#buyNow').disabled=$('#addC').disabled=!a.checked};$('#addC').onclick=()=>addCart(add);$('#buyNow').onclick=()=>{addCart(add);location.hash='cart'}}
+function cmpHTML(it,offers){
+  const c=it.cmp;if(!c||!c.q||c.q.p==null||!c.q.beat.length)return '';
+  const best=offers[0];const rows=[];
+  offers.forEach(o=>rows.push(`<tr class="${o===best?'us':''}"><td><span class="src">Lootwyn</span><br><b>${esc(o.s)}</b> ${o.house?'<span class="at house">House</span>':''}</td><td class="sm mute">${o.house?'Stocked by us, no payment fee':'Lootwyn seller'} · ${esc(o.d)}</td><td class="n num"><b>${$f(PAY(o))}</b></td><td></td></tr>`));
+  c.q.beat.forEach(x=>{const S=SITE(x[0]);rows.push(`<tr><td><span class="src">${esc(S.name)}</span><br><b>${esc(x[3]||'Cheapest offer')}</b></td><td class="sm mute">${esc(x[4]||'Cheapest in stock')}</td><td class="n num">${$f(x[1])}</td><td class="n"><a class="btn sec" href="${esc(S.base+x[2])}" target="_blank" rel="noopener noreferrer">Check ↗</a></td></tr>`)});
+  const lo=c.q.beat[0],save=r2(lo[1]-PAY(best));
+  return `<h2 style="margin-top:22px">Price check</h2><div class="box scroll cmpbox" style="margin-top:8px"><table><thead><tr><th>Where</th><th>Seller</th><th class="n">Price</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table>
+   ${save>0?`<div class="save">You pay ${$f(PAY(best))} here: ${$f(save)} (${Math.round(save/lo[1]*100)}%) less than the cheapest of these.</div>`:''}
+   <div class="note">Their prices are the cheapest in-stock offer on each site, in US dollars, checked ${agoIso(PFEED&&PFEED.updated)}. On Eldorado we only count sellers with 20+ reviews. Some sites show your local currency, and prices can move between checks.</div></div>`;
+}
+function renderProduct(k){
+  const it=ITEMS.find(i=>i.k===k);if(!it)return notFound();
+  const offers=[...it.of].sort((a,b)=>a.p-b.p);let sel=offers[0];
+  if(!sel){$('#oBody').innerHTML=`<div class="crumb"><a href="#home">Home</a> › <a href="#g-${it.g}-items">${esc(G[it.g].n)}</a> › ${esc(it.n)}</div><div class="op"><div class="main"><div class="box pad ptop" style="display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:18px;align-items:start">${im('p:'+it.k,it.n)}<div><h1>${esc(it.n)}</h1><div class="mute">${esc(G[it.g].n)} · ${esc(it.sub)}</div><p style="margin-top:14px">Nobody is selling this item right now.</p></div></div></div><div class="buy box pad"><b>Have this item?</b><p class="mute sm">List it and you'll be the only seller on this page.</p><a class="btn big" href="#sell">Start selling</a></div></div>`;return}
+  const draw=()=>{
+   $('#oBody').innerHTML=`<div class="crumb"><a href="#home">Home</a> › <a href="#g-${it.g}-items">${esc(G[it.g].n)}</a> › ${esc(it.n)}</div>
+   <div class="op"><div class="main">
+     <div class="box pad ptop" style="display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:18px;align-items:start">${im('p:'+it.k,it.n)}<div><h1>${esc(it.n)}</h1><div class="mute">${esc(G[it.g].n)} · ${esc(it.sub)}</div>
+      <dl class="spec" style="margin-top:14px"><dt>Seller</dt><dd><b>${esc(sel.s)}</b> ${sel.house?'<span class="at house">Sold by Lootwyn</span>':''}${sel.beat?' <span class="at beat">Beats Lootwyn price</span>':''}</dd><dt>Rating</dt><dd>${stars(sel.r,sel.c)}</dd><dt>Delivery</dt><dd>Usually within ${esc(sel.d)}, by in-game trade</dd><dt>We need</dt><dd>Your username only</dd><dt>Protection</dt><dd>3 days after delivery</dd></dl></div></div>
+     ${cmpHTML(it,offers)}
+     <h2 style="margin-top:22px">Sellers (${offers.length})</h2>
+     <div class="box scroll"><table class="stack"><thead><tr><th>Seller</th><th>Delivery</th><th class="n">Price incl. fees</th><th></th></tr></thead><tbody>${offers.map(o=>`<tr class="${o===sel?'cur':''}"><td><b>${esc(o.s)}</b> ${o.house?'<span class="at house">Lootwyn</span>':''}${o.beat?' <span class="at beat">Beats Lootwyn price</span>':''}<div class="sel">${stars(o.r,o.c)}</div></td><td>${esc(o.d)}</td><td class="n num"><b>${$f(PAY(o))}</b></td><td class="n">${o===sel?'<span class="mute sm">Selected</span>':`<button class="btn sec" data-o="${o.id}">Select</button>`}</td></tr>`).join('')}</tbody></table></div>
+     <h2 style="margin-top:22px">Reviews of ${esc(sel.s)}</h2><div class="box pad" style="padding-top:0;padding-bottom:0">${reviewsHTML(sel.id)}</div>
+   </div>${buyBox(sel.p,null,{k:sel.id,t:it.n,s:sel.s,p:sel.p,img:'p:'+it.k,nofee:sel.nofee||0},'',!!sel.nofee)}</div>`;
+   bindBuy({k:sel.id,t:it.n,s:sel.s,p:sel.p,img:'p:'+it.k,nofee:sel.nofee||0});bindReviews(sel.id,draw);
+   $$('[data-o]').forEach(b=>b.onclick=()=>{sel=offers.find(o=>o.id===b.dataset.o);draw()});
+  };draw();
+}
+function renderListing(id){
+  const x=L.find(l=>l.id===id);if(!x)return notFound();
+  const draw=()=>{
+   $('#oBody').innerHTML=`<div class="crumb"><a href="#home">Home</a> › <a href="#g-${x.g}-${x.cat}">${esc(G[x.g].n)} ${CATN[x.cat].toLowerCase()}</a> › ${esc(x.t)}</div>
+   <div class="op"><div class="main">
+     <div class="box pad">${im('l:'+x.id,x.t)}<h1 style="margin-top:16px">${esc(x.t)}</h1><div class="attrs" style="margin-bottom:14px">${accAttr(x.acc)}${Object.values(x.f).map(v=>`<span class="at">${esc(v)}</span>`).join('')}${x.house?'<span class="at house">Sold by Lootwyn</span>':''}</div>
+      <dl class="spec"><dt>Access</dt><dd>${esc(accText[x.acc])}</dd><dt>Delivery</dt><dd>${esc(x.d)}</dd><dt>Protection</dt><dd>${protTxt(x.prot)}</dd>${Object.entries(x.f).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}${x.house?`<dt>Pricing</dt><dd>${x.p===5?'Fixed price':'Supplier cost plus 15%'}</dd>`:''}</dl>
+      ${x.risk?`<div class="notice">${esc(x.risk)}</div>`:''}
+      <div class="notice">Some game publishers don't allow accounts or items to be sold for real money and may restrict them. Protection doesn't cover bans caused by the buyer's own actions.</div></div>
+     <div class="box pad" style="margin-top:16px"><div class="seller"><div class="av">${esc(initials(x.s))}</div><div><b>${esc(x.s)}</b><div class="sel">${stars(x.r,x.c)} · Recovery rate 0.4% · Replies in about 3 min</div></div></div></div>
+     <h2 style="margin-top:22px">Reviews</h2><div class="box pad" style="padding-top:0;padding-bottom:0">${reviewsHTML(x.id)}</div>
+   </div>${buyBox(x.p,x.acc,null)}</div>`;
+   bindBuy({k:x.id,t:x.t,s:x.s,p:x.p,img:'l:'+x.id});bindReviews(x.id,draw);
+  };draw();
+}
+function notFound(){$('#oBody').innerHTML='<div class="sec"><h1>That page doesn\'t exist</h1><a href="#home">Back to the store</a></div>'}
+
+/* cart */
+let CART=[];try{CART=JSON.parse(store.get('lw_cart')||'[]')}catch(e){}
+const saveCart=()=>{store.set('lw_cart',JSON.stringify(CART));const c=$('#cc');c.textContent=CART.length||'';CART.length?c.removeAttribute('data-z'):c.setAttribute('data-z','')};
+function addCart(x){CART.push(x);saveCart();toast('Added to cart')}
+function renderCart(){
+  if(!CART.length){$('#cartBody').innerHTML='<h1>Your cart is empty</h1><p><a href="#home">Keep shopping</a></p>';return}
+  const sub=CART.reduce((s,x)=>s+x.p,0),fee=CART.reduce((s,x)=>s+(x.nofee?0:FEE(x.p)),0);
+  $('#cartBody').innerHTML=`<h1>Cart</h1><div class="op" style="padding-top:0"><div class="box">${CART.map((x,i)=>`<div style="display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)">${im(x.img,x.t,'ico').replace('class="im ico"','class="im" style="width:56px;height:56px;border-radius:6px"')}<div style="flex:1"><b>${esc(x.t)}</b><div class="mute sm">Seller: ${esc(x.s)}</div></div><span class="num"><b>${$f(x.p)}</b></span><button class="btn sec" data-rm="${i}" aria-label="Remove">Remove</button></div>`).join('')}</div>
+   <div class="buy box pad"><div class="line"><span>Items</span><span class="num">${$f(sub)}</span></div><div class="line"><span>Payment fees</span><span class="num">${$f(fee)}</span></div><div class="line tot"><span>Total</span><span class="num">${$f(sub+fee)}</span></div><button class="btn big" id="checkout" style="margin-top:12px">Place order</button><p class="proto">Prototype: no payment is taken. Placing the order opens the order page with seller chat.</p></div></div>`;
+  $$('[data-rm]').forEach(b=>b.onclick=()=>{CART.splice(+b.dataset.rm,1);saveCart();renderCart()});
+  $('#checkout').onclick=placeOrders;
+}
+
+/* sell calculator */
+const RANKS=[['Bronze',6.5,'Verified ID and a first sale'],['Silver',5.5,'50 orders, 97%+ positive, under 2% disputes'],['Gold',4.5,'250 orders, 98%+ positive, delivery on time 95% of the time'],['Diamond',3.5,'1,000 orders, 98.5%+ positive, under 1% recovered accounts'],['Legend',2.5,'3,000 orders, 99%+ positive, under 0.5% disputes']];
+$('#ranks').innerHTML=RANKS.map(r=>`<tr><td>${r[0]}</td><td class="n num">${r[1]}%</td><td class="n num">${r[1]+2}%</td><td>${r[2]}</td></tr>`).join('');
+function calc(){const a=Math.max(0,+$('#amt').value||0),c=$('#cat').value,rk=+$('#rank').value;
+  const us=a*(1-(c==='cur'?rk:rk+2)/100)*.99,eld=Math.max(0,a*(1-(c==='cur'?.05:c==='rbx'?.15:.10))*.96-2),g2g=a*(1-(c==='cur'?.0999:.1299)),pa=Math.max(0,(a*(1-(c==='cur'?.0999:.1299))-.99)*.97);
+  const rows=[['Lootwyn',us],['Eldorado',eld],['G2G, before cash-out',g2g],['PlayerAuctions',pa]],mx=Math.max(...rows.map(r=>r[1]),1);
+  $('#usNet').textContent=$f(us);$('#usLine').textContent=`${$f(us-eld)} more than Eldorado on this sale`;
+  $('#bars').innerHTML=rows.map((r,i)=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:14.5px"><span>${r[0]}</span><b class="num">${$f(r[1])}</b></div><div class="pb"><i style="width:${(r[1]/mx*100).toFixed(1)}%;${i?'background:var(--mute)':''}"></i></div></div>`).join('')}
+['#amt','#cat','#rank'].forEach(s=>$(s).oninput=calc);
+
+/* support */
+$('#tForm').onsubmit=e=>{e.preventDefault();const n='TCK-'+(10000+Math.floor(Math.random()*89999));$('#tl').insertAdjacentHTML('afterbegin',`<li><span class="dot">✓</span><div><b>${n} received</b><div class="mute sm">${esc($('#tType').value)}${$('#tOrd').value?' · '+esc($('#tOrd').value):''}. On the live site an agent would pick this up here.</div></div></li>`);e.target.reset();toast(n+' created (prototype: not sent anywhere).')};
+
+/* requests */
+let REQ=[{g:'Blox Fruits',c:'Items',v:14,s:4},{g:'Pet Simulator 99',c:'Items',v:7,s:2},{g:'Grow a Garden',c:'Currency',v:3,s:1}],voted={};
+try{const s=JSON.parse(store.get('lw_req')||'null');if(s){REQ=s.REQ;voted=s.voted}}catch(e){}
+const saveReq=()=>store.set('lw_req',JSON.stringify({REQ,voted}));
+function renderReq(){$('#reqList').innerHTML=REQ.map((r,i)=>{const ok=r.v>=10&&r.s>=3;return `<div class="box pad" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(r.g)}</b><span class="mute sm">${esc(r.c)}</span></div><div class="mute sm" style="margin:4px 0 8px">${ok?'In review: checking the publisher\'s rules':'Collecting votes'}</div><div class="pb"><i style="width:${Math.min(100,r.v*10)}%"></i></div><div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap"><span class="sm">${r.v}/10 votes · ${r.s}/3 sellers</span><button class="btn sec" data-v="${i}" ${voted[r.g]?'disabled':''}>${voted[r.g]?'Voted':'Vote'}</button><button class="btn sec" data-c="${i}">I'd sell this</button></div></div>`}).join('')}
+$('#reqList').onclick=e=>{const v=e.target.dataset.v,c=e.target.dataset.c;if(v!==undefined){REQ[v].v++;voted[REQ[v].g]=1}if(c!==undefined){REQ[c].s++;toast('Thanks. We\'ll let you know when it opens.')}if(v!==undefined||c!==undefined){saveReq();renderReq()}};
+$('#reqForm').onsubmit=e=>{e.preventDefault();const g=$('#rGame').value.trim();if(!g)return;REQ.unshift({g,c:$('#rCat').value,v:1,s:1});voted[g]=1;saveReq();renderReq();e.target.reset();toast('Request added.')};
+
+/* wallet */
+$('#ledger').innerHTML=[['2 Dec 2026','Sale: Chroma Luger, after 4.5% Gold rate','ORD-88412','+$16.43'],['2 Dec 2026','On hold: order still in its 3-day protection period. Released 5 Dec','ORD-88412','$16.43 held'],['1 Dec 2026','Withdrawal to Payoneer, 1.0% fee','PAY-2291','−$300.00'],['28 Nov 2026','Refund to buyer: delivery missed the 60-minute deadline','DSP-1043 (you can appeal)','−$7.20'],['27 Nov 2026','Chargeback covered by Lootwyn: your delivery proof was accepted','CB-0091','$0.00']].map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="n num">${r[3]}</td></tr>`).join('');
+
+/* images admin */
+let IMGLIST=[...Object.entries(G).map(([k,g])=>['g:'+k,g.n,'Game']),...ITEMS.map(i=>['p:'+i.k,i.n,G[i.g].s+(i.rar?' · '+i.rar:' item')]),...L.map(l=>['l:'+l.id,l.t,G[l.g].s+' listing'])];
+let imgQ='',imgShown=60;
+function renderImages(){const q=imgQ.toLowerCase(),miss=$('#imgMiss')&&$('#imgMiss').checked;
+  const r=IMGLIST.filter(([k,n,t])=>(!q||(n+' '+t).toLowerCase().includes(q))&&(!miss||!IMG(k)));
+  const have=IMGLIST.filter(([k])=>IMG(k)).length;
+  $('#imgStat').textContent=`${have} of ${IMGLIST.length} have an image · showing ${Math.min(r.length,imgShown)} of ${r.length}`;
+  $('#imgRows').innerHTML=r.slice(0,imgShown).map(([k,n,t])=>`<tr><td>${im(k,n).replace('class="im "','class="im" style="width:52px;height:52px;border-radius:6px"')}</td><td>${esc(n)}</td><td class="mute">${esc(t)}</td><td><input type="file" accept="image/png,image/jpeg,image/webp" data-k="${esc(k)}"></td></tr>`).join('');
+  $('#imgMore').style.display=r.length>imgShown?'':'none'}
+const refreshBar=()=>{$('#gbar').innerHTML=Object.entries(G).map(([gk,g])=>`<a href="#g-${gk}-${g.cats[0]}" data-g="${gk}">${gIco(gk)}${esc(g.s)}</a>`).join('')};
+function shrink(file){return new Promise(res=>{if(file.size<=400*1024)return res(file);const u=URL.createObjectURL(file),img=new Image();img.onload=()=>{const sc=Math.min(1,400/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b||file),'image/png')};img.onerror=()=>{URL.revokeObjectURL(u);res(null)};img.src=u})}
+async function saveImg(k,file){const b=await shrink(file);if(!b)return false;if(await idbPut(k,b))return true;
+  return await new Promise(res=>{const r=new FileReader();r.onload=()=>res(store.set('lw_img_'+k,r.result));r.onerror=()=>res(false);r.readAsDataURL(b)})}
+$('#imgRows').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(await saveImg(e.target.dataset.k,f)){renderImages();refreshBar();toast('Image saved')}else toast('Couldn\'t save this image.')};
+const norm=t=>t.toLowerCase().replace(/\.[a-z0-9]+$/,'').replace(/[_\- ]?(19|20)\d\d$/,'').replace(/[^a-z0-9]/g,'');
+let KEYS=new Set(IMGLIST.map(x=>x[0]));
+function rebuildImgList(){IMGLIST=[...Object.entries(G).map(([k,g])=>['g:'+k,g.n,'Game']),...ITEMS.map(i=>['p:'+i.k,i.n,G[i.g].s+(i.rar?' · '+i.rar:' item')]),...L.map(l=>['l:'+l.id,l.t,G[l.g].s+' listing'])];KEYS=new Set(IMGLIST.map(x=>x[0]))}
+$('#bulk').onchange=async e=>{let files=[...e.target.files];const hit=[],miss=[];let done=0,newItems=[];
+  for(const f of files.filter(f=>/\.json$/i.test(f.name))){try{const d=JSON.parse(await f.text());const list=Array.isArray(d)?d:(d.items||[]);const a=addMM2(list);if(a.length){EXTRA=EXTRA.concat(a);store.set('lw_mm2_extra',JSON.stringify(EXTRA));newItems=newItems.concat(a)}hit.push(f.name+' (catalogue)')}catch(err){miss.push(f.name+' (not a valid catalogue file)')}}
+  if(newItems.length)rebuildImgList();
+  files=files.filter(f=>!/\.json$/i.test(f.name));
+  for(const f of files){const base=f.name.replace(/\.[a-z0-9]+$/i,'').toLowerCase();
+    let m=KEYS.has('p:'+base)?IMGLIST.filter(x=>x[0]==='p:'+base):[];
+    if(!m.length){const n=norm(f.name);m=IMGLIST.filter(([k,name])=>norm(name)===n||norm(name).replace(/^(javabedrock|minecraft)/,'')===n)}
+    if(m.length){let ok=true;for(const [k] of m)ok=(await saveImg(k,f))&&ok;ok?hit.push(f.name):miss.push(f.name+' (could not save)')}else miss.push(f.name);
+    if(++done%25===0)$('#bulkRes').textContent=`Working… ${done} of ${files.length}`}
+  renderImages();refreshBar();
+  $('#bulkRes').innerHTML=`${newItems.length?`<b>${newItems.length} new MM2 item${newItems.length>1?'s':''} added:</b> ${newItems.slice(0,20).map(x=>esc(x.name)).join(', ')}${newItems.length>20?'…':''}<br><br>`:''}<b>${hit.filter(h=>!h.endsWith('(catalogue)')).length} of ${files.length} images matched and saved.</b>${miss.length?`<br><br><b>${miss.length} not matched:</b><br>`+miss.slice(0,50).map(esc).join('<br>')+(miss.length>50?'<br>…':''):''}`;e.target.value=''};
+/* orders, chat and activity */
+let ORD=[],ACT=[];try{ORD=JSON.parse(store.get('lw_orders')||'[]');ACT=JSON.parse(store.get('lw_act')||'[]')}catch(e){}
+const now=()=>Date.now();
+const ago=t=>{const s=(now()-t)/1000;return s<60?'just now':s<3600?Math.floor(s/60)+' min ago':s<86400?Math.floor(s/3600)+' h ago':Math.floor(s/86400)+' d ago'};
+const saveOrd=()=>store.set('lw_orders',JSON.stringify(ORD));
+const saveAct=()=>{store.set('lw_act',JSON.stringify(ACT.slice(0,100)));drawAct()};
+function addAct(type,side,text,href){ACT.unshift({id:'x'+now()+Math.random().toString(36).slice(2,6),type,side,text,href,t:now(),read:false});saveAct()}
+const ICO={order:'<path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/>',msg:'<path d="M4 5h16v11H9l-5 4z"/>',delivered:'<path d="M5 12l4 4 10-10"/>',completed:'<path d="M5 12l4 4 10-10"/>',dispute:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>',payout:'<path d="M12 3v18M16 7H10a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6H7"/>'};
+const ic=t=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[t]||ICO.order}</svg>`;
+let actTab='all';
+function drawAct(){const n=ACT.filter(a=>!a.read).length,b=$('#actn');b.textContent=n>99?'99+':n||'';n?b.removeAttribute('data-z'):b.setAttribute('data-z','');
+  const list=ACT.filter(a=>actTab==='all'||a.side===actTab);
+  $('#alist').innerHTML=list.length?list.slice(0,40).map(a=>`<a class="aitem ${a.read?'':'unread'}" href="${esc(a.href)}" data-id="${a.id}"><span class="aic t-${a.type}">${ic(a.type)}</span><span>${esc(a.text)}<span class="mute sm">${a.side==='buy'?'Buying':'Selling'} · ${ago(a.t)}</span></span></a>`).join(''):'<div class="aempty"><b style="color:var(--ink)">No activity yet</b><br>New orders, messages, deliveries and disputes will appear here the moment they happen.</div>'}
+const panel=$('#apanel');
+$('#actb').onclick=e=>{e.stopPropagation();const on=!panel.classList.contains('on');panel.classList.toggle('on',on);$('#actb').setAttribute('aria-expanded',on);if(on)drawAct()};
+$('#aclose').onclick=()=>panel.classList.remove('on');
+$('#atabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;actTab=b.dataset.t;$$('#atabs button').forEach(x=>x.classList.toggle('on',x===b));drawAct()};
+$('#alist').onclick=e=>{const a=e.target.closest('.aitem');if(!a)return;const x=ACT.find(y=>y.id===a.dataset.id);if(x){x.read=true;saveAct()}panel.classList.remove('on')};
+$('#aread').onclick=e=>{e.preventDefault();ACT.forEach(a=>a.read=true);saveAct()};
+document.addEventListener('click',e=>{if(!e.target.closest('.actw'))panel.classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')panel.classList.remove('on')});
+
+const ST={paid:['Waiting for delivery','#b45309'],delivered:['Delivered, please check','#1a56db'],completed:['Completed','#0b7a3e'],disputed:['In dispute','#b91c1c']};
+const pill=st=>`<span class="pill" style="color:${ST[st][1]}">${ST[st][0]}</span>`;
+const oid=()=>'ORD-'+(10000+Math.floor(Math.random()*89999));
+const tm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+function seedOrders(){if(store.get('lw_seeded'))return;store.set('lw_seeded','1');const t=now();
+  ORD.push({id:'ORD-88412',role:'sell',other:'m***r',items:[{t:'Chroma Luger',p:17.2,img:'p:mm2-godlies-chromaluger'}],status:'paid',created:t-26*6e4,prot:3,
+    msgs:[{f:'sys',x:'Order paid. Lootwyn is holding the money until delivery is confirmed.',t:t-26*6e4},{f:'them',x:'hi, my roblox username is m4rtyr_11, im in the lobby now',t:t-24*6e4}]});
+  ORD.push({id:'ORD-87990',role:'buy',other:'PetPantry',items:[{t:'Frost Dragon',p:17.4,img:'p:am-frost-dragon'}],status:'delivered',created:t-2*864e5,prot:3,
+    msgs:[{f:'sys',x:'Order paid. Lootwyn is holding the money until delivery is confirmed.',t:t-2*864e5},{f:'them',x:'Hi! Send me your username and I\'ll invite you to a trade.',t:t-2*864e5+6e4},{f:'me',x:'its ayad_dev',t:t-2*864e5+12e4},{f:'them',x:'Trade sent and done. Enjoy the dragon!',t:t-2*864e5+5*6e4},{f:'sys',x:'PetPantry marked this order as delivered. You have 3 days to check it before it completes automatically.',t:t-2*864e5+5*6e4}]});
+  saveOrd();
+  ACT.push({id:'s1',type:'msg',side:'sell',text:'m***r sent a message on ORD-88412',href:'#ord-ORD-88412',t:t-24*6e4,read:false});
+  ACT.push({id:'s2',type:'order',side:'sell',text:'New order ORD-88412: Chroma Luger, $17.20',href:'#ord-ORD-88412',t:t-26*6e4,read:false});
+  ACT.push({id:'s3',type:'delivered',side:'buy',text:'PetPantry delivered ORD-87990 (Frost Dragon). Check it within 3 days.',href:'#ord-ORD-87990',t:t-2*864e5+5*6e4,read:true});
+  saveAct()}
+function placeOrders(){if(!CART.length)return;const by={};CART.forEach(x=>(by[x.s]=by[x.s]||[]).push(x));const ids=[];
+  for(const [seller,items] of Object.entries(by)){const id=oid();ids.push(id);
+    ORD.unshift({id,role:'buy',other:seller,items:items.map(i=>({t:i.t,p:i.p,img:i.img,nofee:i.nofee||0})),status:'paid',created:now(),prot:3,msgs:[{f:'sys',x:'Order paid. Lootwyn is holding the money until delivery is confirmed. Keep all chat here so you stay protected.',t:now()}]});
+    addAct('order','buy',`Order ${id} placed with ${seller}`,'#ord-'+id)}
+  saveOrd();CART=[];saveCart();location.hash=ids.length===1?'ord-'+ids[0]:'orders';
+  ids.forEach((id,i)=>setTimeout(()=>{const o=ORD.find(x=>x.id===id);if(!o)return;o.msgs.push({f:'them',x:'Hi, thanks for your order! What\'s your in-game username? I\'ll send the trade right away.',t:now()});saveOrd();addAct('msg','buy',`${o.other} sent a message on ${id}`,'#ord-'+id);if(location.hash==='#ord-'+id)renderOrder(id)},2500+i*800))}
+let oTab='buy';
+function renderOrders(){$$('#otabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===oTab));
+  const list=ORD.filter(o=>o.role===oTab);
+  $('#olist').innerHTML=list.length?list.map(o=>{const tot=o.items.reduce((s,i)=>s+i.p,0);return `<a href="#ord-${o.id}">${im(o.items[0].img,o.items[0].t).replace('class="im "','class="im" style="width:56px;height:56px;border-radius:6px"')}<span><b>${esc(o.items.map(i=>i.t).join(', '))}</b><span class="mute sm" style="display:block">${o.id} · ${oTab==='buy'?'Seller':'Buyer'}: ${esc(o.other)} · ${ago(o.created)}</span></span><span style="text-align:right">${pill(o.status)}<span class="num" style="display:block;margin-top:4px;font-weight:700">${$f(tot)}</span></span></a>`}).join(''):`<div class="aempty">${oTab==='buy'?'You haven\'t bought anything yet.':'No sales yet.'}</div>`}
+$('#otabs').onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();oTab=a.dataset.t;renderOrders()};
+const OFF=/(discord|telegram|t\.me|whats ?app|skype|snapchat|instagram|paypal\.me|cash ?app|[a-z0-9._-]+@[a-z0-9-]+\.[a-z]{2,}|\+?\d[\d\s-]{8,}\d)/ig;
+const SECRET=/(password|passcode|2fa|two.?factor|backup code|cookie|roblosecurity)/i;
+function sendMsg(o,text){let x=text.trim();if(!x)return;const hid=OFF.test(x);OFF.lastIndex=0;if(hid)x=x.replace(OFF,'[hidden]');
+  o.msgs.push({f:'me',x,t:now()});
+  if(hid)o.msgs.push({f:'sys',x:'We hid contact details from that message. Deals moved off Lootwyn aren\'t covered by buyer or seller protection.',t:now()});
+  if(SECRET.test(text))o.msgs.push({f:'sys',x:'Never share passwords, cookies or 2FA codes. Lootwyn staff and real sellers will never ask for them.',t:now()});
+  saveOrd();renderOrder(o.id);
+  if(o.role==='buy'&&!o.replied&&o.status==='paid'){o.replied=1;setTimeout(()=>{o.msgs.push({f:'them',x:'Got it, sending the trade request now. Please accept it in-game.',t:now()});setTimeout(()=>{o.status='delivered';o.msgs.push({f:'sys',x:`${o.other} marked this order as delivered. You have ${o.prot} days to check it before it completes automatically.`,t:now()});saveOrd();addAct('delivered','buy',`${o.other} delivered ${o.id}. Check it within ${o.prot} days.`,'#ord-'+o.id);if(location.hash==='#ord-'+o.id)renderOrder(o.id)},2500);saveOrd();addAct('msg','buy',`${o.other} sent a message on ${o.id}`,'#ord-'+o.id);if(location.hash==='#ord-'+o.id)renderOrder(o.id)},2000)}}
+function renderOrder(id){const o=ORD.find(x=>x.id===id);if(!o){$('#ordBody').innerHTML='<div class="sec"><h1>Order not found</h1><a href="#orders">Back to orders</a></div>';return}
+  const tot=o.items.reduce((s,i)=>s+i.p,0),fee=o.role==='buy'?o.items.reduce((s,i)=>s+(i.nofee?0:FEE(i.p)),0):0,steps=['paid','delivered','completed'],si=o.status==='disputed'?1:steps.indexOf(o.status);
+  const acts=o.role==='buy'?(o.status==='paid'?`<button class="btn sec big" id="oDisp">Open a dispute</button>`:o.status==='delivered'?`<button class="btn big" id="oConf">Confirm I received it</button><button class="btn sec big" id="oDisp" style="margin-top:8px">Something's wrong: open a dispute</button>`:o.status==='disputed'?`<div class="notice">Support has this case. Add evidence in the chat; both sides will get a written decision.</div>`:`<div class="mute sm">Completed. Thanks for buying on Lootwyn.</div>`)
+    :(o.status==='paid'?`<button class="btn big" id="oDeliv">Mark as delivered</button><button class="btn sec big" id="oDisp" style="margin-top:8px">Report a problem with this buyer</button>`:o.status==='delivered'?`<div class="mute sm">Waiting for the buyer to confirm. It completes automatically after the ${o.prot}-day protection period, then the money moves to your balance.</div>`:o.status==='disputed'?`<div class="notice">Support has this case. Your chat history and delivery logs are already attached.</div>`:`<div class="mute sm">Completed. ${$f(tot*0.955)} added to your balance.</div>`);
+  $('#ordBody').innerHTML=`<div class="crumb"><a href="#orders">Orders</a> › ${o.id}</div>
+  <div class="op"><div class="main"><div class="box chat"><div class="ahead"><div><b>Chat with ${esc(o.other)}</b><span class="live"><i></i>Live</span></div>${pill(o.status)}</div>
+    <div class="msgs" id="msgs">${o.msgs.map(m=>`<div class="msg ${m.f}">${esc(m.x)}${m.f!=='sys'?`<small>${tm(m.t)}</small>`:''}</div>`).join('')}</div>
+    <form class="cform" id="cform"><input id="cin" placeholder="Write a message" autocomplete="off" aria-label="Message" maxlength="1000"><button class="btn">Send</button></form></div>
+    <p class="proto">Contact details (Discord, Telegram, emails, phone numbers) are hidden automatically so every deal stays protected.</p></div>
+  <div class="buy box pad"><div class="mute sm">${o.id} · ${o.role==='buy'?'Seller':'Buyer'}: <b style="color:var(--ink)">${esc(o.other)}</b></div>
+    <div class="track"><div class="${si>=0?'on':''}">Paid</div><div class="${si>=1?'on':''}">${o.status==='disputed'?'Disputed':'Delivered'}</div><div class="${si>=2?'on':''}">Completed</div></div>
+    ${o.items.map(i=>`<div class="line"><span>${esc(i.t)}</span><span class="num">${$f(i.p)}</span></div>`).join('')}
+    ${o.role==='buy'?`<div class="line"><span>Payment fee</span><span class="num">${$f(fee)}</span></div>`:''}
+    <div class="line tot"><span>${o.role==='buy'?'You paid':'Sale total'}</span><span class="num">${$f(tot+fee)}</span></div>
+    <div style="margin-top:12px">${acts}</div>
+    <div id="dispBox"></div>
+    <ul class="gl"><li>Protection: ${o.prot} days after delivery</li><li>${o.role==='buy'?'Refund to your original payment method':'Chargebacks on proven deliveries are covered'}</li><li>A person in support, 24/7</li></ul></div></div>`;
+  const ms=$('#msgs');ms.scrollTop=ms.scrollHeight;
+  $('#cform').onsubmit=e=>{e.preventDefault();sendMsg(o,$('#cin').value);setTimeout(()=>$('#cin')&&$('#cin').focus(),0)};
+  const b=(sel,fn)=>{const el=$(sel);if(el)el.onclick=fn};
+  b('#oDeliv',()=>{o.status='delivered';o.msgs.push({f:'sys',x:`You marked this order as delivered. The buyer has ${o.prot} days to check it.`,t:now()});saveOrd();addAct('delivered','sell',`You delivered ${o.id}`,'#ord-'+o.id);renderOrder(id);
+    setTimeout(()=>{o.msgs.push({f:'them',x:'got it, thank you!',t:now()});o.status='completed';o.msgs.push({f:'sys',x:'The buyer confirmed the order. It\'s complete.',t:now()});saveOrd();addAct('completed','sell',`${o.other} confirmed ${o.id}. ${$f(tot*0.955)} is now in your balance.`,'#ord-'+o.id);if(location.hash==='#ord-'+id)renderOrder(id)},3000)});
+  b('#oConf',()=>{o.status='completed';o.msgs.push({f:'sys',x:'You confirmed the order. It\'s complete and the seller has been paid.',t:now()});saveOrd();addAct('completed','buy',`You completed ${o.id}`,'#ord-'+o.id);renderOrder(id);toast('Thanks! You can leave a review from the item page.')});
+  b('#oDisp',()=>{$('#dispBox').innerHTML=`<form class="form" id="dForm" style="margin-top:14px"><label>What's wrong?<select id="dWhy">${(o.role==='buy'?['I didn\'t receive it','It\'s not what was described','The account was taken back','Something else']:['The buyer is asking to trade outside Lootwyn','The buyer says it didn\'t arrive, but it did','Something else']).map(x=>`<option>${x}</option>`).join('')}</select></label><label>Details<textarea id="dTxt" rows="3"></textarea></label><button class="btn">Send to support</button></form>`;
+    $('#dForm').onsubmit=e=>{e.preventDefault();o.status='disputed';o.msgs.push({f:'sys',x:`Dispute opened: ${$('#dWhy').value}. A support agent will join this chat. Your deadline pauses while the other side is unresponsive.`,t:now()});saveOrd();addAct('dispute',o.role,`Dispute opened on ${o.id}: ${$('#dWhy').value}`,'#ord-'+o.id);renderOrder(id)}});
+}
+function liveDemo(){if(store.get('lw_live1'))return;setTimeout(()=>{if(store.get('lw_live1'))return;store.set('lw_live1','1');const id='ORD-'+(10000+Math.floor(Math.random()*89999));
+  ORD.unshift({id,role:'sell',other:'z***k',items:[{t:'Harvester',p:6.45,img:'p:mm2-ancients-harvester'}],status:'paid',created:now(),prot:3,msgs:[{f:'sys',x:'Order paid. Lootwyn is holding the money until delivery is confirmed.',t:now()},{f:'them',x:'yo, username is zekk_yt',t:now()}]});saveOrd();
+  addAct('order','sell',`New order ${id}: Harvester, $6.45`,'#ord-'+id);toast('New order: Harvester. See Activity.')},20000)}
+/* misc */
+$('#imgQ').oninput=e=>{imgQ=e.target.value;imgShown=60;renderImages()};$('#imgMiss').onchange=()=>{imgShown=60;renderImages()};$('#imgMore').onclick=()=>{imgShown+=60;renderImages()};
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+$('#signin').onclick=()=>toast('Prototype: sign-in isn\'t connected yet.');
+saveCart();
+
+function show(v){$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v))}
+let lastGame='';
+function renderPricing(){
+  const seen=new Set();const rows=ITEMS.filter(i=>i.g==='mm2'&&i.cmp&&!seen.has(nk(i.n))&&seen.add(nk(i.n)));
+  const n=x=>rows.filter(i=>i.cmp.q.st===x).length;const live=rows.filter(i=>i.cmp.q.p!=null);
+  const prof=live.reduce((a,i)=>a+(i.cmp.q.p-i.cmp.cost),0),avg=live.length?live.reduce((a,i)=>a+(i.cmp.q.p/i.cmp.cost-1),0)/live.length*100:0;
+  $('#pk').innerHTML=`<div><b>${rows.length}</b><span>Items the House can buy on BHOPP</span></div><div><b>${n('all')}</b><span>Cheaper than every site</span></div><div><b>${n('ok')}</b><span>Cheaper than some sites</span></div><div><b>${n('pz')}</b><span>Paused: every site is below our floor</span></div><div><b>${avg.toFixed(0)}%</b><span>Average markup on live items</span></div><div><b>${$f(prof)}</b><span>Profit if we sell one of each</span></div>`;
+  const ss=PFEED&&PFEED.sites?Object.values(PFEED.sites).map(v=>`${v.name}: ${v.ok?v.n+' prices':'not checked in this run'}`).join(' · '):'';
+  $('#pAge').textContent=PFEED?`Prices last checked ${agoIso(PFEED.updated)}. ${ss}`:'No prices loaded yet.';
+  $('#ru1').value=PR.minMarkup;$('#ru2').value=PR.goodMarkup;$('#ru3').value=PR.undercut;$('#ru4').value=PR.defMarkup;
+  const draw=()=>{const q=$('#pq').value.toLowerCase(),f=$('#pf').value;
+    const r=rows.filter(i=>(!q||i.n.toLowerCase().includes(q))&&(!f||i.cmp.q.st===f)).sort((a,b)=>b.cmp.cost-a.cmp.cost);
+    $('#pcount').textContent=r.length+' items';
+    $('#prows').innerHTML=r.map(i=>{const c=i.cmp,q=c.q,lv=q.p!=null;
+      const beat=q.beat.map(x=>`${esc(SITE(x[0]).name)} ${$f(x[1])}`).join(', ');const lost=c.comps.filter(x=>!q.beat.includes(x)).map(x=>`${esc(SITE(x[0]).name)} ${$f(x[1])}`).join(', ');
+      return `<tr><td><a href="#p-${i.k}"><b>${esc(i.n)}</b></a><div class="sm mute">${esc(i.sub)}</div></td><td class="n num">${c.bu?`<a href="https://bhopp.com${esc(c.bu)}" target="_blank" rel="noopener">${$f(c.cost)}</a>`:$f(c.cost)}</td><td class="n num"><b>${lv?$f(q.p):'–'}</b></td><td class="n num">${lv?'+'+Math.round((q.p/c.cost-1)*100)+'%':'–'}</td><td class="n num">${lv?$f(q.p-c.cost):'–'}</td><td class="sm">${beat||'–'}${lost?`<div class="mute">Not beaten: ${lost}</div>`:''}</td><td>${q.st==='all'?'<span class="st ok">Cheapest anywhere</span>':q.st==='ok'?'<span class="st ok">Beating '+q.beat.length+' of '+c.comps.length+'</span>':q.st==='pz'?`<span class="st pz">Paused: floor ${$f(q.floor)}</span>`:'<span class="st nc">Nobody else sells it</span>'}</td></tr>`}).join('')||'<tr><td colspan="7">Nothing here.</td></tr>'};
+  $('#pq').oninput=draw;$('#pf').onchange=draw;
+  const re=()=>{store.set('lw_price_rules2',JSON.stringify(PR));applyPrices(PFEED);renderPricing()};
+  $('#ruSave').onclick=()=>{PR.minMarkup=Math.max(0,+$('#ru1').value||0);PR.goodMarkup=Math.max(0,+$('#ru2').value||0);PR.undercut=Math.max(0,+$('#ru3').value||0);PR.defMarkup=Math.max(0,+$('#ru4').value||0);re();toast('Prices recalculated')};
+  $('#ruReset').onclick=()=>{PR=Object.assign({},PRDEF);re()};
+  draw();
+}
+function route(){
+  const h=(location.hash||'#home').slice(1);$('#sug').style.display='none';
+  if(h!=='game')$$('#gbar a').forEach(a=>a.classList.remove('on'));
+  let m;
+  if(m=h.match(/^g-([a-z0-9]+)-([a-z]+)$/)){if(!G[m[1]])return show('home');const key=m[1]+m[2];if(key!==lastGame){F.q='';F.acc.clear();F.attr={};F.rar=new Set();F.sort='rec';lastGame=key}show('game');renderGame(m[1],G[m[1]].cats.includes(m[2])?m[2]:G[m[1]].cats[0]);return}
+  if(m=h.match(/^p-(.+)$/)){show('offer');renderProduct(m[1]);return}
+  if(m=h.match(/^o-(.+)$/)){show('offer');renderListing(m[1]);return}
+  if(m=h.match(/^ord-(.+)$/)){show('order');renderOrder(m[1]);return}
+  const map={orders:renderOrders,cart:renderCart,sell:calc,request:renderReq,images:renderImages,pricing:renderPricing,support:()=>{},wallet:()=>{},home:renderHome};
+  const v=map[h]?h:'home';show(v);map[v]();
+}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+(function(){const b=document.getElementById('thb'),R=document.documentElement;function set(t){R.dataset.theme=t;try{localStorage.setItem('lw_theme',t)}catch(e){}const d=t==='dark';b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');b.title=d?'Light mode':'Dark mode'}set(R.dataset.theme==='dark'?'dark':'light');b.onclick=()=>set(R.dataset.theme==='dark'?'light':'dark')})();
+seedOrders();drawAct();liveDemo();
+Promise.all([idbOpen().then(idbLoadAll),loadManifest(),loadPrices()]).then(()=>{refreshBar();route()});
+route();
+}
+</script>
+</body>
+</html>
