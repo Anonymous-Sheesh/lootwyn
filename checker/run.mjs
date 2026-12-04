@@ -42,6 +42,12 @@ if (!sites.bhopp.ok || raw.bhopp.length < 100) {
   process.exit(prev ? 0 : 1);
 }
 const data = merge(raw, sites, prev && prev.updated);
+// exchange rates for the site's currency switcher (prices stay in USD; the site converts for display)
+try {
+  const fx = await fetch('https://open.er-api.com/v6/latest/USD').then(r => r.json());
+  if (fx && fx.rates) data.fx = { at: fx.time_last_update_utc, rates: fx.rates };
+} catch (e) { if (prev && prev.fx) data.fx = prev.fx; }
+if (!data.fx && prev && prev.fx) data.fx = prev.fx;
 writeFileSync(OUT, JSON.stringify(data));
 const withRivals = Object.values(data.items).filter(i => i.c.length).length;
 log(`Wrote prices.json: ${Object.keys(data.items).length} House items, ${withRivals} with rival prices.`);

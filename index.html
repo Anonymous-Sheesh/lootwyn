@@ -13,7 +13,7 @@
 :root{color-scheme:light;
 --bg:light-dark(#f3f4f6,#0f1115);--card:light-dark(#fff,#181b21);--soft:light-dark(#f7f8fa,#1f232a);--line:light-dark(#e2e5ea,#2b3038);
 --ink:light-dark(#111418,#eef0f3);--mute:light-dark(#5d6573,#9aa3b1);--blue:light-dark(#1a56db,#5b8dff);--blueink:#fff;--save:light-dark(#0b7a3e,#4fd08b);--warn:light-dark(#9a3412,#ffb08a);--warnbg:light-dark(#fff4ec,#2a1d16);--star:#f5a623}
-:root[data-theme=light]{color-scheme:light}
+:root[data-theme=light]{color-scheme:light!important}:root[data-theme=dark]{color-scheme:dark!important} /* !important: the Claude viewer sets color-scheme inline */
 .thb{background:none;border:0;color:var(--ink);cursor:pointer;width:38px;height:38px;border-radius:8px;display:grid;place-items:center}.thb:hover{background:var(--soft)}.thb .sun{display:none}:root[data-theme=dark] .thb .sun{display:block}:root[data-theme=dark] .thb .moon{display:none}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
@@ -149,6 +149,17 @@ details{border-bottom:1px solid var(--line);padding:12px 0}details summary{curso
 .timeline .dot{margin:0}
 .pb{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.pb i{display:block;height:100%;background:var(--blue)}
 .badge{position:absolute;top:2px;right:0;background:#d92d20;color:#fff;font:700 11px/16px inherit;font-style:normal;min-width:16px;height:16px;border-radius:8px;text-align:center;padding:0 4px}.badge[data-z]{display:none}
+.curw{position:relative}.curb{background:none;border:1px solid var(--line);color:var(--ink);height:34px;padding:0 10px;border-radius:8px;cursor:pointer;font:600 13.5px/1 inherit;display:flex;align-items:center;gap:6px}.curb:hover{background:var(--soft)}
+.curm{position:absolute;right:0;top:42px;width:280px;max-height:360px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgb(0 0 0/.18);padding:6px;z-index:60;display:none}.curm.on{display:block}
+.curm input{width:100%;margin:2px 0 6px}.curm button{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border:0;color:var(--ink);padding:8px 10px;border-radius:6px;cursor:pointer;font:inherit;text-align:left}.curm button:hover,.curm button.on{background:var(--soft)}.curm button small{color:var(--mute)}
+.curask{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(140%);width:min(460px,calc(100% - 24px));background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 48px rgb(0 0 0/.22);padding:18px 18px 16px;z-index:90;transition:transform .35s cubic-bezier(.2,.8,.2,1)}.curask.on{transform:translateX(-50%) translateY(0)}
+.curask b{font-size:16px}.curask p{margin:6px 0 14px;color:var(--mute)}.curask .row{display:flex;gap:8px}.curask .btn{flex:1}
+.fresh{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13.5px;padding:5px 11px;border-radius:99px;background:light-dark(#e6f6ec,#163223);color:var(--save)}.fresh i{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 0 currentColor;animation:pulse 1.8s infinite}.fresh.old{background:var(--warnbg);color:var(--warn)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,currentColor 55%,transparent)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@media(prefers-reduced-motion:reduce){.fresh i{animation:none}.curask{transition:none}}
+.cmphead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:22px}.cmphead h2{margin:0}
+.cmpbox .site{font-weight:700}.cmpbox .kind{display:block;font-size:11.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--mute);margin-top:2px}
+.cmpbox .who{font-weight:600}.cmpbox .det{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
 .actw{position:relative}.actb{background:none;border:0;color:var(--ink);padding:8px 10px;border-radius:6px;cursor:pointer;position:relative;display:flex}.actb:hover{background:var(--soft)}
 .apanel{position:absolute;right:0;top:46px;width:390px;max-width:94vw;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 32px #0003;display:none;z-index:40}
 .apanel.on{display:block}.ahead{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
@@ -189,6 +200,7 @@ table.stack thead{display:none}table.stack tr{display:grid;padding:8px 0;border-
     <nav class="hl">
       <a class="tx" href="#sell">Sell</a><a class="tx" href="#orders">Orders</a><a class="tx" href="#support">Support</a>
       <button class="thb" id="thb" aria-label="Switch to dark mode" title="Dark mode"><svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <div class="curw"><button class="curb" id="curb" aria-haspopup="listbox" aria-expanded="false" title="Currency">USD $</button><div class="curm" id="curm" role="listbox" aria-label="Currency"><input id="curq" type="search" placeholder="Search currency" aria-label="Search currency"><div id="curl"></div></div></div>
       <div class="actw"><button class="actb" id="actb" aria-label="Activity" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><i class="badge" id="actn" data-z></i></button>
         <div class="apanel" id="apanel" role="dialog" aria-label="Activity"><div class="ahead"><div><b>Activity</b><span class="live"><i></i>Live</span></div><button class="btn sec" id="aclose" style="height:32px;padding:0 10px" aria-label="Close">✕</button></div>
           <div class="atabs" id="atabs"><button data-t="all" class="on">All</button><button data-t="buy">Buying</button><button data-t="sell">Selling</button></div>
@@ -351,13 +363,18 @@ table.stack thead{display:none}table.stack tr{display:grid;padding:8px 0;border-
   <div><b>Sell</b><a href="#sell">Fees and ranks</a><a href="#wallet">Wallet</a><a href="#request">Request a game</a></div>
   <div><b>Help</b><a href="#support">Support</a><a href="#images">Product images</a><a href="#pricing">House pricing</a></div>
 </div></footer>
+<div class="curask" id="curask" role="dialog" aria-labelledby="curaskt"><b id="curaskt"></b><p id="curaskp"></p><div class="row"><button class="btn" id="curyes"></button><button class="btn sec" id="curno">Keep US dollars</button></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const $f=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+/* currency: every price is stored in USD; display converts with the rates the price checker saves */
+const CURS={USD:['US dollar','$'],EUR:['Euro','€'],GBP:['British pound','£'],CAD:['Canadian dollar','CA$'],AUD:['Australian dollar','A$'],NZD:['New Zealand dollar','NZ$'],CHF:['Swiss franc','CHF'],SEK:['Swedish krona','kr'],NOK:['Norwegian krone','kr'],DKK:['Danish krone','kr'],PLN:['Polish złoty','zł'],CZK:['Czech koruna','Kč'],HUF:['Hungarian forint','Ft'],RON:['Romanian leu','lei'],TRY:['Turkish lira','₺'],UAH:['Ukrainian hryvnia','₴'],PKR:['Pakistani rupee','Rs'],INR:['Indian rupee','₹'],AED:['UAE dirham','AED'],SAR:['Saudi riyal','SAR'],QAR:['Qatari riyal','QAR'],KWD:['Kuwaiti dinar','KWD'],JPY:['Japanese yen','¥'],KRW:['South Korean won','₩'],CNY:['Chinese yuan','¥'],HKD:['Hong Kong dollar','HK$'],SGD:['Singapore dollar','S$'],MYR:['Malaysian ringgit','RM'],PHP:['Philippine peso','₱'],IDR:['Indonesian rupiah','Rp'],THB:['Thai baht','฿'],BRL:['Brazilian real','R$'],MXN:['Mexican peso','MX$'],ARS:['Argentine peso','ARS'],ZAR:['South African rand','R'],NGN:['Nigerian naira','₦'],EGP:['Egyptian pound','E£']};
+let FX={USD:1},CCY='USD';try{const c=store.get('lw_cur');if(c&&CURS[c])CCY=c}catch(e){}
+const money=(n,code)=>{code=code||CCY;const r=FX[code]||(code==='USD'?1:null);if(r==null)code='USD';try{return new Intl.NumberFormat(undefined,{style:'currency',currency:code,currencyDisplay:'narrowSymbol'}).format(n*(r||1))}catch(e){return code+' '+(n*(r||1)).toFixed(2)}};
+const $f=n=>money(n);
 const FEE=t=>t*0.035+0.30, ALL=p=>p+FEE(p), MARK=1.15, HOUSE='Lootwyn';
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};
 
@@ -424,7 +441,7 @@ function quote(cost,comps){
   return{p:t.p,st:t.beat.length===comps.length?'all':'ok',beat:t.beat.slice().sort((a,b)=>a[1]-b[1])};
 }
 function applyPrices(d){
-  if(!d||!d.items)return;PFEED=d;const I=d.items;
+  if(!d||!d.items)return;PFEED=d;const I=d.items;if(d.fx&&d.fx.rates)FX=Object.assign({USD:1},FX0,d.fx.rates);
   const have=new Set(ITEMS.filter(i=>i.g==='mm2').map(i=>nk(i.n)));let grew=0;
   for(const k in I)if(!have.has(k)){const n=I[k].n;const sub=/ set$/i.test(n)?'Set':/^chroma /i.test(n)?'Chroma':I[k].r||'Other';ITEMS.push({k:'mm2-bh-'+k,g:'mm2',n,sub,rar:sub,of:[],min:null});have.add(k);grew++}
   if(grew&&typeof rebuildImgList==='function')rebuildImgList();
@@ -592,25 +609,30 @@ function bindReviews(k,rerender){$$('.rf').forEach(f=>f.onsubmit=e=>{e.preventDe
 const accText={'Full Access':'You get the game login and the original email, so you can change every detail.','Play Only':'You can log in and play, but the original email is not included.','Rented':'Time-limited access. You don\'t own the account.','Code':'You get a code or link to redeem.'};
 function buyBox(price,acc,addArgs,extra='',nofee=false){
   const fee=nofee?0:FEE(price);
-  return `<div class="buy box pad"><div class="num" style="font-size:28px;font-weight:800">${$f(price+fee)}</div><div class="mute sm" style="margin-bottom:10px">Total including payment fee</div>
+  return `<div class="buy box pad"><div class="num" style="font-size:28px;font-weight:800">${$f(price+fee)}</div><div class="mute sm" style="margin-bottom:10px">${nofee?'Total, no payment fee':'Total including payment fee'}</div>
    <div class="line"><span>Price</span><span class="num">${$f(price)}</span></div><div class="line"><span>Payment fee${nofee?'':' (3.5% + $0.30)'}</span><span class="num">${nofee?'Free':$f(fee)}</span></div>
    ${extra}${acc&&acc!=='Code'?`<label class="ack"><input type="checkbox" id="ack"> I understand this is a <b>${esc(acc)}</b> account.</label>`:''}
    <button class="btn big" id="buyNow" ${acc&&acc!=='Code'?'disabled':''}>Buy now</button><button class="btn sec big" id="addC" style="margin-top:8px" ${acc&&acc!=='Code'?'disabled':''}>Add to cart</button>
    <ul class="gl"><li>Money held until your order arrives</li><li>Refund to your original payment method</li><li>A person in support, 24/7</li></ul></div>`;
 }
 function bindBuy(add){const a=$('#ack');if(a)a.onchange=()=>{$('#buyNow').disabled=$('#addC').disabled=!a.checked};$('#addC').onclick=()=>addCart(add);$('#buyNow').onclick=()=>{addCart(add);location.hash='cart'}}
+const MARKET={eldorado:1,g2g:1,starpets:1};
+function freshHTML(){const iso=PFEED&&PFEED.updated;if(!iso)return'';const m=Math.round((Date.now()-new Date(iso))/60000);return `<span class="fresh${m>45?' old':''}" title="Prices are re-checked about every 15 minutes"><i></i>Checked ${agoIso(iso)}</span>`}
 function cmpHTML(it,offers){
   // offers = every Lootwyn offer for this item (House + our sellers), cheapest first.
   const c=it.cmp;if(!c||!offers.length)return '';
   const best=offers[0],bp=PAY(best);
   const beaten=c.comps.filter(x=>x[1]>bp).sort((a,b)=>a[1]-b[1]);if(!beaten.length)return '';
   const house=offers.find(o=>o.house);const sellerWins=!best.house;
-  const rows=offers.map(o=>`<tr class="${o===best?'us':''}"><td><span class="src">Lootwyn</span><br><b>${esc(o.s)}</b> ${o.house?'<span class="at house">House</span>':'<span class="at">Lootwyn seller</span>'}${o===best?' <span class="at beat">Best price</span>':''}</td><td class="sm mute">${o.house?'Stocked by Lootwyn, no payment fee':'Sells on Lootwyn, protected by us'} · ${esc(o.d)}</td><td class="n num"><b>${$f(PAY(o))}</b></td><td class="n">${o===best?'':`<button class="btn sec" data-o="${o.id}">Select</button>`}</td></tr>`);
-  beaten.forEach(x=>{const S=SITE(x[0]);rows.push(`<tr><td><span class="src">${esc(S.name)}</span><br><b>${esc(x[3]||'Cheapest offer')}</b></td><td class="sm mute">${esc(x[4]||'Cheapest in stock')}</td><td class="n num">${$f(x[1])}</td><td class="n"><a class="btn sec" href="${esc(S.base+x[2])}" target="_blank" rel="noopener noreferrer">Check ↗</a></td></tr>`)});
+  const rows=offers.map(o=>`<tr class="${o===best?'us':''}"><td><span class="site">Lootwyn</span>${o===best?' <span class="at beat">Best price</span>':''}<span class="kind">${o.house?'Our own stock':'Lootwyn seller'}</span></td><td><span class="who">${esc(o.s)}</span>${o.house?' <span class="at house">House</span>':''}<span class="det">${o.house?'No payment fee':'Protected by Lootwyn'} · delivery in about ${esc(o.d)}</span></td><td class="n num"><b>${$f(PAY(o))}</b></td><td class="n">${o===best?'':`<button class="btn sec" data-o="${o.id}">Select</button>`}</td></tr>`);
+  beaten.forEach(x=>{const S=SITE(x[0]),mk=MARKET[x[0]];
+    const who=x[0]==='eldorado'?esc(x[3]):x[0]==='g2g'?esc(x[3]):mk?'Cheapest listing':'Shop price';
+    const det=x[0]==='eldorado'?`Cheapest seller with 20+ reviews · ${esc(x[4])}`:x[0]==='g2g'?`Cheapest trusted seller · ${esc(String(x[4]).replace('Seller level','level'))}`:mk?'Cheapest in stock right now':'Sold by the shop · in stock';
+    rows.push(`<tr><td><span class="site">${esc(S.name)}</span><span class="kind">${mk?'Marketplace':'Shop'}</span></td><td><span class="who">${who}</span><span class="det">${det}</span></td><td class="n num">${$f(x[1])}</td><td class="n"><a class="btn sec" href="${esc(S.base+x[2])}" target="_blank" rel="noopener noreferrer" aria-label="Check this price on ${esc(S.name)} (opens a new tab)">Check ↗</a></td></tr>`)});
   const lo=beaten[0],save=r2(lo[1]-bp);
-  return `<h2 style="margin-top:22px">Price check</h2><div class="box scroll cmpbox" style="margin-top:8px"><table><thead><tr><th>Where</th><th>Seller</th><th class="n">Price</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table>
+  return `<div class="cmphead"><h2>Price check</h2>${freshHTML()}</div><div class="box scroll cmpbox" style="margin-top:10px"><table><thead><tr><th>Where</th><th>Offer</th><th class="n">Price</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table>
    <div class="save">${sellerWins?`Buy from ${esc(best.s)}, a Lootwyn seller: ${$f(bp)}, cheaper than our own House stock${house?` (${$f(PAY(house))})`:''} and ${$f(save)} less than the cheapest site below.`:`You pay ${$f(bp)} here: ${$f(save)} (${Math.round(save/lo[1]*100)}%) less than the cheapest of these.`}</div>
-   <div class="note">Each Check button opens that exact offer: the cheapest one in stock on that site, in US dollars, checked ${agoIso(PFEED&&PFEED.updated)}. On Eldorado we only count sellers with 20+ reviews, and on G2G sellers at level 20 or higher. Some sites show your local currency, and prices can move between checks.</div></div>`;
+   <div class="note">Each Check button opens that exact offer. Prices are re-checked about every 15 minutes${CCY!=='USD'?`, and shown in ${CURS[CCY][0]}s at today's rate (the other sites may show their own currency)`:''}. They can move between checks.</div></div>`;
 }
 function renderProduct(k){
   const it=ITEMS.find(i=>i.k===k);if(!it)return notFound();
@@ -837,6 +859,30 @@ function route(){
 }
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 (function(){const b=document.getElementById('thb'),R=document.documentElement;function set(t){R.dataset.theme=t;try{localStorage.setItem('lw_theme',t)}catch(e){}const d=t==='dark';b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');b.title=d?'Light mode':'Dark mode'}set(R.dataset.theme==='dark'?'dark':'light');b.onclick=()=>set(R.dataset.theme==='dark'?'light':'dark')})();
+/* currency switcher */
+const FX0={EUR:0.921906,GBP:0.768346,CAD:1.42381,AUD:1.507515,NZD:1.842697,CHF:0.849057,SEK:10.32634,NOK:9.823892,DKK:6.88454,PLN:4.082062,CZK:22.426954,HUF:339.923729,RON:4.916573,TRY:50.895622,UAH:45.209311,PKR:276.500751,INR:93.08069,AED:3.6725,SAR:3.75,QAR:3.64,KWD:0.310785,JPY:160.864648,KRW:1326.769574,CNY:6.674984,HKD:7.836662,SGD:1.294219,MYR:4.163062,PHP:63.979669,IDR:18428.994166,THB:34.038058,BRL:5.589458,MXN:19.571645,ARS:1617.5855,ZAR:17.370102,NGN:1361.678136,EGP:54.002676};  // 3 Dec 2026, replaced by fresh rates from the price checker
+FX=Object.assign({USD:1},FX0);
+const EURO=/^Europe\/(Amsterdam|Athens|Berlin|Bratislava|Brussels|Dublin|Helsinki|Lisbon|Ljubljana|Luxembourg|Madrid|Malta|Monaco|Paris|Riga|Rome|Tallinn|Vienna|Vilnius|Zagreb|Sofia|Nicosia|Andorra|San_Marino|Vatican|Podgorica)$/;
+function regionCur(){let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+  if(EURO.test(tz))return'EUR';const m={'Europe/London':'GBP','Europe/Kiev':'UAH','Europe/Kyiv':'UAH','Europe/Warsaw':'PLN','Europe/Prague':'CZK','Europe/Budapest':'HUF','Europe/Bucharest':'RON','Europe/Istanbul':'TRY','Europe/Zurich':'CHF','Europe/Stockholm':'SEK','Europe/Oslo':'NOK','Europe/Copenhagen':'DKK','Asia/Karachi':'PKR','Asia/Kolkata':'INR','Asia/Calcutta':'INR','Asia/Dubai':'AED','Asia/Riyadh':'SAR','Asia/Qatar':'QAR','Asia/Kuwait':'KWD','Asia/Tokyo':'JPY','Asia/Seoul':'KRW','Asia/Shanghai':'CNY','Asia/Hong_Kong':'HKD','Asia/Singapore':'SGD','Asia/Kuala_Lumpur':'MYR','Asia/Manila':'PHP','Asia/Jakarta':'IDR','Asia/Bangkok':'THB','America/Sao_Paulo':'BRL','America/Mexico_City':'MXN','America/Argentina/Buenos_Aires':'ARS','Africa/Johannesburg':'ZAR','Africa/Lagos':'NGN','Africa/Cairo':'EGP','Pacific/Auckland':'NZD'};
+  if(m[tz])return m[tz];if(/^Australia\//.test(tz))return'AUD';if(/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns)/.test(tz))return'CAD';return'USD'}
+function setCur(c,announce){CCY=CURS[c]?c:'USD';try{store.set('lw_cur',CCY)}catch(e){}
+  $('#curb').textContent=CCY+' '+CURS[CCY][1];if(typeof refreshBar==='function')refreshBar();route();if(announce)toast('Prices now shown in '+CURS[CCY][0]+(CCY!=='USD'?'. You pay the same amount in USD.':''))}
+(function(){const b=$('#curb'),m=$('#curm'),l=$('#curl'),q=$('#curq');
+  const draw=()=>{const t=q.value.trim().toLowerCase();l.innerHTML=Object.entries(CURS).filter(([k,v])=>!t||k.toLowerCase().includes(t)||v[0].toLowerCase().includes(t)).map(([k,v])=>`<button role="option" aria-selected="${k===CCY}" class="${k===CCY?'on':''}" data-c="${k}"><span>${v[0]}</span><small>${k} ${v[1]}</small></button>`).join('')};
+  const close=()=>{m.classList.remove('on');b.setAttribute('aria-expanded','false')};
+  b.onclick=e=>{e.stopPropagation();const open=!m.classList.contains('on');m.classList.toggle('on',open);b.setAttribute('aria-expanded',open);if(open){q.value='';draw();q.focus()}};
+  q.oninput=draw;l.onclick=e=>{const x=e.target.closest('[data-c]');if(x){setCur(x.dataset.c,true);close()}};
+  document.addEventListener('click',e=>{if(!e.target.closest('.curw'))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  b.textContent=CCY+' '+CURS[CCY][1];
+  // first visit: offer the visitor's own currency once; USD stays unless they say yes
+  let asked=null;try{asked=store.get('lw_cur_asked')}catch(e){}
+  const rc=regionCur();
+  if(!asked&&rc!=='USD'&&CURS[rc]){const a=$('#curask');$('#curaskt').textContent=`See prices in ${CURS[rc][0]}s (${CURS[rc][1]})?`;
+    $('#curaskp').textContent=`It looks like you're browsing from a place that uses ${rc}. We can show every price in ${CURS[rc][0]}s instead of US dollars. You can change this any time from the currency button at the top.`;
+    $('#curyes').textContent=`Yes, show ${rc}`;const done=()=>{a.classList.remove('on');try{store.set('lw_cur_asked','1')}catch(e){}};
+    $('#curyes').onclick=()=>{done();setCur(rc,true)};$('#curno').onclick=()=>{done();setCur('USD')};setTimeout(()=>a.classList.add('on'),900)}
+})();
 seedOrders();drawAct();liveDemo();
 Promise.all([idbOpen().then(idbLoadAll),loadManifest(),loadPrices()]).then(()=>{refreshBar();route()});
 route();

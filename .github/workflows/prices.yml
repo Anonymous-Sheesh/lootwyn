@@ -6,6 +6,7 @@ on:
   workflow_dispatch: {}        # "Run workflow" button for an instant refresh
 
 permissions:
+  actions: write
   contents: write
   pages: write
   id-token: write
@@ -17,8 +18,10 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 90
     steps:
+      - name: Note start time
+        run: echo "JOB_START=$(date +%s)" >> $GITHUB_ENV
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -38,7 +41,20 @@ jobs:
       - name: Keep the website upload small
         run: rm -rf checker/node_modules
       - uses: actions/configure-pages@v5
+        continue-on-error: true      # Pages must be switched on once in Settings → Pages → Source: GitHub Actions
       - uses: actions/upload-pages-artifact@v3
+        continue-on-error: true
         with:
           path: .
       - uses: actions/deploy-pages@v4
+        continue-on-error: true
+      # GitHub's own timer is unreliable (it can skip for hours), so each run starts the next one 15 minutes after it began.
+      - name: Start the next check in 15 minutes
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          elapsed=$(( $(date +%s) - JOB_START ))
+          wait=$(( 900 - elapsed )); [ $wait -gt 0 ] && sleep $wait || true
+          waiting=$(gh run list --workflow prices.yml --repo ${{ github.repository }} --status queued --json databaseId --jq length)
+          if [ "$waiting" = "0" ]; then gh workflow run prices.yml --ref main --repo ${{ github.repository }}; else echo "A check is already queued."; fi
