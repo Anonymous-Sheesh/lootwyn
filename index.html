@@ -170,6 +170,11 @@ details{border-bottom:1px solid var(--line);padding:12px 0}details summary{curso
 .curm input{width:100%;margin:2px 0 6px}.curm button{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border:0;color:var(--ink);padding:8px 10px;border-radius:6px;cursor:pointer;font:inherit;text-align:left}.curm button:hover,.curm button.on{background:var(--soft)}.curm button small{color:var(--mute)}
 .curask{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(140%);width:min(460px,calc(100% - 24px));background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 48px rgb(0 0 0/.22);padding:18px 18px 16px;z-index:90;transition:transform .35s cubic-bezier(.2,.8,.2,1)}.curask.on{transform:translateX(-50%) translateY(0)}
 .curask b{font-size:16px}.curask p{margin:6px 0 14px;color:var(--mute)}.curask .row{display:flex;gap:8px}.curask .btn{flex:1}
+.cmpr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chk{display:inline-flex;align-items:center;gap:7px;font:inherit;font-weight:700;font-size:13.5px;padding:5px 12px 5px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:background .15s,border-color .15s}
+.chk:hover{border-color:var(--blue);color:var(--blue)}.chk:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.chk svg{width:15px;height:15px}.chk.busy{cursor:progress;color:var(--mute)}.chk.busy svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .fresh{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13.5px;padding:5px 11px;border-radius:99px;background:light-dark(#e6f6ec,#163223);color:var(--save)}.fresh i{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 0 currentColor;animation:pulse 1.8s infinite}.fresh.old{background:var(--warnbg);color:var(--warn)}
 @keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,currentColor 55%,transparent)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
 @media(prefers-reduced-motion:reduce){.fresh i{animation:none}.curask{transition:none}}
@@ -474,7 +479,7 @@ function applyPrices(d){
   const DUPN=new Map();ITEMS.filter(i=>i.g==='mm2').forEach(i=>{const k=nk(i.n);DUPN.set(k,(DUPN.get(k)||0)+1)});
   const sameKind=(it,x)=>{const r=it.rar||it.sub;if(r==='Pet')return x.cat==='pet';if(r==='Set')return x.cat==='bundles';if(x.cat==='pet'||x.cat==='bundles')return false;return !x.r||!r||x.r.toLowerCase()===r.toLowerCase()};
   ITEMS.filter(i=>i.g==='mm2').forEach(it=>{
-    it.of=it.of.filter(o=>!o.house);let x=I[nk(it.n)];if(x&&DUPN.get(nk(it.n))>1&&!sameKind(it,x))x=null;it.cmp=null;it.save=null;
+    it.of=it.of.filter(o=>!o.house);let x=I[nk(it.n)];if(x&&DUPN.get(nk(it.n))>1&&!sameKind(it,x))x=null;it.cmp=null;it.save=null;it.pk=x?nk(it.n):null;
     if(x){it.bs=x.s||null;it.tags=x.t||null;it.p7=x.p7||0;it.p30=x.p30||0;if(x.s&&x.im)BHS.set('p:'+it.k,x.s)}
     it.svk=svFor(it);
     if(x){const comps=(x.c||[]).filter(c=>c[1]>0);const q=quote(x.cost,comps);it.cmp={cost:x.cost,bu:x.bu,comps,q};
@@ -656,7 +661,7 @@ function buyBox(price,acc,addArgs,extra='',nofee=false){
 }
 function bindBuy(add){const a=$('#ack');if(a)a.onchange=()=>{$('#buyNow').disabled=$('#addC').disabled=!a.checked};$('#addC').onclick=()=>addCart(add);$('#buyNow').onclick=()=>{addCart(add);nav('cart')}}
 const MARKET={eldorado:1,g2g:1,starpets:1};
-function freshHTML(){const iso=PFEED&&PFEED.updated;if(!iso)return'';const m=Math.round((Date.now()-new Date(iso))/60000);return `<span class="fresh${m>45?' old':''}" title="Prices are re-checked about every 15 minutes"><i></i>Checked ${agoIso(iso)}</span>`}
+function freshHTML(it){const x=it&&it.pk&&PFEED&&PFEED.items[it.pk],iso=(x&&x.chk)||(PFEED&&PFEED.updated);if(!iso)return'';const m=Math.round((Date.now()-new Date(iso))/60000);return `<span class="fresh${m>45?' old':''}" title="Prices are re-checked about every 15 minutes"><i></i>Checked ${agoIso(iso)}</span>`}
 function cmpHTML(it,offers){
   // offers = every Lootwyn offer for this item (House + our sellers), cheapest first.
   const c=it.cmp;if(!c||!offers.length)return '';
@@ -666,10 +671,11 @@ function cmpHTML(it,offers){
   const rows=offers.map(o=>`<tr class="${o===best?'us':''}"><td><span class="site">Lootwyn</span>${o===best?' <span class="at beat">Best price</span>':''}<span class="kind">${o.house?'Our own stock':'Lootwyn seller'}</span></td><td><span class="who">${esc(o.s)}</span>${o.house?' <span class="at house">House</span>':''}<span class="det">${o.house?'No payment fee':'Protected by Lootwyn'} · delivery in about ${esc(o.d)}</span></td><td class="n num"><b>${$f(PAY(o))}</b></td><td class="n">${o===best?'':`<button class="btn sec" data-o="${o.id}">Select</button>`}</td></tr>`);
   beaten.forEach(x=>{const S=SITE(x[0]),mk=MARKET[x[0]];
     const who=x[0]==='eldorado'?esc(x[3]):x[0]==='g2g'?esc(x[3]):mk?'Cheapest listing':'Shop price';
-    const det=x[0]==='eldorado'?`Cheapest seller with 20+ reviews · ${esc(x[4])}`:x[0]==='g2g'?`Cheapest trusted seller · ${esc(String(x[4]).replace('Seller level','level'))}`:mk?'Cheapest in stock right now':'Sold by the shop · in stock';
+    const kept=(PFEED.items[it.pk]||{}).kept||[],old=kept.includes(x[0])?' · from the last full check':'';
+    const det=(x[0]==='eldorado'?`Cheapest seller with 20+ reviews · ${esc(x[4])}`:x[0]==='g2g'?`Cheapest trusted seller · ${esc(String(x[4]).replace('Seller level','level'))}`:mk?'Cheapest in stock right now':'Sold by the shop · in stock')+old;
     rows.push(`<tr><td><span class="site">${esc(S.name)}</span><span class="kind">${mk?'Marketplace':'Shop'}</span></td><td><span class="who">${who}</span><span class="det">${det}</span></td><td class="n num">${$f(x[1])}</td><td class="n"><a class="btn sec" href="${esc(S.base+x[2])}" target="_blank" rel="noopener noreferrer" aria-label="Check this price on ${esc(S.name)} (opens a new tab)">Check ↗</a></td></tr>`)});
   const lo=beaten[0],save=r2(lo[1]-bp);
-  return `<div class="cmphead"><h2>Price check</h2>${freshHTML()}</div><div class="box scroll cmpbox" style="margin-top:10px"><table><thead><tr><th>Where</th><th>Offer</th><th class="n">Price</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table>
+  return `<div class="cmphead"><h2>Price check</h2><div class="cmpr">${freshHTML(it)}<button class="chk" id="chkNow" type="button" title="Look up every site's price for this item right now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Check now</span></button></div></div><div class="box scroll cmpbox" style="margin-top:10px"><table><thead><tr><th>Where</th><th>Offer</th><th class="n">Price</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table>
    <div class="save">${sellerWins?`Buy from ${esc(best.s)}, a Lootwyn seller: ${$f(bp)}, cheaper than our own House stock${house?` (${$f(PAY(house))})`:''} and ${$f(save)} less than the cheapest site below.`:`You pay ${$f(bp)} here: ${$f(save)} (${Math.round(save/lo[1]*100)}%) less than the cheapest of these.`}</div>
    <div class="note">Each Check button opens that exact offer. Prices are re-checked about every 15 minutes${CCY!=='USD'?`, and shown in ${CURS[CCY][0]}s at today's rate (the other sites may show their own currency)`:''}. They can move between checks.</div></div>`;
 }
@@ -743,6 +749,19 @@ function histMount(el,it){if(!el)return;Promise.all([it.bs?histLoad(it.bs):null,
       const tx=X(i)/W*r.width;tip.style.left=Math.max(4,Math.min(r.width-tip.offsetWidth-4,tx-tip.offsetWidth/2))+'px'};
     svg.onmousemove=move;svg.ontouchmove=move;svg.onmouseleave=()=>{tip.hidden=true;cur.setAttribute('x1',-10);cur.setAttribute('x2',-10);dot.setAttribute('cy',-10)};
   };draw();let rw=el.clientWidth;const ro=new ResizeObserver(()=>{if(!el.isConnected)return ro.disconnect();if(Math.abs(el.clientWidth-rw)>20){rw=el.clientWidth;draw()}});ro.observe(el)})}
+/* "Check now": the live site asks /api/check (Cloudflare) to read every site's price for this item
+   right now; anywhere that isn't available it loads the newest automatic check instead. */
+async function checkNow(it,btn){
+  if(btn.disabled)return;btn.disabled=true;btn.classList.add('busy');btn.querySelector('span').textContent='Checking…';
+  const before=it.min;let d=null;
+  if(PATHMODE&&it.pk){try{const r=await fetch('/api/check?k='+encodeURIComponent(it.pk),{cache:'no-store'});if(r.ok)d=await r.json()}catch(e){}}
+  if(d&&d.c&&PFEED.items[it.pk]){const x=PFEED.items[it.pk];x.cost=d.cost;x.c=d.c;x.chk=d.at;x.kept=d.kept;applyPrices(PFEED)}
+  else{const f=await fetch((PATHMODE?'/':'')+'img/prices.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);if(f)applyPrices(f)}
+  const cur=ITEMS.find(i=>i.k===it.k)||it,beat=cur.cmp?cur.cmp.comps.filter(c=>c[1]>cur.min).length:0;
+  route();
+  if(d&&d.c)toast(`Prices checked just now.`+(cur.min!=null&&before!=null&&Math.abs(cur.min-before)>=0.01?` Our price moved to ${$f(cur.min)}.`:'')+(beat?` Cheaper here than ${beat} other site${beat===1?'':'s'}.`:''));
+  else toast(`Showing the newest automatic check (${agoIso(PFEED.updated)}). Instant checks switch on when the site goes live.`);
+}
 function renderProduct(k){
   const it=ITEMS.find(i=>i.k===k);if(!it)return notFound();
   const offers=[...it.of].sort((a,b)=>PAY(a)-PAY(b));let sel=offers[0];
@@ -758,7 +777,7 @@ function renderProduct(k){
      <div class="box scroll"><table class="stack"><thead><tr><th>Seller</th><th>Delivery</th><th class="n">Price incl. fees</th><th></th></tr></thead><tbody>${offers.map(o=>`<tr class="${o===sel?'cur':''}"><td><b>${esc(o.s)}</b> ${o.house?'<span class="at house">Lootwyn</span>':''}${o.beat?' <span class="at beat">Beats Lootwyn price</span>':''}<div class="sel">${stars(o.r,o.c)}</div></td><td>${esc(o.d)}</td><td class="n num"><b>${$f(PAY(o))}</b></td><td class="n">${o===sel?'<span class="mute sm">Selected</span>':`<button class="btn sec" data-o="${o.id}">Select</button>`}</td></tr>`).join('')}</tbody></table></div>
      <h2 style="margin-top:22px">Reviews of ${esc(sel.s)}</h2><div class="box pad" style="padding-top:0;padding-bottom:0">${reviewsHTML(sel.id)}</div>
    </div>${buyBox(sel.p,null,{k:sel.id,t:it.n,s:sel.s,p:sel.p,img:'p:'+it.k,nofee:sel.nofee||0},'',!!sel.nofee)}</div>`;
-   bindBuy({k:sel.id,t:it.n,s:sel.s,p:sel.p,img:'p:'+it.k,nofee:sel.nofee||0});bindReviews(sel.id,draw);if(it.bs||it.svk)histMount($('#hist'),it);
+   bindBuy({k:sel.id,t:it.n,s:sel.s,p:sel.p,img:'p:'+it.k,nofee:sel.nofee||0});bindReviews(sel.id,draw);const cb=$('#chkNow');if(cb)cb.onclick=()=>checkNow(it,cb);if(it.bs||it.svk)histMount($('#hist'),it);
    $$('[data-o]').forEach(b=>b.onclick=()=>{sel=offers.find(o=>o.id===b.dataset.o);draw()});
   };draw();
 }

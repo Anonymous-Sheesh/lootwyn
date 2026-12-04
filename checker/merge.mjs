@@ -54,7 +54,7 @@ export function merge(raw, sites, prevUpdated) {
       if (best[1] < it.cost * 0.3 || best[1] > it.cost * 8) continue;
       const [who, note] = label(site, best[3]);
       if (!it.r && site === 'eldorado' && best[3] && best[3].rarity) it.r = best[3].rarity;
-      it.c.push([site, Math.round(best[1] * 100) / 100, best[2], who, note]);
+      it.c.push(best[3] && best[3].m ? [site, Math.round(best[1] * 100) / 100, best[2], who, note, best[3].m] : [site, Math.round(best[1] * 100) / 100, best[2], who, note]);   // m: how to look this offer up again ("Check now")
     }
   }
   for (const k in items) items[k].c.sort((a, b) => a[1] - b[1]);

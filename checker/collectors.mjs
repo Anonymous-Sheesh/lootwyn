@@ -109,7 +109,7 @@ export const COLLECT = async ({ site, keys, sets }) => {
       for (const chroma of [false, true]) {
         const ok = offs.filter(o => (chroma ? o[4] === 'Chroma' : o[4] !== 'Chroma') && o[2] >= 20 && o[3] >= 95 && o[5] > 0).sort((a, b) => a[1] - b[1]);
         // link straight to that seller's own offer page (/poi/<offer id>), not the item list
-        if (ok.length) add((chroma ? 'Chroma ' : '') + name, ok[0][1], ok[0][6] ? `/mm2-shop/poi/${ok[0][6]}` : `/mm2-shop/pi/${id}?mm2-properties=${chroma ? 'chroma' : 'common'}`, { seller: ok[0][0], reviews: ok[0][2], rarity: rar });
+        if (ok.length) add((chroma ? 'Chroma ' : '') + name, ok[0][1], ok[0][6] ? `/mm2-shop/poi/${ok[0][6]}` : `/mm2-shop/pi/${id}?mm2-properties=${chroma ? 'chroma' : 'common'}`, { seller: ok[0][0], reviews: ok[0][2], rarity: rar, m: { pid: id, ch: chroma ? 1 : 0 } });
       }
       await sleep(600);
     }
@@ -134,7 +134,7 @@ export const COLLECT = async ({ site, keys, sets }) => {
         .sort((a, b) => a.p - b.p);
       for (const x of ok.slice(0, 8)) {
         const n = await trusted(x.o.user.id);
-        if (n) { add(set.n, x.p, `/mm2-shop/oi/${x.o.offer.id}`, { seller: x.o.user.username, reviews: n, rarity: 'Set' }); break; }
+        if (n) { add(set.n, x.p, `/mm2-shop/oi/${x.o.offer.id}`, { seller: x.o.user.username, reviews: n, rarity: 'Set', m: { set: set.n } }); break; }
       }
       await sleep(400);
     }
@@ -215,7 +215,7 @@ export const COLLECT = async ({ site, keys, sets }) => {
           const url = o && o === list[0]
             ? `/categories/rbl-item/offer/group?fa=${encodeURIComponent(fa)}&q=murder%20mystery%202&sort=lowest_price`
             : o && `/categories/rbl-item/offer/${o.offer_id}`;
-          if (o) add(title, +o.display_price, url, { seller: o.username, level: o.user_level });
+          if (o) add(title, +o.display_price, url, { seller: o.username, level: o.user_level, m: { fa } });
         } catch (e) {}
         await sleep(250);
       }
