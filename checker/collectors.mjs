@@ -90,7 +90,9 @@ export const COLLECT = async ({ site, keys }) => {
     for (let i = 0; i < 900 && stale < 15; i++) {
       const b = M.size;
       document.querySelectorAll('a[href*="/mm2/shop/"]').forEach(a => M.set(a.getAttribute('href'), a.innerText));
-      el.scrollTop += 700; await sleep(350); stale = M.size === b ? stale + 1 : 0;
+      const more = [...document.querySelectorAll('button')].find(x => x.innerText.trim() === 'Show more');
+      if (more) { more.scrollIntoView(); more.click(); await sleep(900); }
+      el.scrollTop += 700; window.scrollBy(0, 700); await sleep(450); stale = M.size === b ? stale + 1 : 0;
     }
     for (const [href, t] of M) {
       if (/Not available/.test(t)) continue;
