@@ -73,16 +73,15 @@ if (bhx.length && histAge > 3 * 3600e3) {                 // sales and value his
   } catch (e) { log('History: FAILED (' + String(e.message || e).slice(0, 160) + ')'); }
   await page.close();
 }
-// Trade values from Supreme Values (the MM2 value list)
-let svRows = null;
-{ const page = await ctx.newPage();
+// Trade values (the Supreme Values list numbers, as BHOPP publishes them), every run
+let svVals = null;
+if (bhx.length) { const page = await ctx.newPage();
   try {
-    await page.goto('https://supremevalues.com/mm2', { waitUntil: 'domcontentloaded', timeout: 90000 });
-    await page.waitForTimeout(4000);
-    svRows = await Promise.race([page.evaluate(COLLECT, { site: 'supreme', keys: [] }),
+    await page.goto(SITES.bhopp.base + '/mm2/market', { waitUntil: 'domcontentloaded', timeout: 90000 });
+    svVals = await Promise.race([page.evaluate(COLLECT, { site: 'bhopp-values', keys: bhx.map(x => x.slug) }),
       new Promise((_, no) => setTimeout(() => no(new Error('took longer than 5 min')), 5 * 60000))]);
-    log(`Supreme Values: ${svRows.length} values`);
-  } catch (e) { svRows = null; log('Supreme Values: FAILED (' + String(e.message || e).slice(0, 160) + ')'); }
+    log(`Trade values: ${Object.keys(svVals).length} items`);
+  } catch (e) { svVals = null; log('Trade values: FAILED (' + String(e.message || e).slice(0, 160) + ')'); }
   await page.close(); }
 await browser.close();
 
@@ -98,19 +97,21 @@ try {
   if (fx && fx.rates) data.fx = { at: fx.time_last_update_utc, rates: fx.rates };
 } catch (e) { if (prev && prev.fx) data.fx = prev.fx; }
 if (!data.fx && prev && prev.fx) data.fx = prev.fx;
-// values: one entry per "category:item"; the site picks the category that fits the item's rarity
-if (svRows && svRows.length > 500) {
+// trade values per House item: [value, value a week ago, date]
+const CATS = { ancient: 'ancients', godly: 'godlies', chroma: 'chromas', unique: 'uniques', vintage: 'vintages', legendary: 'legendaries', rare: 'rares', uncommon: 'uncommons', common: 'commons' };
+if (svVals && Object.keys(svVals).length > 100) {
   data.sv = {}; data.svAt = new Date().toISOString();
-  for (const x of svRows) { const k = x.c + ':' + nk(x.n.replace(/^full c\.\s*/i, 'full chroma '));
-    if (!data.sv[k]) data.sv[k] = [x.v, x.lo, x.hi, x.d, x.st, x.ch, x.u, x.n]; }
-  // our own record of every value change, so the chart keeps going with live values
+  for (const [k, it] of Object.entries(data.items)) { const x = it.s && svVals[it.s]; if (!x) continue;
+    const cat = it.cat === 'bundles' ? 'sets' : it.cat === 'pet' ? 'pets' : CATS[String(it.r || '').toLowerCase()] || '';
+    data.sv['bh:' + k] = [x[0], null, null, null, '', x[1] ? Math.round((x[0] - x[1]) / x[1] * 10000) / 100 : null, '/mm2/' + cat, it.n]; }
+  // our own record of every value change, so the chart keeps going between history refreshes
   const HF = new URL('../img/svh.json', import.meta.url);
   const H = existsSync(HF) ? JSON.parse(readFileSync(HF, 'utf8')) : {};
   const today = data.svAt.slice(0, 10); let ch = 0;
   for (const [k, x] of Object.entries(data.sv)) { const a = H[k] || (H[k] = []); const last = a[a.length - 1];
     if (!last || last[1] !== x[0]) { if (last && last[0] === today) last[1] = x[0]; else a.push([today, x[0]]); ch++; } }
   writeFileSync(HF, JSON.stringify(H));
-  log(`Supreme Values: ${Object.keys(data.sv).length} items, ${ch} value changes recorded.`);
+  log(`Trade values: ${Object.keys(data.sv).length} House items, ${ch} changes recorded.`);
 } else if (prev && prev.sv) { data.sv = prev.sv; data.svAt = prev.svAt; }
 writeFileSync(OUT, JSON.stringify(data));
 const withRivals = Object.values(data.items).filter(i => i.c.length).length;

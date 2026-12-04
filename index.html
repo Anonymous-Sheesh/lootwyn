@@ -111,7 +111,7 @@ select{height:40px;border:1px solid var(--line);border-radius:6px;padding:0 10px
 .seg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:3px;gap:2px}
 .seg button{border:0;background:none;color:var(--mute);font:inherit;font-size:13px;font-weight:600;padding:5px 10px;border-radius:6px;cursor:pointer}
 .seg button[aria-selected=true],.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
-.hstat{display:flex;gap:26px;flex-wrap:wrap;margin:14px 2px 6px}.hstat div{display:flex;flex-direction:column}.hstat b{font-size:19px}.hstat span{font-size:12.5px;color:var(--mute)}.hstat .sv{color:var(--save)}
+.hstat{display:flex;gap:26px;flex-wrap:wrap;margin:14px 2px 6px}.hstat div{display:flex;flex-direction:column}.hstat b{font-size:19px}.hstat span{font-size:12.5px;color:var(--mute)}.hstat .sv{color:var(--save)}.up{color:var(--save)}.down{color:var(--warn)}
 .hwrap{position:relative}.hsvg{display:block;max-width:100%;height:auto;touch-action:pan-y}
 .hgrid{stroke:var(--line);stroke-width:1}.hax{fill:var(--mute);font-size:11px}
 .hline{fill:none;stroke:var(--blue);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
@@ -675,13 +675,15 @@ function histLoad(slug){if(!PATHMODE){HALL=HALL||fetch('img/hist.json').then(r=>
 const fmtDay=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
 /* live trade values from Supreme Values (re-read every 15 minutes) */
 const SVCAT={Ancient:'ancients',Godly:'godlies',Chroma:'chromas',Set:'sets',Unique:'uniques',Vintage:'vintages',Legendary:'legendaries',Rare:'rares',Uncommon:'uncommons',Common:'commons',Pet:'pets',Evo:'evos',Misc:'misc'};
-function svFor(it){const SV=PFEED&&PFEED.sv;if(!SV)return null;
+function svFor(it){const SV=PFEED&&PFEED.sv;if(!SV)return null;if(SV['bh:'+nk(it.n)])return 'bh:'+nk(it.n);
   const n=String(it.n),ks=[nk(n),nk(n.replace(/\s*\((knife|gun|pet)\)\s*$/i,'')),nk(n.replace(/\s*\([^)]*\)\s*/g,' '))].filter((v,i,a)=>v&&a.indexOf(v)===i);
   const want=SVCAT[it.rar]||SVCAT[it.sub]||null;
   for(const k of ks){const hits=Object.keys(SVCAT).map(r=>SVCAT[r]).filter((c,i,a)=>a.indexOf(c)===i&&SV[c+':'+k]).map(c=>c+':'+k);
     if(!hits.length)continue;const pick=want&&hits.includes(want+':'+k)?want+':'+k:hits.length===1?hits[0]:null;if(pick)return pick}
   return null}
-const svOf=it=>it.svk&&PFEED&&PFEED.sv?PFEED.sv[it.svk]:null;   // [value, low, high, demand, stability, change %, path, name]
+const svOf=it=>it.svk&&PFEED&&PFEED.sv?PFEED.sv[it.svk]:null;   // [value, low, high, demand, stability, change % (7 days), path, name]
+const pctTxt=c=>c==null?'':(c>0?'+':'')+c+'%';
+const svUrl=v=>'https://supremevalues.com'+(v[6]&&v[6]!=='/mm2/'?v[6]:'/mm2');
 const fmtN=v=>(+v).toLocaleString('en-US',{maximumFractionDigits:v<10?2:0});
 let SVH=null;const svhLoad=()=>SVH=SVH||fetch((PATHMODE?'/':'')+'img/svh.json').then(r=>r.ok?r.json():{}).catch(()=>({}));
 function valueSeries(h,it,svh){const base=(h&&h.v)||[],sv=svOf(it);if(!sv)return base;
@@ -690,7 +692,7 @@ function valueSeries(h,it,svh){const base=(h&&h.v)||[],sv=svOf(it);if(!sv)return
   const ch=mine.slice();if(!ch.length||ch[ch.length-1][1]!==sv[0])ch.push([today,sv[0]]);
   for(let d=new Date(start+'T12:00:00Z'),i=0,v=null;d.toISOString().slice(0,10)<=today;d=new Date(+d+864e5)){const ds=d.toISOString().slice(0,10);while(i<ch.length&&ch[i][0]<=ds)v=ch[i++][1];if(v!=null)out.push([ds,v])}
   return out}
-const svLine=it=>{const v=svOf(it);if(!v)return'';return `<dt>Trade value</dt><dd><b>${fmtN(v[0])}</b>${v[3]?` · demand ${v[3]}/10`:''}${v[4]?` · ${esc(v[4].toLowerCase())}`:''} <a class="mute sm" href="https://supremevalues.com${esc(v[6])}" target="_blank" rel="noopener">Supreme Values ↗</a></dd>`};
+const svLine=it=>{const v=svOf(it);if(!v)return'';return `<dt>Trade value</dt><dd><b>${fmtN(v[0])}</b>${v[3]?` · demand ${v[3]}/10`:''}${v[4]?` · ${esc(v[4].toLowerCase())}`:''}${v[5]?` · <span class="${v[5]>0?'up':'down'}">${pctTxt(v[5])} this week</span>`:''} <a class="mute sm" href="${svUrl(v)}" target="_blank" rel="noopener">Supreme Values ↗</a></dd>`};
 function histMount(el,it){if(!el)return;Promise.all([it.bs?histLoad(it.bs):null,it.svk?svhLoad():null]).then(([h,svh])=>{if(!el.isConnected)return;
   h=h||{s:[],v:[]};for(const k of ['s','v']){const a=h[k]||[];let i=0;while(i<a.length&&a[i][1]==null)i++;h[k]=a.slice(i)}
   h.v=valueSeries(h,it,svh);const sv=svOf(it);
@@ -717,13 +719,13 @@ function histMount(el,it){if(!el)return;Promise.all([it.bs?histLoad(it.bs):null,
     const last=[...pts].reverse().find(p=>p[1]!=null),sold=pts.reduce((a,p)=>a+(p[2]||0),0);
     el.innerHTML=`<div class="hhead"><div class="seg" role="tablist" aria-label="Chart">${[['sales','Sales history',hasS],['value','Trade value',hasV]].filter(x=>x[2]).map(([k,n])=>`<button role="tab" aria-selected="${tab===k}" data-ht="${k}">${n}</button>`).join('')}</div>
       <div class="seg" role="group" aria-label="Time range">${['7d','30d','90d','all'].map(r=>`<button aria-pressed="${HV.range===r}" data-hr="${r}">${r==='all'?'All':r}</button>`).join('')}</div></div>
-      <div class="hstat">${tab==='sales'?`<div><b>${last?$f(last[1]):'–'}</b><span>last average sale</span></div><div><b>${sold.toLocaleString('en-US')}</b><span>sold in this period</span></div>${best!=null?`<div><b class="sv">${$f(best)}</b><span>our price now</span></div>`:''}`:(sv?`<div><b>${fmtN(sv[0])}</b><span>trade value now</span></div>${sv[1]&&sv[2]?`<div><b>${fmtN(sv[1])}–${fmtN(sv[2])}</b><span>range</span></div>`:''}${sv[3]?`<div><b>${sv[3]}/10</b><span>demand</span></div>`:''}${sv[4]?`<div><b>${esc(sv[4])}</b><span>stability${sv[5]!=null?` · ${sv[5]>0?'+':''}${sv[5]}%`:''}</span></div>`:''}`:`<div><b>${last?fmtV(last[1]):'–'}</b><span>trade value</span></div>`)}</div>
+      <div class="hstat">${tab==='sales'?`<div><b>${last?$f(last[1]):'–'}</b><span>last average sale</span></div><div><b>${sold.toLocaleString('en-US')}</b><span>sold in this period</span></div>${best!=null?`<div><b class="sv">${$f(best)}</b><span>our price now</span></div>`:''}`:(sv?`<div><b>${fmtN(sv[0])}</b><span>trade value now</span></div>${sv[1]&&sv[2]?`<div><b>${fmtN(sv[1])}–${fmtN(sv[2])}</b><span>range</span></div>`:''}${sv[3]?`<div><b>${sv[3]}/10</b><span>demand</span></div>`:''}${sv[4]?`<div><b>${esc(sv[4])}</b><span>stability</span></div>`:''}${sv[5]!=null?`<div><b class="${sv[5]>0?'up':sv[5]<0?'down':''}">${pctTxt(sv[5])}</b><span>last 7 days</span></div>`:''}`:`<div><b>${last?fmtV(last[1]):'–'}</b><span>trade value</span></div>`)}</div>
       <div class="hwrap"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="hsvg" role="img" aria-label="${tab==='sales'?'Average daily sale price':'Trade value'} over time">
         ${ticks.map(v=>`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="hgrid"/><text x="${W-P.r+6}" y="${(Y(v)+4).toFixed(1)}" class="hax">${fmtV(v)}</text>`).join('')}
         ${bars}${area?`<path d="${area}" class="harea"/>`:''}<path d="${d}" class="hline"/>${ref}
         ${xl.map(i=>`<text x="${X(i).toFixed(1)}" y="${H-6}" class="hax" text-anchor="${i===0?'start':i===pts.length-1?'end':'middle'}">${fmtDay(pts[i][0]).replace(/, \d{4}$/,'')}</text>`).join('')}
         <line class="hcur" y1="${P.t}" y2="${H-P.b}" x1="-10" x2="-10"/><circle class="hdot" r="4" cx="-10" cy="-10"/></svg><div class="htip" hidden></div></div>
-      <p class="mute sm hnote">${tab==='sales'?'Average price paid per day on a big MM2 marketplace, with the number sold underneath. The dashed line is our price today.':`What traders count this item as worth in trades (value points, not dollars), from ${sv?`<a href="https://supremevalues.com${esc(sv[6])}" target="_blank" rel="noopener">Supreme Values</a>, checked ${agoIso(PFEED.svAt)}`:'MM2 value lists'}.`}</p>`;
+      <p class="mute sm hnote">${tab==='sales'?'Average price paid per day on a big MM2 marketplace, with the number sold underneath. The dashed line is our price today.':`What traders count this item as worth in trades (value points, not dollars), from the ${sv?`<a href="${svUrl(sv)}" target="_blank" rel="noopener">Supreme Values</a> list, checked ${agoIso(PFEED.svAt)}`:'MM2 value lists'}.`}</p>`;
     el.querySelectorAll('[data-ht]').forEach(b=>b.onclick=()=>{HV.tab=b.dataset.ht;draw()});
     el.querySelectorAll('[data-hr]').forEach(b=>b.onclick=()=>{HV.range=b.dataset.hr;draw()});
     const svg=el.querySelector('svg'),tip=el.querySelector('.htip'),cur=el.querySelector('.hcur'),dot=el.querySelector('.hdot');
