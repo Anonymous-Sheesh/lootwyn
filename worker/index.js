@@ -75,6 +75,29 @@ const CHECK = {
 };
 CHECK.mm2cheap = CHECK.bloxxer = CHECK.luger = CHECK.shop;
 
+
+// ---------------- House price, worked out on the server from the LIVE BHOPP cost ----------------
+// Same rule as the site (index.html quote()). The price a buyer is charged always comes from here,
+// never from the browser, and it is never below cost + the minimum markup.
+const PR = { minMarkup: 10, goodMarkup: 25, undercut: 1, defMarkup: 30, share: 25 };
+const fl2 = x => Math.floor(x * 100 + 1e-6) / 100;
+const ceil2 = x => Math.ceil(x * 100 - 1e-6) / 100;
+const under = (x, cost) => { const floor = ceil2(cost * (1 + PR.minMarkup / 100));
+  let p = fl2(x - Math.max(0.01, x * PR.undercut / 100, (x - cost) * PR.share / 100));
+  if (p < floor) { const q = fl2(x - Math.max(0.01, x * PR.undercut / 100)); p = q >= floor ? floor : q; } return p; };
+function houseQuote(cost, comps) {
+  if (!(cost > 0)) return null;                                     // BHOPP sold out: the House can't sell it
+  const floor = ceil2(cost * (1 + PR.minMarkup / 100));
+  if (!comps.length) return { p: r2(cost * (1 + PR.defMarkup / 100)), st: 'nc', floor };
+  const tiers = [...new Set(comps.map(c => c[1]))].sort((a, b) => a - b).map(x => { const p = under(x, cost); return { p, beat: comps.filter(c => c[1] > p) }; }).filter(t => t.p >= floor && t.beat.length);
+  if (!tiers.length) return { p: floor, st: 'pz', floor };
+  const hasEl = comps.some(c => c[0] === 'eldorado');
+  let pool = hasEl ? tiers.filter(t => t.beat.some(c => c[0] === 'eldorado')) : tiers; if (!pool.length) pool = tiers;
+  const good = pool.filter(t => t.p >= cost * (1 + PR.goodMarkup / 100));
+  const t = good.length ? good[0] : pool[pool.length - 1];
+  return { p: Math.max(t.p, floor), st: t.beat.length === comps.length ? 'all' : 'ok', floor };
+}
+
 async function bhoppCost(slug) {
   const d = await get(`${BH_API}/games/mm2/products/${encodeURIComponent(slug)}/offers`);
   const ps = (d.offers || []).filter(o => o.quantity > 0).map(o => o.amount / 100).sort((a, b) => a - b);
@@ -175,7 +198,7 @@ async function check(k, env, req) {
   if (!it) return { error: 'unknown item' };
   const out = { k, at: new Date().toISOString(), cost: it.cost, costLive: false, c: [], live: [], kept: [] };
   const jobs = [];
-  if (it.s) jobs.push(bhoppCost(it.s).then(p => { if (p) { out.cost = p; out.costLive = true; } }).catch(() => {}));
+  if (it.s) jobs.push(bhoppCost(it.s).then(p => { out.cost = p; out.costLive = true; }).catch(() => {}));   // p null = sold out on BHOPP
   for (const c of it.c || []) {
     const fn = CHECK[c[0]];
     if (!fn) { out.c.push(c); out.kept.push(c[0]); continue; }      // StarPets: last automatic check
@@ -186,6 +209,9 @@ async function check(k, env, req) {
   }
   await Promise.all(jobs);
   out.c.sort((a, b) => a[1] - b[1]);
+  out.house = houseQuote(out.cost, out.c.filter(c => c[1] > 0));
+  // if BHOPP didn't answer, only trust the saved cost while it is recent (checks run every 15 minutes)
+  if (!out.costLive && Date.now() - new Date(P.updated) > 60 * 60000) out.house = null;
   return out;
 }
 
@@ -198,6 +224,12 @@ export default {
     if (/^\/api\/(me|auth\/|seller\/)/.test(url.pathname)) {
       if (!env.DB) return Response.json({ error: 'Accounts are not switched on yet.' }, { status: 503 });
       try { return await api(req, env, url); } catch (e) { return Response.json({ error: 'Something went wrong. Please try again.' }, { status: 500 }); }
+    }
+    if (url.pathname === '/api/quote') {       // the price checkout charges: live cost, server-side rule, valid 10 minutes
+      const k = (url.searchParams.get('k') || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 80);
+      const r = await check(k, env, req);
+      if (r.error || !r.house) return Response.json({ ok: false, reason: r.error || 'not available right now' }, { status: 409, headers: { 'cache-control': 'no-store' } });
+      return Response.json({ ok: true, k, price: r.house.p, cost: r.cost, costLive: r.costLive, at: r.at, validUntil: new Date(Date.now() + 10 * 60000).toISOString() }, { headers: { 'cache-control': 'no-store' } });
     }
     if (url.pathname === '/api/check') {
       const k = (url.searchParams.get('k') || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 80);
