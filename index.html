@@ -518,9 +518,12 @@ const curHouse=CUR.find(c=>c.house);CUR.forEach(c=>{if(!c.house&&c.ppm<curHouse.
 /* images */
 const IMGC=new Map(),STATIC=new Map(),BHS=new Map();let IDB=null;
 const pathImg=k=>k==='g:mm2'?'/img/mm2/godlies-chromaluger.webp':/^p:mm2-(?!bh-)/.test(k)?'/img/mm2/'+k.slice(6)+'.webp':undefined;
-const bhImg=k=>BHS.has(k)?(PATHMODE?'/':'')+'img/bh/'+BHS.get(k)+'.webp':undefined;
+const BHB=new Map();let loadBundleP=null;   // preview build: pictures come bundled in img/bh.json
+const bhImg=k=>BHS.has(k)?(PATHMODE?'/img/bh/'+BHS.get(k)+'.webp':BHB.get(BHS.get(k))):undefined;
 const IMG=k=>IMGC.get(k)||store.get('lw_img_'+k)||bhImg(k)||STATIC.get(k)||(PATHMODE?pathImg(k):undefined);
-function loadManifest(){if(PATHMODE)return Promise.resolve();return fetch('img/mm2.json').then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.items)return;const type=String(d.type||'image/webp');
+const b64url=(b,type)=>{const bin=atob(String(b)),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return URL.createObjectURL(new Blob([u],{type}))};
+function loadBundle(){if(PATHMODE)return Promise.resolve();return fetch('img/bh.json').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.items)for(const k in d.items){try{BHB.set(k,b64url(d.items[k],'image/webp'))}catch(e){}}}).catch(()=>{})}
+function loadManifest(){if(PATHMODE)return Promise.resolve();loadBundleP=loadBundle();return fetch('img/mm2.json').then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.items)return;const type=String(d.type||'image/webp');
   for(const k in d.items){try{const bin=atob(String(d.items[k])),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);STATIC.set('p:mm2-'+k,URL.createObjectURL(new Blob([u],{type})))}catch(e){}}if(!STATIC.has('g:mm2')&&STATIC.has('p:mm2-godlies-chromaluger'))STATIC.set('g:mm2',STATIC.get('p:mm2-godlies-chromaluger'))}).catch(()=>{})}
 function idbOpen(){return new Promise(res=>{try{const r=indexedDB.open('lootwyn',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>{IDB=r.result;res()};r.onerror=()=>res()}catch(e){res()}})}
 function idbLoadAll(){return new Promise(res=>{if(!IDB)return res();try{const st=IDB.transaction('img').objectStore('img'),ks=st.getAllKeys(),vs=st.getAll();vs.onsuccess=()=>{ks.result.forEach((k,i)=>IMGC.set(k,URL.createObjectURL(vs.result[i])));res()};vs.onerror=()=>res()}catch(e){res()}})}
@@ -665,7 +668,9 @@ function cmpHTML(it,offers){
 const tagsHTML=it=>it.tags&&it.tags.length?`<div class="tags">${it.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:'';
 /* price and value history (daily data: market sales and trade value) */
 const HIST=new Map();let HV={tab:'sales',range:'30d'};
-function histLoad(slug){if(!HIST.has(slug))HIST.set(slug,fetch((PATHMODE?'/':'')+'img/hist/'+encodeURIComponent(slug)+'.json').then(r=>r.ok?r.json():null).catch(()=>null));return HIST.get(slug)}
+let HALL=null;   // preview build: all history in one file
+function histLoad(slug){if(!PATHMODE){HALL=HALL||fetch('img/hist.json').then(r=>r.ok?r.json():{}).catch(()=>({}));return HALL.then(a=>a[slug]?JSON.parse(JSON.stringify(a[slug])):null)}
+  if(!HIST.has(slug))HIST.set(slug,fetch('/img/hist/'+encodeURIComponent(slug)+'.json').then(r=>r.ok?r.json():null).catch(()=>null));return HIST.get(slug)}
 const fmtDay=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
 function histMount(el,it){if(!el)return;histLoad(it.bs).then(h=>{if(!el.isConnected)return;
   if(h){for(const k of ['s','v']){const a=h[k]||[];let i=0;while(i<a.length&&a[i][1]==null)i++;h[k]=a.slice(i)}}
@@ -1012,7 +1017,7 @@ function setCur(c,announce){CCY=CURS[c]?c:'USD';try{store.set('lw_cur',CCY)}catc
     $('#curyes').onclick=()=>{done();setCur(rc,true)};$('#curno').onclick=()=>{done();setCur('USD')};setTimeout(()=>a.classList.add('on'),900)}
 })();
 seedOrders();drawAct();liveDemo();
-Promise.all([idbOpen().then(idbLoadAll),loadManifest(),loadPrices()]).then(()=>{refreshBar();route()});
+Promise.all([idbOpen().then(idbLoadAll),loadManifest().then(()=>loadBundleP),loadPrices()]).then(()=>{refreshBar();route()});
 route();
 }
 </script>
