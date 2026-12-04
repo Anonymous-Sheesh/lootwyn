@@ -47,6 +47,31 @@ export const COLLECT = async ({ site, keys }) => {
     }
   }
 
+  else if (site === 'supreme') {
+    // Supreme Values, the value list MM2 traders use. Every category page carries each item's value,
+    // range, demand and stability in its HTML, so we read the pages the same way a visitor's browser does.
+    const cats = ['sets', 'uniques', 'evos', 'ancients', 'vintages', 'chromas', 'godlies', 'legendaries', 'rares', 'uncommons', 'commons', 'pets', 'misc'];
+    const num = t => { t = String(t || '').trim().replace(/,/g, ''); const m = t.match(/^([\d.]+)\s*([kKmM]?)$/); return m ? Math.round(+m[1] * (/k/i.test(m[2]) ? 1e3 : /m/i.test(m[2]) ? 1e6 : 1)) : null; };
+    const out = [];
+    for (const c of cats) {
+      const r = await fetch('/mm2/' + c); if (!r.ok) throw new Error(c + ' ' + r.status);
+      const d = new DOMParser().parseFromString(await r.text(), 'text/html');
+      let n0 = 0;
+      for (const e of d.querySelectorAll('.itemcolumn')) {
+        const a = e.querySelector('.itemlink'); if (!a) continue;
+        const v = +e.dataset.value; if (!(v > 0)) continue;
+        const rg = (e.querySelector('.itemrange')?.textContent || '').split('-').map(num);
+        out.push({ c, n: a.textContent.trim(), u: a.getAttribute('href') || '/mm2/' + c, v,
+          lo: rg.length === 2 ? rg[0] : null, hi: rg.length === 2 ? rg[1] : null,
+          d: +e.dataset.demand || null, r: +e.dataset.rarity || null, st: e.dataset.stability || '', ch: e.dataset.changepct != null ? +e.dataset.changepct : null });
+        n0++;
+      }
+      if (!n0) throw new Error('no items on ' + c);              // a challenge page or a new layout: keep the last good values
+      await sleep(700);
+    }
+    return out;
+  }
+
   else if (site === 'bhopp-history') {
     // daily market sales (average price, number sold) and trade value for each item
     const API = 'https://api.sublimelistings.com:5000';

@@ -34,6 +34,7 @@ writeFileSync(join(DIST, 'shell.html'), html);
 const mm2 = JSON.parse(readFileSync(join(ROOT, 'img', 'mm2.json'), 'utf8'));
 for (const [k, b64] of Object.entries(mm2.items)) writeFileSync(join(DIST, 'img', 'mm2', `${k}.webp`), Buffer.from(b64, 'base64'));
 writeFileSync(join(DIST, 'img', 'prices.json'), readFileSync(join(ROOT, 'img', 'prices.json')));
+if (existsSync(join(ROOT, 'img', 'svh.json'))) writeFileSync(join(DIST, 'img', 'svh.json'), readFileSync(join(ROOT, 'img', 'svh.json')));
 for (const d of ['bh', 'hist']) if (existsSync(join(ROOT, 'img', d))) cpSync(join(ROOT, 'img', d), join(DIST, 'img', d), { recursive: true, filter: f => !/\/_[^/]*$/.test(f) });
 log(`${Object.keys(mm2.items).length} item images written, plus BHOPP pictures and history`);
 
