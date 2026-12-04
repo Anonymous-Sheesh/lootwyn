@@ -88,6 +88,7 @@ const lastmod = (prices.updated || new Date().toISOString()).slice(0, 10);
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 writeFileSync(join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   urls.map(u => `<url><loc>${esc(SITE + u)}</loc><lastmod>${lastmod}</lastmod><changefreq>${u.split('/').length > 3 ? 'hourly' : 'daily'}</changefreq></url>`).join('\n') + '\n</urlset>\n');
-writeFileSync(join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /cart/\nDisallow: /orders/\nDisallow: /wallet/\n\nSitemap: ${SITE}/sitemap.xml\n`);
+if (/workers\.dev/.test(SITE)) writeFileSync(join(DIST, 'robots.txt'), 'User-agent: *\nDisallow: /\n');   // test address: keep it out of Google until lootwyn.gg is live
+else writeFileSync(join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /cart/\nDisallow: /orders/\nDisallow: /wallet/\n\nSitemap: ${SITE}/sitemap.xml\n`);
 log(`sitemap.xml with ${urls.length} addresses for ${SITE}`);
 if (errors.length) process.exitCode = 1;

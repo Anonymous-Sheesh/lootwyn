@@ -2,6 +2,8 @@
 name = "lootwyn"
 compatibility_date = "2026-11-01"
 main = "worker/index.js"   # serves the site + /api/check ("Check now" on item pages)
+account_id = "73b5bfba466575f41659c89e43ee38dd"
+workers_dev = true        # free test address: lootwyn.ibaddie.workers.dev
 
 [assets]
 directory = "./dist"
