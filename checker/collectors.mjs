@@ -11,7 +11,7 @@ export const SITES = {
   starpets: { name: 'StarPets',  base: 'https://starpets.gg',      url: 'https://starpets.gg/mm2' },
 };
 
-export const COLLECT = async ({ site, keys }) => {
+export const COLLECT = async ({ site, keys, sets }) => {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const T0 = Date.now(), budget = ms => Date.now() - T0 < ms;           // hard time limit per site
   const fetch = (u, o = {}) => { const c = new AbortController(); const t = setTimeout(() => c.abort(), 20000); return window.fetch(u, { ...o, signal: c.signal }).finally(() => clearTimeout(t)); };
@@ -34,6 +34,11 @@ export const COLLECT = async ({ site, keys }) => {
         }
         await sleep(150);
       }
+      // what each set contains (Beachy Set = Beachy + Sands), so shops that call it "Sands Bundle" still match
+      for (const r of rows) { const x = r[3]; if (!x || x.cat !== 'bundles') continue;
+        try { const d = await (await fetch(`${API}/games/mm2/products/${encodeURIComponent(x.slug)}`)).json();
+          x.comp = ((d.product && d.product.bundle) || []).map(b => b.name).filter(Boolean); } catch (e) {}
+        await sleep(100); }
     } catch (e) { rows.length = 0; }
     if (!rows.length) {                                       // feed down: read the market page like a visitor
       for (let i = 0; i < 80; i++) {
@@ -107,6 +112,31 @@ export const COLLECT = async ({ site, keys }) => {
         if (ok.length) add((chroma ? 'Chroma ' : '') + name, ok[0][1], ok[0][6] ? `/mm2-shop/poi/${ok[0][6]}` : `/mm2-shop/pi/${id}?mm2-properties=${chroma ? 'chroma' : 'common'}`, { seller: ok[0][0], reviews: ok[0][2], rarity: rar });
       }
       await sleep(600);
+    }
+    // Sets are not products on Eldorado: sellers list them as "Other" items with their own titles.
+    // Search each set by name, keep only offers that really are that set, cheapest trusted seller wins.
+    const T1 = Date.now(), rating = new Map();
+    const norm = t => ' ' + String(t).toLowerCase().replace(/ı/g, 'i').replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+    const trusted = async uid => { if (!rating.has(uid)) { try { const d = await J(`/api/orders/reviews/${uid}?pageIndex=1&pageSize=1`);
+        const u = d.userOrderInfo || {}; rating.set(uid, [u.ratingCount || 0, u.reviewScore || 0]); } catch (e) { rating.set(uid, [0, 0]); } await sleep(250); }
+      const [n, sc] = rating.get(uid); return n >= 20 && sc >= 95 ? n : 0; };
+    for (const set of sets || []) {
+      if (Date.now() - T1 > 4 * 60000 || !budget(15 * 60000)) break;
+      const name = norm(set.n), chroma = / chroma /.test(name), full = / full /.test(name);
+      const base = name.replace(/ (set|chroma|full) /g, ' ').trim();
+      if (!base) continue;
+      let res = [];
+      try { res = (await J(`/api/v1/item-management/offers?gameId=204&category=CustomItem&searchQuery=${encodeURIComponent(set.n)}&pageIndex=1&pageSize=50`)).results || []; } catch (e) { continue; }
+      const ok = res.map(o => { const t = norm(o.offer.offerTitle || ''); const pr = ((o.offer.attributes || []).find(a => a.id === 'mm2-properties') || { values: [{}] }).values[0]?.name || '';
+          return { o, t, pr, p: +((o.offer.pricePerUnitInUSD || {}).amount) }; })
+        .filter(x => x.p > 0 && +x.o.offer.quantity > 0 && x.t.includes(' ' + base + ' ') && / (set|bundle) /.test(x.t)
+          && / chroma /.test(x.t) === chroma && (x.pr === 'Chroma') === chroma && / full /.test(x.t) === full)
+        .sort((a, b) => a.p - b.p);
+      for (const x of ok.slice(0, 8)) {
+        const n = await trusted(x.o.user.id);
+        if (n) { add(set.n, x.p, `/mm2-shop/oi/${x.o.offer.id}`, { seller: x.o.user.username, reviews: n, rarity: 'Set' }); break; }
+      }
+      await sleep(400);
     }
   }
 

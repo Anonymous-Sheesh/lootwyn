@@ -25,6 +25,7 @@ export function merge(raw, sites, prevUpdated) {
         if (x.rar) items[k].r = x.rar[0].toUpperCase() + x.rar.slice(1);
         if (x.cat) items[k].cat = x.cat;
         if (x.fair) items[k].fp = x.fair;
+        if (x.comp && x.comp.length) items[k].comp = x.comp;
       }
     }
   }
@@ -42,6 +43,8 @@ export function merge(raw, sites, prevUpdated) {
     for (const k in items) {
       const it = items[k];
       let cand = byFull.get(k) || byBare.get(k) || [];
+      // a set sold under one of its items' names ("Sands Bundle" for the Beachy Set)
+      if (!cand.length && it.comp) for (const c of it.comp) { const ak = nk(c) + 'set'; if (!items[ak] && byFull.get(ak)) { cand = byFull.get(ak); break; } }
       if (!cand.length) continue;
       // same name, different item (e.g. two years of "Peppermint"): only trust it if they agree on price
       const ps = cand.map(r => r[1]).sort((a, b) => a - b);

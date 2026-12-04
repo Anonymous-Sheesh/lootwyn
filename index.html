@@ -470,9 +470,12 @@ function applyPrices(d){
   const have=new Set(ITEMS.filter(i=>i.g==='mm2').map(i=>nk(i.n)));let grew=0;
   for(const k in I)if(!have.has(k)){const n=I[k].n;const sub=/ set$/i.test(n)?'Set':/^chroma /i.test(n)?'Chroma':I[k].r||'Other';ITEMS.push({k:'mm2-bh-'+k,g:'mm2',n,sub,rar:sub,of:[],min:null});have.add(k);grew++}
   if(grew&&typeof rebuildImgList==='function')rebuildImgList();
+  // two of our items with the same name (Bat the knife, Bat the pet): the price feed entry must be the same kind
+  const DUPN=new Map();ITEMS.filter(i=>i.g==='mm2').forEach(i=>{const k=nk(i.n);DUPN.set(k,(DUPN.get(k)||0)+1)});
+  const sameKind=(it,x)=>{const r=it.rar||it.sub;if(r==='Pet')return x.cat==='pet';if(r==='Set')return x.cat==='bundles';if(x.cat==='pet'||x.cat==='bundles')return false;return !x.r||!r||x.r.toLowerCase()===r.toLowerCase()};
   ITEMS.filter(i=>i.g==='mm2').forEach(it=>{
-    it.of=it.of.filter(o=>!o.house);const x=I[nk(it.n)];it.cmp=null;it.save=null;
-    if(x){it.bs=x.s||null;it.tags=x.t||null;if(x.s&&x.im)BHS.set('p:'+it.k,x.s)}
+    it.of=it.of.filter(o=>!o.house);let x=I[nk(it.n)];if(x&&DUPN.get(nk(it.n))>1&&!sameKind(it,x))x=null;it.cmp=null;it.save=null;
+    if(x){it.bs=x.s||null;it.tags=x.t||null;it.p7=x.p7||0;it.p30=x.p30||0;if(x.s&&x.im)BHS.set('p:'+it.k,x.s)}
     it.svk=svFor(it);
     if(x){const comps=(x.c||[]).filter(c=>c[1]>0);const q=quote(x.cost,comps);it.cmp={cost:x.cost,bu:x.bu,comps,q};
       if(q.p!=null)it.of.push({s:HOUSE,p:q.p,r:4.9,c:214,d:'5 min',house:1,nofee:1,id:it.k+'-h'});
@@ -572,17 +575,21 @@ function renderGame(g,cat){
   if(cat==='currency')return renderCur();
   renderListings(g,cat);
 }
+// Popular = what people actually buy: market sales in the last 7 and 30 days (recent weeks count most),
+// then trade value as a smaller tie-breaker. It moves by itself as the sales data refreshes.
+function popScore(it){if(it._pop!=null&&it._popAt===PFEED)return it._pop;const v=svOf(it);
+  const sc=3*Math.log1p(it.p7||0)+2*Math.log1p(it.p30||0)+0.6*Math.log1p(v?v[0]:0)+(it.of.length?0.5:0);it._pop=sc;it._popAt=PFEED;return sc}
 function renderItems(g){
   const all=ITEMS.filter(i=>i.g===g);let shown=48;
   const ORD=['Ancient','Vintage','Godly','Chroma','Set','Legendary','Rare','Uncommon','Common','Pet','Other'];const rars=[...new Set(all.map(i=>i.rar).filter(Boolean))].sort((a,b)=>ORD.indexOf(a)-ORD.indexOf(b));F.rar=F.rar||new Set();
   const byMin=(a,b,d)=>(a.min==null)-(b.min==null)||d*((a.min||0)-(b.min||0));
   const draw=()=>{let r=all.filter(i=>(!F.q||i.n.toLowerCase().includes(F.q))&&(!F.rar.size||F.rar.has(i.rar)));
-    r.sort(F.sort==='low'?(a,b)=>byMin(a,b,1):F.sort==='high'?(a,b)=>byMin(a,b,-1):F.sort==='az'?(a,b)=>a.n.localeCompare(b.n):(a,b)=>b.of.length-a.of.length||a.n.localeCompare(b.n));
+    r.sort(F.sort==='low'?(a,b)=>byMin(a,b,1):F.sort==='high'?(a,b)=>byMin(a,b,-1):F.sort==='az'?(a,b)=>a.n.localeCompare(b.n):(a,b)=>popScore(b)-popScore(a)||b.of.length-a.of.length||a.n.localeCompare(b.n));
     $('#ires').innerHTML=r.length?r.slice(0,shown).map(itemCard).join(''):'<p>No items match your search.</p>';
     $('#icount').textContent=r.length+' items';
     $('#more').style.display=r.length>shown?'':'none';$('#more').textContent=`Show more (${r.length-shown} left)`;
     $$('#rchips .chip').forEach(c=>c.setAttribute('aria-pressed',F.rar.has(c.dataset.v)))};
-  $('#gBody').innerHTML=`<div class="bar"><input type="search" id="fq" placeholder="Search ${esc(G[g].s)} items" value="${esc(F.q)}"><select id="fs" aria-label="Sort"><option value="rec">Most sellers</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="az">Name A–Z</option></select><span class="count" id="icount"></span></div>${rars.length>1?`<div class="chips" id="rchips"><span class="mute sm" style="align-self:center;margin-right:4px">Rarity</span>${rars.map(v=>`<button class="chip" data-v="${esc(v)}" aria-pressed="false">${esc(v)}</button>`).join('')}</div>`:''}<div class="igrid" id="ires"></div><div style="text-align:center;margin:18px 0"><button class="btn sec" id="more">Show more</button></div><p class="proto">Prices include the 3.5% + $0.30 payment fee. Items are delivered in-game by trade; we only ask for your username.</p>`;
+  $('#gBody').innerHTML=`<div class="bar"><input type="search" id="fq" placeholder="Search ${esc(G[g].s)} items" value="${esc(F.q)}"><select id="fs" aria-label="Sort"><option value="rec">Popular</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="az">Name A–Z</option></select><span class="count" id="icount"></span></div>${rars.length>1?`<div class="chips" id="rchips"><span class="mute sm" style="align-self:center;margin-right:4px">Rarity</span>${rars.map(v=>`<button class="chip" data-v="${esc(v)}" aria-pressed="false">${esc(v)}</button>`).join('')}</div>`:''}<div class="igrid" id="ires"></div><div style="text-align:center;margin:18px 0"><button class="btn sec" id="more">Show more</button></div><p class="proto">Prices include the 3.5% + $0.30 payment fee. Items are delivered in-game by trade; we only ask for your username.</p>`;
   $('#fs').value=F.sort;$('#fq').oninput=e=>{F.q=e.target.value.toLowerCase();shown=48;draw()};$('#fs').onchange=e=>{F.sort=e.target.value;draw()};
   $('#more').onclick=()=>{shown+=48;draw()};
   $('#gBody').onclick=e=>{const c=e.target.closest('#rchips .chip');if(!c)return;const v=c.dataset.v;F.rar.has(v)?F.rar.delete(v):F.rar.add(v);shown=48;draw()};
