@@ -112,6 +112,9 @@ async function check(k, env, req) {
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
+    if (url.pathname === '/api/geo') {          // the visitor's country, for the currency suggestion (no location permission)
+      return Response.json({ country: (req.cf && req.cf.country) || null }, { headers: { 'cache-control': 'private, no-store' } });
+    }
     if (url.pathname === '/api/check') {
       const k = (url.searchParams.get('k') || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 80);
       if (!k) return Response.json({ error: 'missing item' }, { status: 400 });

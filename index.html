@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lootwyn Marketplace</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='#2563eb'/%3E%3Cstop offset='1' stop-color='#1240b8'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='#ffe27a'/%3E%3Cstop offset='1' stop-color='#f5a70b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url%28#b%29'/%3E%3Cpath d='M17 13h11v27h20v11H17z' fill='#fff'/%3E%3Cpath d='M45 8c1.3 6.4 3.6 8.7 10 10-6.4 1.3-8.7 3.6-10 10-1.3-6.4-3.6-8.7-10-10 6.4-1.3 8.7-3.6 10-10z' fill='url%28#g%29'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#1d4ed8">
 <style>
 /* VOICE: an ordinary, well-run shop. Quiet chrome, the products and prices do the talking.
    IDEA: a store catalogue: game header with category tabs, item grid, offer page with a buy box and other sellers.
@@ -25,7 +28,8 @@ a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
 .mute{color:var(--mute)}.sm{font-size:13.5px}
 header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
 .hd{display:flex;align-items:center;gap:16px;height:60px}
-.logo{font-weight:800;font-size:20px;color:var(--ink);letter-spacing:-.3px}.logo:hover{text-decoration:none}
+.logo{font-weight:800;font-size:20px;color:var(--ink);letter-spacing:-.3px;display:inline-flex;align-items:center;gap:8px}
+.logo svg{width:28px;height:28px;flex:none}.logo:hover{text-decoration:none}
 .logo b{color:var(--blue)}
 .search{flex:1;max-width:560px;position:relative}
 .search input{width:100%;height:40px;border:1px solid var(--line);border-radius:6px;padding:0 12px;font:inherit;background:var(--soft);color:var(--ink)}
@@ -216,7 +220,7 @@ table.stack thead{display:none}table.stack tr{display:grid;padding:8px 0;border-
 <body>
 <header>
   <div class="wrap hd">
-    <a class="logo" href="#home">Loot<b>wyn</b></a>
+    <a class="logo" href="#home" aria-label="Lootwyn home"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lmb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#1240b8"/></linearGradient><linearGradient id="lmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f5a70b"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lmb)"/><path d="M17 13h11v27h20v11H17z" fill="#fff"/><path d="M45 8c1.3 6.4 3.6 8.7 10 10-6.4 1.3-8.7 3.6-10 10-1.3-6.4-3.6-8.7-10-10 6.4-1.3 8.7-3.6 10-10z" fill="url(#lmg)"/></svg><span>Loot<b>wyn</b></span></a>
     <div class="search"><input id="q" type="search" placeholder="Search games and items" autocomplete="off" aria-label="Search"><div class="sug" id="sug"></div></div>
     <nav class="hl">
       <a class="tx" href="#sell">Sell</a><a class="tx" href="#orders">Orders</a><a class="tx" href="#support">Support</a>
@@ -366,7 +370,7 @@ table.stack thead{display:none}table.stack tr{display:grid;padding:8px 0;border-
    <label>Share of our margin given to buyers (%)<input type="number" id="ru5" step="5" min="0" max="90"></label>
    <button class="btn sec" id="ruSave">Apply</button><button class="btn sec" id="ruReset">Defaults</button></div>
    <p class="mute sm" style="margin:10px 0 0" id="pAge"></p></div>
-  <div class="bar"><input type="search" id="pq" placeholder="Search items"><select id="pf" aria-label="Filter"><option value="">All House items</option><option value="all">Cheapest anywhere</option><option value="ok">Beating some sites</option><option value="pz">Paused</option><option value="nc">Nobody else sells it</option></select><span class="count" id="pcount"></span></div>
+  <div class="bar"><input type="search" id="pq" placeholder="Search items"><select id="pf" aria-label="Filter"><option value="">All House items</option><option value="all">Cheapest anywhere</option><option value="ok">Beating some sites</option><option value="pz">Rivals cheaper</option><option value="nc">Nobody else sells it</option></select><span class="count" id="pcount"></span></div>
   <div class="box scroll"><table class="stack"><thead><tr><th>Item</th><th class="n">BHOPP cost</th><th class="n">Our price</th><th class="n">Markup</th><th class="n">Profit</th><th>Sites beaten</th><th>Status</th></tr></thead><tbody id="prows"></tbody></table></div>
 </div></div>
 <div class="view" id="v-images"><div class="wrap sec">
@@ -463,7 +467,7 @@ function quote(cost,comps){
   const floor=r2(cost*(1+PR.minMarkup/100));
   if(!comps.length)return{p:r2(cost*(1+PR.defMarkup/100)),st:'nc',beat:[]};
   const tiers=[...new Set(comps.map(c=>c[1]))].sort((a,b)=>a-b).map(x=>{const p=under(x,cost);return{p,beat:comps.filter(c=>c[1]>p)}}).filter(t=>t.p>=floor&&t.beat.length);
-  if(!tiers.length)return{p:null,st:'pz',beat:[],floor};
+  if(!tiers.length)return{p:Math.ceil(cost*(1+PR.minMarkup/100)*100-1e-6)/100,st:'pz',beat:[],floor};   // rivals are below our floor: still sell it, at cost + minimum markup, without claiming to be cheapest
   const hasEl=comps.some(c=>c[0]==='eldorado');
   let pool=hasEl?tiers.filter(t=>t.beat.some(c=>c[0]==='eldorado')):tiers;if(!pool.length)pool=tiers;
   const good=pool.filter(t=>t.p>=cost*(1+PR.goodMarkup/100));
@@ -959,7 +963,7 @@ function renderPricing(){
   const seen=new Set();const rows=ITEMS.filter(i=>i.g==='mm2'&&i.cmp&&!seen.has(nk(i.n))&&seen.add(nk(i.n)));
   const n=x=>rows.filter(i=>i.cmp.q.st===x).length;const live=rows.filter(i=>i.cmp.q.p!=null);
   const prof=live.reduce((a,i)=>a+(i.cmp.q.p-i.cmp.cost),0),avg=live.length?live.reduce((a,i)=>a+(i.cmp.q.p/i.cmp.cost-1),0)/live.length*100:0;
-  $('#pk').innerHTML=`<div><b>${rows.length}</b><span>Items the House can buy on BHOPP</span></div><div><b>${n('all')}</b><span>Cheaper than every site</span></div><div><b>${n('ok')}</b><span>Cheaper than some sites</span></div><div><b>${n('pz')}</b><span>Paused: every site is below our floor</span></div><div><b>${avg.toFixed(0)}%</b><span>Average markup on live items</span></div><div><b>${$f(prof)}</b><span>Profit if we sell one of each</span></div>`;
+  $('#pk').innerHTML=`<div><b>${rows.length}</b><span>Items the House can buy on BHOPP</span></div><div><b>${n('all')}</b><span>Cheaper than every site</span></div><div><b>${n('ok')}</b><span>Cheaper than some sites</span></div><div><b>${n('pz')}</b><span>Rivals cheaper: listed at cost + minimum</span></div><div><b>${avg.toFixed(0)}%</b><span>Average markup on live items</span></div><div><b>${$f(prof)}</b><span>Profit if we sell one of each</span></div>`;
   const ss=PFEED&&PFEED.sites?Object.values(PFEED.sites).map(v=>`${v.name}: ${v.ok?v.n+' prices':'not checked in this run'}`).join(' · '):'';
   $('#pAge').textContent=PFEED?`Prices last checked ${agoIso(PFEED.updated)}. ${ss}`:'No prices loaded yet.';
   $('#ru1').value=PR.minMarkup;$('#ru2').value=PR.goodMarkup;$('#ru3').value=PR.undercut;$('#ru4').value=PR.defMarkup;$('#ru5').value=PR.share;
@@ -968,7 +972,7 @@ function renderPricing(){
     $('#pcount').textContent=r.length+' items';
     $('#prows').innerHTML=r.map(i=>{const c=i.cmp,q=c.q,lv=q.p!=null;
       const beat=q.beat.map(x=>`${esc(SITE(x[0]).name)} ${$f(x[1])}`).join(', ');const lost=c.comps.filter(x=>!q.beat.includes(x)).map(x=>`${esc(SITE(x[0]).name)} ${$f(x[1])}`).join(', ');
-      return `<tr><td><a href="#p-${i.k}"><b>${esc(i.n)}</b></a><div class="sm mute">${esc(i.sub)}</div></td><td class="n num">${c.bu?`<a href="https://bhopp.com${esc(c.bu)}" target="_blank" rel="noopener">${$f(c.cost)}</a>`:$f(c.cost)}</td><td class="n num"><b>${lv?$f(q.p):'–'}</b></td><td class="n num">${lv?'+'+Math.round((q.p/c.cost-1)*100)+'%':'–'}</td><td class="n num">${lv?$f(q.p-c.cost):'–'}</td><td class="sm">${beat||'–'}${lost?`<div class="mute">Not beaten: ${lost}</div>`:''}</td><td>${q.st==='all'?'<span class="st ok">Cheapest anywhere</span>':q.st==='ok'?'<span class="st ok">Beating '+q.beat.length+' of '+c.comps.length+'</span>':q.st==='pz'?`<span class="st pz">Paused: floor ${$f(q.floor)}</span>`:'<span class="st nc">Nobody else sells it</span>'}</td></tr>`}).join('')||'<tr><td colspan="7">Nothing here.</td></tr>'};
+      return `<tr><td><a href="#p-${i.k}"><b>${esc(i.n)}</b></a><div class="sm mute">${esc(i.sub)}</div></td><td class="n num">${c.bu?`<a href="https://bhopp.com${esc(c.bu)}" target="_blank" rel="noopener">${$f(c.cost)}</a>`:$f(c.cost)}</td><td class="n num"><b>${lv?$f(q.p):'–'}</b></td><td class="n num">${lv?'+'+Math.round((q.p/c.cost-1)*100)+'%':'–'}</td><td class="n num">${lv?$f(q.p-c.cost):'–'}</td><td class="sm">${beat||'–'}${lost?`<div class="mute">Not beaten: ${lost}</div>`:''}</td><td>${q.st==='all'?'<span class="st ok">Cheapest anywhere</span>':q.st==='ok'?'<span class="st ok">Beating '+q.beat.length+' of '+c.comps.length+'</span>':q.st==='pz'?`<span class="st pz">Rivals cheaper · listed at floor</span>`:'<span class="st nc">Nobody else sells it</span>'}</td></tr>`}).join('')||'<tr><td colspan="7">Nothing here.</td></tr>'};
   $('#pq').oninput=draw;$('#pf').onchange=draw;
   const re=()=>{store.set('lw_price_rules2',JSON.stringify(PR));applyPrices(PFEED);renderPricing()};
   $('#ruSave').onclick=()=>{PR.minMarkup=Math.max(0,+$('#ru1').value||0);PR.goodMarkup=Math.max(0,+$('#ru2').value||0);PR.undercut=Math.max(0,+$('#ru3').value||0);PR.defMarkup=Math.max(0,+$('#ru4').value||0);PR.share=Math.min(90,Math.max(0,+$('#ru5').value||0));re();toast('Prices recalculated')};
@@ -1045,7 +1049,11 @@ if(!PATHMODE)addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 const FX0={EUR:0.921906,GBP:0.768346,CAD:1.42381,AUD:1.507515,NZD:1.842697,CHF:0.849057,SEK:10.32634,NOK:9.823892,DKK:6.88454,PLN:4.082062,CZK:22.426954,HUF:339.923729,RON:4.916573,TRY:50.895622,UAH:45.209311,PKR:276.500751,INR:93.08069,AED:3.6725,SAR:3.75,QAR:3.64,KWD:0.310785,JPY:160.864648,KRW:1326.769574,CNY:6.674984,HKD:7.836662,SGD:1.294219,MYR:4.163062,PHP:63.979669,IDR:18428.994166,THB:34.038058,BRL:5.589458,MXN:19.571645,ARS:1617.5855,ZAR:17.370102,NGN:1361.678136,EGP:54.002676};  // 3 Dec 2026, replaced by fresh rates from the price checker
 FX=Object.assign({USD:1},FX0);
 const EURO=/^Europe\/(Amsterdam|Athens|Berlin|Bratislava|Brussels|Dublin|Helsinki|Lisbon|Ljubljana|Luxembourg|Madrid|Malta|Monaco|Paris|Riga|Rome|Tallinn|Vienna|Vilnius|Zagreb|Sofia|Nicosia|Andorra|San_Marino|Vatican|Podgorica)$/;
-function regionCur(){let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+const CC_CUR=(()=>{const m={GB:'GBP',UA:'UAH',PL:'PLN',CZ:'CZK',HU:'HUF',RO:'RON',TR:'TRY',CH:'CHF',LI:'CHF',SE:'SEK',NO:'NOK',DK:'DKK',PK:'PKR',IN:'INR',AE:'AED',SA:'SAR',QA:'QAR',KW:'KWD',JP:'JPY',KR:'KRW',CN:'CNY',HK:'HKD',SG:'SGD',MY:'MYR',PH:'PHP',ID:'IDR',TH:'THB',VN:'VND',AU:'AUD',NZ:'NZD',CA:'CAD',BR:'BRL',MX:'MXN',AR:'ARS',CL:'CLP',CO:'COP',ZA:'ZAR',NG:'NGN',EG:'EGP',MA:'MAD',IL:'ILS',RS:'RSD',BA:'BAM',MK:'MKD',AL:'ALL',GE:'GEL',AM:'AMD',AZ:'AZN',KZ:'KZT',BD:'BDT',LK:'LKR',NP:'NPR'};
+  // the euro area (Bulgaria since 1 January 2026) and places that use the euro
+  'AT BE BG HR CY EE FI FR DE GR IE IT LV LT LU MT NL PT SK SI ES ME XK AD MC SM VA'.split(' ').forEach(c=>m[c]='EUR');return m})();
+let GEO=null;   // the visitor's country, from Cloudflare (live site only)
+function regionCur(){if(GEO&&CC_CUR[GEO])return CC_CUR[GEO];if(GEO)return'USD';let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
   if(EURO.test(tz))return'EUR';const m={'Europe/London':'GBP','Europe/Kiev':'UAH','Europe/Kyiv':'UAH','Europe/Warsaw':'PLN','Europe/Prague':'CZK','Europe/Budapest':'HUF','Europe/Bucharest':'RON','Europe/Istanbul':'TRY','Europe/Zurich':'CHF','Europe/Stockholm':'SEK','Europe/Oslo':'NOK','Europe/Copenhagen':'DKK','Asia/Karachi':'PKR','Asia/Kolkata':'INR','Asia/Calcutta':'INR','Asia/Dubai':'AED','Asia/Riyadh':'SAR','Asia/Qatar':'QAR','Asia/Kuwait':'KWD','Asia/Tokyo':'JPY','Asia/Seoul':'KRW','Asia/Shanghai':'CNY','Asia/Hong_Kong':'HKD','Asia/Singapore':'SGD','Asia/Kuala_Lumpur':'MYR','Asia/Manila':'PHP','Asia/Jakarta':'IDR','Asia/Bangkok':'THB','America/Sao_Paulo':'BRL','America/Mexico_City':'MXN','America/Argentina/Buenos_Aires':'ARS','Africa/Johannesburg':'ZAR','Africa/Lagos':'NGN','Africa/Cairo':'EGP','Pacific/Auckland':'NZD'};
   if(m[tz])return m[tz];if(/^Australia\//.test(tz))return'AUD';if(/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns)/.test(tz))return'CAD';return'USD'}
 function setCur(c,announce){CCY=CURS[c]?c:'USD';try{store.set('lw_cur',CCY)}catch(e){}
@@ -1059,11 +1067,14 @@ function setCur(c,announce){CCY=CURS[c]?c:'USD';try{store.set('lw_cur',CCY)}catc
   b.textContent=CCY+' '+CURS[CCY][1];
   // first visit: offer the visitor's own currency once; USD stays unless they say yes
   let asked=null;try{asked=store.get('lw_cur_asked')}catch(e){}
-  const rc=regionCur();
+  // ask Cloudflare which country this visit comes from (no location permission); the time zone is only a fallback
+  const geo=!asked&&PATHMODE?fetch('/api/geo',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(d=>{GEO=d&&d.country||null}).catch(()=>{}):Promise.resolve();
+  geo.then(()=>{const rc=regionCur();
+  let place='a place that uses '+rc;try{if(GEO)place=new Intl.DisplayNames(['en'],{type:'region'}).of(GEO)}catch(e){}
   if(!asked&&rc!=='USD'&&CURS[rc]){const a=$('#curask');$('#curaskt').textContent=`See prices in ${CURS[rc][0]}s (${CURS[rc][1]})?`;
-    $('#curaskp').textContent=`It looks like you're browsing from a place that uses ${rc}. We can show every price in ${CURS[rc][0]}s instead of US dollars. You can change this any time from the currency button at the top.`;
+    $('#curaskp').textContent=`It looks like you're browsing from ${place}. We can show every price in ${CURS[rc][0]}s instead of US dollars. You can change this any time from the currency button at the top.`;
     $('#curyes').textContent=`Yes, show ${rc}`;const done=()=>{a.classList.remove('on');try{store.set('lw_cur_asked','1')}catch(e){}};
-    $('#curyes').onclick=()=>{done();setCur(rc,true)};$('#curno').onclick=()=>{done();setCur('USD')};setTimeout(()=>a.classList.add('on'),900)}
+    $('#curyes').onclick=()=>{done();setCur(rc,true)};$('#curno').onclick=()=>{done();setCur('USD')};setTimeout(()=>a.classList.add('on'),900)}});
 })();
 seedOrders();drawAct();liveDemo();
 Promise.all([idbOpen().then(idbLoadAll),loadManifest().then(()=>loadBundleP),loadPrices()]).then(()=>{refreshBar();route()});
