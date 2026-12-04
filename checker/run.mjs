@@ -126,3 +126,6 @@ if (svVals && Object.keys(svVals).length > 100) {
 writeFileSync(OUT, JSON.stringify(data));
 const withRivals = Object.values(data.items).filter(i => i.c.length).length;
 log(`Wrote prices.json: ${Object.keys(data.items).length} House items, ${withRivals} with rival prices.`);
+
+// done: exit even if a library left a timer or connection open (it kept the job alive until the 90-minute limit)
+process.exit(0);

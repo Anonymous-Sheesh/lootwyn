@@ -203,6 +203,18 @@ details{border-bottom:1px solid var(--line);padding:12px 0}details summary{curso
 .olist a{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--ink)}.olist a:hover{background:var(--soft);text-decoration:none}
 .pill{font-size:12.5px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap;border:1px solid currentColor}
 .chat{display:flex;flex-direction:column;height:520px}
+.auth{position:fixed;inset:0;z-index:100;background:rgb(10 8 20/.55);display:grid;place-items:center;padding:16px}.auth[hidden]{display:none}
+.authbox{position:relative;width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px 24px 20px;box-shadow:0 24px 64px rgb(0 0 0/.3)}.authbox h2{margin:0 0 4px;font-size:22px}
+.authx{position:absolute;top:10px;right:12px;border:0;background:none;font-size:26px;line-height:1;color:var(--mute);cursor:pointer;padding:4px 8px;border-radius:8px}.authx:hover{background:var(--soft);color:var(--ink)}
+.authsoc{display:grid;gap:8px;margin-top:16px}.authsoc .btn{display:flex;align-items:center;justify-content:center;gap:10px;position:relative}.authsoc small{position:absolute;right:12px;font-size:11px;font-weight:700;color:var(--mute);background:var(--soft);padding:2px 7px;border-radius:99px}
+.author{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:16px 0 6px}.author::before,.author::after{content:"";flex:1;height:1px;background:var(--line)}
+.autherr{margin:0;color:#b91c1c;background:light-dark(#fef2f2,#2a1515);border:1px solid light-dark(#fecaca,#5b2222);padding:8px 10px;border-radius:8px;font-size:14px}
+.authsw{text-align:center;margin:14px 0 0;font-size:14px;color:var(--mute)}
+.become{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;margin-top:14px;padding:20px;border:1px solid light-dark(#ddd0ff,#3b2d66);border-radius:14px;background:linear-gradient(135deg,light-dark(#f7f3ff,#1d1730),light-dark(#fff,#181b21))}.become b{font-size:18px}.become p{margin:4px 0 0}
+.become.form{grid-template-columns:1fr 1fr}.become.ok{border-color:light-dark(#bbf7d0,#1f5135)}
+.bctas{display:flex;flex-direction:column;gap:8px}.chk2s{display:flex;flex-wrap:wrap;gap:8px}.chk2{display:inline-flex!important;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:14px;cursor:pointer;background:var(--card)}.chk2:has(input:checked){border-color:var(--blue);color:var(--blue);background:light-dark(#f5f0ff,#241b3d)}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:600;margin-bottom:6px}
+@media(max-width:640px){.become,.become.form{grid-template-columns:1fr}}
 .btn.ghost{background:none;border-color:transparent;color:var(--blue);display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn.ghost:hover{background:var(--soft)}
 .mbox{display:grid;grid-template-columns:340px minmax(0,1fr);height:calc(100vh - 170px);min-height:520px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
 .mlist{display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:0}
@@ -309,6 +321,8 @@ table.stack thead{display:none}table.stack tr{display:grid;padding:8px 0;border-
 
 <div class="view" id="v-sell"><div class="wrap sec">
   <h1>Sell on Lootwyn</h1>
+  <div id="becomeSeller"></div>
+  <h2 style="margin-top:26px">What you keep</h2>
   <p class="mute" style="max-width:70ch">Enter a sale price to see what you keep after commission and cash-out, next to Eldorado, G2G and PlayerAuctions.</p>
   <div class="two">
     <div class="box pad form">
@@ -392,6 +406,20 @@ table.stack thead{display:none}table.stack tr{display:grid;padding:8px 0;border-
   <p class="proto">Prototype: orders, chat and activity are stored in this browser. The other side's replies are simulated.</p>
 </div></div>
 <div class="view" id="v-order"><div class="wrap" id="ordBody"></div></div>
+<div class="auth" id="auth" hidden><div class="authbox" role="dialog" aria-modal="true" aria-labelledby="authT">
+  <button class="authx" id="authX" type="button" aria-label="Close">×</button>
+  <h2 id="authT">Welcome back</h2><p class="mute sm" id="authS">Sign in to buy, chat with sellers and track orders.</p>
+  <div class="authsoc"><button type="button" class="btn sec big" disabled title="Coming soon"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#5865F2" d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.3 18.3 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9 .1 13.6.4 18.1a19.9 19.9 0 0 0 6 3l1.3-2a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2a19.8 19.8 0 0 0 6-3c.4-5.2-.7-9.8-3.9-13.7zM8.5 15.4c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm7 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>Continue with Discord<small>Soon</small></button>
+    <button type="button" class="btn sec big" disabled title="Coming soon"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9l3.7-2.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>Continue with Google<small>Soon</small></button></div>
+  <div class="author"><span>or with email</span></div>
+  <form class="form" id="authF" novalidate>
+    <label id="authNameL" hidden>Username<input id="authName" autocomplete="username" maxlength="32" placeholder="How buyers and sellers see you"></label>
+    <label>Email<input id="authEmail" type="email" autocomplete="email" required></label>
+    <label>Password<input id="authPw" type="password" autocomplete="current-password" minlength="8" required></label>
+    <p class="autherr" id="authErr" role="alert" hidden></p>
+    <button class="btn big" id="authGo">Sign in</button></form>
+  <p class="authsw" id="authSw">New to Lootwyn? <a href="#" id="authToggle">Create an account</a></p>
+</div></div>
 <div class="view" id="v-messages"><div class="wrap sec" style="padding-top:18px" id="msgBody"></div></div>
 <div class="view" id="v-pricing"><div class="wrap sec">
   <h1>House pricing</h1><p class="mute" style="max-width:85ch">Staff only. The House buys on BHOPP. Each item is priced under the rival sites it beats: Eldorado first, then as many others as possible while the markup stays above the good-profit line. We don't just shave 1% off: buyers get a share of the room between our BHOPP cost and the rival's price (so the more room there is, the bigger the saving), and the price never drops below cost plus the minimum markup. Buyers only see the sites we beat. Prices refresh by themselves every 15 minutes.</p>
@@ -1056,7 +1084,39 @@ function liveDemo(){if(store.get('lw_live1'))return;setTimeout(()=>{if(store.get
 /* misc */
 $('#imgQ').oninput=e=>{imgQ=e.target.value;imgShown=60;renderImages()};$('#imgMiss').onchange=()=>{imgShown=60;renderImages()};$('#imgMore').onclick=()=>{imgShown+=60;renderImages()};
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
-$('#signin').onclick=()=>toast('Prototype: sign-in isn\'t connected yet.');
+/* accounts: the live site keeps them on Cloudflare (email + password now; Discord and Google next) */
+let ME=null,AUTHMODE='in';
+const api=(path,body)=>fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Something went wrong');return d});
+function drawMe(){const b=$('#signin');if(!b)return;if(ME){b.textContent=ME.name;b.classList.add('sec');b.title='Signed in as '+ME.email+' · click to sign out'}else{b.textContent='Sign in';b.classList.remove('sec');b.title=''}if(curRoute()==='sell')renderBecome()}
+function openAuth(mode){if(!PATHMODE){toast('Accounts open on the live site (lootwyn.ibaddie.workers.dev).');return}AUTHMODE=mode||'in';const up=AUTHMODE==='up';
+  $('#authT').textContent=up?'Create your account':'Welcome back';$('#authS').textContent=up?'Free, takes 20 seconds. You can buy right away and apply to sell.':'Sign in to buy, chat with sellers and track orders.';
+  $('#authNameL').hidden=!up;$('#authGo').textContent=up?'Create account':'Sign in';$('#authPw').autocomplete=up?'new-password':'current-password';
+  $('#authSw').innerHTML=up?'Already have an account? <a href="#" id="authToggle">Sign in</a>':'New to Lootwyn? <a href="#" id="authToggle">Create an account</a>';
+  $('#authToggle').onclick=e=>{e.preventDefault();openAuth(up?'in':'up')};$('#authErr').hidden=true;$('#auth').hidden=false;setTimeout(()=>(up?$('#authName'):$('#authEmail')).focus(),30)}
+const closeAuth=()=>{$('#auth').hidden=true};
+$('#authX').onclick=closeAuth;$('#auth').onclick=e=>{if(e.target.id==='auth')closeAuth()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#auth').hidden)closeAuth()});
+$('#authF').onsubmit=async e=>{e.preventDefault();const up=AUTHMODE==='up',btn=$('#authGo');btn.disabled=true;$('#authErr').hidden=true;
+  try{const d=await api(up?'/api/auth/signup':'/api/auth/login',{email:$('#authEmail').value,password:$('#authPw').value,name:$('#authName').value});ME=d.user;closeAuth();drawMe();toast(up?`Welcome to Lootwyn, ${ME.name}!`:`Signed in as ${ME.name}`)}
+  catch(er){$('#authErr').textContent=er.message;$('#authErr').hidden=false}finally{btn.disabled=false}};
+$('#signin').onclick=async()=>{if(!ME)return openAuth('in');if(confirmOut()){await api('/api/auth/logout',{}).catch(()=>{});ME=null;drawMe();toast('Signed out')}};
+function confirmOut(){const b=$('#signin');if(b.dataset.sure){delete b.dataset.sure;return true}b.dataset.sure='1';b.textContent='Sign out?';setTimeout(()=>{delete b.dataset.sure;drawMe()},2500);return false}
+if(PATHMODE)api('/api/me').then(d=>{ME=d.user;drawMe()}).catch(()=>{});
+/* become a seller (Sell page) */
+function renderBecome(){const el=$('#becomeSeller');if(!el)return;
+  const games=Object.entries(G).map(([k,g])=>`<label class="chk2"><input type="checkbox" value="${k}"> ${esc(g.n)}</label>`).join('');
+  if(!ME){el.innerHTML=`<div class="become"><div><b>Become a seller</b><p class="mute">Create a free account, tell us what you sell, and start listing once you're approved (usually within 24 hours). Fees from 2.5%, paid out after each delivery.</p></div><div class="bctas"><button class="btn big" id="bcUp">Create a seller account</button><button class="btn sec big" id="bcIn">I already have an account</button></div></div>`;
+    $('#bcUp').onclick=()=>openAuth('up');$('#bcIn').onclick=()=>openAuth('in');return}
+  const sl=ME.seller;
+  if(sl&&sl.status==='pending'){el.innerHTML=`<div class="become ok"><div><b>Application received: ${esc(sl.shop)}</b><p class="mute">We're reviewing it now and usually reply within 24 hours. You'll see the answer here and in Activity.</p></div></div>`;return}
+  if(sl&&sl.status==='approved'){el.innerHTML=`<div class="become ok"><div><b>You're a Lootwyn seller: ${esc(sl.shop)}</b><p class="mute">Listing tools are being switched on next. Your orders and chats are in Messages.</p></div><a class="btn big" href="#messages">Open Messages</a></div>`;return}
+  el.innerHTML=`<form class="become form" id="bcF"><div style="grid-column:1/-1"><b>Apply to sell, ${esc(ME.name)}</b><p class="mute">${sl&&sl.status==='rejected'?`Last application wasn't approved${sl.note?`: ${esc(sl.note)}`:''}. You can apply again.`:'Takes a minute. We check every new seller so buyers can trust the site.'}</p></div>
+    <label>Shop name<input id="bcShop" maxlength="32" value="${esc(sl&&sl.shop||ME.name)}" required></label>
+    <label>Where else do you sell? <span class="mute">(optional, helps you get approved faster)</span><input id="bcSites" maxlength="300" placeholder="e.g. Eldorado: MyShop, 2,400 reviews"></label>
+    <fieldset style="grid-column:1/-1"><legend>What will you sell?</legend><div class="chk2s">${games}</div></fieldset>
+    <label style="grid-column:1/-1">Anything we should know? <span class="mute">(optional)</span><textarea id="bcExp" rows="2" maxlength="1000" placeholder="How long you've been trading, how fast you deliver…"></textarea></label>
+    <label class="ack" style="grid-column:1/-1"><input type="checkbox" id="bcOk"> I'll keep every chat and payment on Lootwyn, deliver what I list, and follow the seller rules.</label>
+    <p class="autherr" id="bcErr" hidden style="grid-column:1/-1"></p><button class="btn big" style="grid-column:1/-1;justify-self:start">Send application</button></form>`;
+  $('#bcF').onsubmit=async e=>{e.preventDefault();try{const d=await api('/api/seller/apply',{shop:$('#bcShop').value,sites:$('#bcSites').value,experience:$('#bcExp').value,agree:$('#bcOk').checked,games:$$('#bcF .chk2 input:checked').map(i=>i.value)});ME.seller=d.seller;renderBecome();addAct('order','sell',`Seller application sent: ${d.seller.shop}`,'#sell')}catch(er){$('#bcErr').textContent=er.message;$('#bcErr').hidden=false}}}
 saveCart();
 
 function show(v){$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v))}
@@ -1144,7 +1204,7 @@ function route(){
   if(m=h.match(/^ord-(.+)$/)){show('order');renderOrder(m[1]);return}
   if(h==='messages'||(m=h.match(/^msg-(.+)$/))){show('messages');renderMessages(m&&m[1]);return}
   if(h==='missing'){show('offer');notFound();return}
-  const map={orders:renderOrders,cart:renderCart,sell:calc,request:renderReq,images:renderImages,pricing:renderPricing,support:()=>{},wallet:()=>{},home:renderHome};
+  const map={orders:renderOrders,cart:renderCart,sell:()=>{calc();renderBecome()},request:renderReq,images:renderImages,pricing:renderPricing,support:()=>{},wallet:()=>{},home:renderHome};
   const v=map[h]?h:'home';show(v);map[v]();
 }
 if(!PATHMODE)addEventListener('hashchange',()=>{route();scrollTo(0,0)});

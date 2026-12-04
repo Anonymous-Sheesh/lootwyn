@@ -5,6 +5,11 @@ main = "worker/index.js"   # serves the site + /api/check ("Check now" on item p
 account_id = "73b5bfba466575f41659c89e43ee38dd"
 workers_dev = true        # free test address: lootwyn.ibaddie.workers.dev
 
+[[d1_databases]]
+binding = "DB"
+database_name = "lootwyn"
+database_id = "ea9e4cd8-2053-4428-be1b-2155eec4f0f2"
+
 [assets]
 directory = "./dist"
 binding = "ASSETS"

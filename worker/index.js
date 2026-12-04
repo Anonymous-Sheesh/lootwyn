@@ -81,6 +81,86 @@ async function bhoppCost(slug) {
   return ps[0] || null;
 }
 
+
+// ---------------- accounts (email + password; Discord and Google sign-in plug in here later) ----------------
+const enc = new TextEncoder();
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const rand = n => b64(crypto.getRandomValues(new Uint8Array(n))).replace(/[+/=]/g, c => ({ '+': '-', '/': '_', '=': '' })[c]);
+async function hashPass(pw, salt) {
+  const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  return b64(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(salt), iterations: 100000 }, key, 256));
+}
+const safeEq = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
+const json = (body, status = 200, headers = {}) => Response.json(body, { status, headers: { 'cache-control': 'no-store', ...headers } });
+const cookie = (tok, maxAge) => `lw_s=${tok}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
+const getTok = req => ((req.headers.get('cookie') || '').match(/(?:^|;\s*)lw_s=([A-Za-z0-9_-]{20,})/) || [])[1];
+async function me(req, env) {
+  const t = getTok(req); if (!t) return null;
+  const r = await env.DB.prepare('SELECT u.id,u.email,u.name,u.role,s.expires FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=?').bind(t).first();
+  return r && r.expires > Date.now() ? r : null;
+}
+async function limited(env, key, max, windowMs) {           // simple brute-force guard
+  const now = Date.now(), r = await env.DB.prepare('SELECT n,reset FROM login_attempts WHERE key=?').bind(key).first();
+  if (!r || r.reset < now) { await env.DB.prepare('INSERT OR REPLACE INTO login_attempts(key,n,reset) VALUES(?,1,?)').bind(key, now + windowMs).run(); return false; }
+  if (r.n >= max) return true;
+  await env.DB.prepare('UPDATE login_attempts SET n=n+1 WHERE key=?').bind(key).run(); return false;
+}
+async function newSession(env, uid) {
+  const tok = rand(32), now = Date.now(), days = 30;
+  await env.DB.prepare('INSERT INTO sessions(token,user_id,expires,created) VALUES(?,?,?,?)').bind(tok, uid, now + days * 864e5, now).run();
+  return cookie(tok, days * 86400);
+}
+const publicUser = (u, app) => ({ id: u.id, email: u.email, name: u.name, role: u.role, seller: app ? { status: app.status, shop: app.shop_name, note: app.note || null } : null });
+
+async function api(req, env, url) {
+  const path = url.pathname, ip = req.headers.get('cf-connecting-ip') || 'x';
+  const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
+  if (path === '/api/me') {
+    const u = await me(req, env); if (!u) return json({ user: null });
+    const app = await env.DB.prepare('SELECT status,shop_name,note FROM seller_apps WHERE user_id=?').bind(u.id).first();
+    return json({ user: publicUser(u, app) });
+  }
+  if (req.method !== 'POST') return json({ error: 'Use POST' }, 405);
+  const origin = req.headers.get('origin'); if (origin && new URL(origin).host !== url.host) return json({ error: 'Bad origin' }, 403);   // only our own pages may sign in or apply
+  if (path === '/api/auth/signup') {
+    const email = String(body.email || '').trim().toLowerCase(), pw = String(body.password || ''), name = String(body.name || '').trim().slice(0, 32);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ error: 'That email address doesn’t look right.' }, 400);
+    if (pw.length < 8) return json({ error: 'Use at least 8 characters for your password.' }, 400);
+    if (!/^[A-Za-z0-9_. -]{3,32}$/.test(name)) return json({ error: 'Pick a username of 3–32 letters, numbers, spaces, dots or underscores.' }, 400);
+    if (await limited(env, 'signup:' + ip, 10, 3600e3)) return json({ error: 'Too many sign-ups from here. Try again in an hour.' }, 429);
+    if (await env.DB.prepare('SELECT 1 FROM users WHERE email=?').bind(email).first()) return json({ error: 'There’s already an account with that email. Sign in instead.' }, 409);
+    const id = 'u_' + rand(9), salt = rand(16);
+    await env.DB.prepare('INSERT INTO users(id,email,name,pass_hash,pass_salt,role,created) VALUES(?,?,?,?,?,?,?)').bind(id, email, name, await hashPass(pw, salt), salt, 'buyer', Date.now()).run();
+    const c = await newSession(env, id);
+    return json({ user: publicUser({ id, email, name, role: 'buyer' }, null) }, 200, { 'set-cookie': c });
+  }
+  if (path === '/api/auth/login') {
+    const email = String(body.email || '').trim().toLowerCase(), pw = String(body.password || '');
+    if (await limited(env, 'login:' + ip, 20, 900e3) || await limited(env, 'login:' + email, 8, 900e3)) return json({ error: 'Too many tries. Wait 15 minutes and try again.' }, 429);
+    const u = await env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();
+    if (!u || !u.pass_hash || !safeEq(await hashPass(pw, u.pass_salt), u.pass_hash)) return json({ error: 'Email or password is wrong.' }, 401);
+    const app = await env.DB.prepare('SELECT status,shop_name,note FROM seller_apps WHERE user_id=?').bind(u.id).first();
+    return json({ user: publicUser(u, app) }, 200, { 'set-cookie': await newSession(env, u.id) });
+  }
+  if (path === '/api/auth/logout') {
+    const t = getTok(req); if (t) await env.DB.prepare('DELETE FROM sessions WHERE token=?').bind(t).run();
+    return json({ ok: true }, 200, { 'set-cookie': cookie('x', 0) });
+  }
+  if (path === '/api/seller/apply') {
+    const u = await me(req, env); if (!u) return json({ error: 'Sign in first.' }, 401);
+    const shop = String(body.shop || '').trim().slice(0, 32), games = Array.isArray(body.games) ? body.games.map(String).slice(0, 12) : [];
+    if (!/^[A-Za-z0-9_. -]{3,32}$/.test(shop)) return json({ error: 'Pick a shop name of 3–32 letters or numbers.' }, 400);
+    if (!games.length) return json({ error: 'Choose at least one game you’ll sell.' }, 400);
+    if (!body.agree) return json({ error: 'Please accept the seller rules.' }, 400);
+    const now = Date.now(), cc = (req.cf && req.cf.country) || null;
+    await env.DB.prepare(`INSERT INTO seller_apps(user_id,shop_name,games,experience,other_sites,country,status,created,updated) VALUES(?,?,?,?,?,?,'pending',?,?)
+      ON CONFLICT(user_id) DO UPDATE SET shop_name=excluded.shop_name,games=excluded.games,experience=excluded.experience,other_sites=excluded.other_sites,status='pending',updated=excluded.updated`)
+      .bind(u.id, shop, JSON.stringify(games), String(body.experience || '').slice(0, 1000), String(body.sites || '').slice(0, 500), cc, now, now).run();
+    return json({ ok: true, seller: { status: 'pending', shop } });
+  }
+  return json({ error: 'Not found' }, 404);
+}
+
 let FEED = null, FEED_AT = 0;
 async function feed(env, req) {
   if (!FEED || Date.now() - FEED_AT > 60000) {
@@ -114,6 +194,10 @@ export default {
     const url = new URL(req.url);
     if (url.pathname === '/api/geo') {          // the visitor's country, for the currency suggestion (no location permission)
       return Response.json({ country: (req.cf && req.cf.country) || null }, { headers: { 'cache-control': 'private, no-store' } });
+    }
+    if (/^\/api\/(me|auth\/|seller\/)/.test(url.pathname)) {
+      if (!env.DB) return Response.json({ error: 'Accounts are not switched on yet.' }, { status: 503 });
+      try { return await api(req, env, url); } catch (e) { return Response.json({ error: 'Something went wrong. Please try again.' }, { status: 500 }); }
     }
     if (url.pathname === '/api/check') {
       const k = (url.searchParams.get('k') || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 80);
