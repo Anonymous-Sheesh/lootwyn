@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lootwyn Marketplace</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='#2563eb'/%3E%3Cstop offset='1' stop-color='#1240b8'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='#ffe27a'/%3E%3Cstop offset='1' stop-color='#f5a70b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url%28#b%29'/%3E%3Cpath d='M17 13h11v27h20v11H17z' fill='#fff'/%3E%3Cpath d='M45 8c1.3 6.4 3.6 8.7 10 10-6.4 1.3-8.7 3.6-10 10-1.3-6.4-3.6-8.7-10-10 6.4-1.3 8.7-3.6 10-10z' fill='url%28#g%29'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='4 2 116 112'%3E%3Cdefs%3E%3ClinearGradient id='lf' x1='0' y1='0' x2='0.5' y2='1'%3E%3Cstop offset='0' stop-color='#ffffff'/%3E%3Cstop offset='1' stop-color='#cdb6ff'/%3E%3C/linearGradient%3E%3ClinearGradient id='ls' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='#9257ff'/%3E%3Cstop offset='1' stop-color='#4a17b5'/%3E%3C/linearGradient%3E%3ClinearGradient id='cr' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='#ffe476'/%3E%3Cstop offset='1' stop-color='#f59e0b'/%3E%3C/linearGradient%3E%3ClinearGradient id='or' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='#f472ff'/%3E%3Cstop offset='1' stop-color='#a855f7'/%3E%3C/linearGradient%3E%3CclipPath id='front'%3E%3Crect x='-20' y='0' width='160' height='60' transform='rotate(-16 64 62) translate(0 62)'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg transform='translate(9 0) skewX(-12)'%3E%3Cpath d='M30 34h28v44h44l-7 24H30z' fill='url(#ls)' stroke='#7c3aed' stroke-width='11' stroke-linejoin='round'/%3E%3Cpath d='M30 34h28v44h44l-7 24H30z' fill='url(#ls)' stroke='#1f0a45' stroke-width='4.5' stroke-linejoin='round'/%3E%3Cpath d='M36 40h14v44h43l-3 11H36z' fill='url(#lf)'/%3E%3C/g%3E%3Cg transform='translate(-1 2) rotate(-10 46 26)'%3E%3Cpath d='M28 32l-4-17 11 8 10-14 10 14 11-8-4 17z' fill='url(#cr)' stroke='#7c3aed' stroke-width='7' stroke-linejoin='round'/%3E%3Cpath d='M28 32l-4-17 11 8 10-14 10 14 11-8-4 17z' fill='url(#cr)' stroke='#1f0a45' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='14' r='3.6' fill='url(#cr)' stroke='#1f0a45' stroke-width='2'/%3E%3Ccircle cx='45' cy='8' r='4' fill='url(#cr)' stroke='#1f0a45' stroke-width='2'/%3E%3Ccircle cx='66' cy='14' r='3.6' fill='url(#cr)' stroke='#1f0a45' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#1d4ed8">
+<meta name="theme-color" content="#6d28d9">
 <style>
 /* VOICE: an ordinary, well-run shop. Quiet chrome, the products and prices do the talking.
    IDEA: a store catalogue: game header with category tabs, item grid, offer page with a buy box and other sellers.
@@ -15,7 +15,7 @@
    LAYOUT: header + game bar, Eldorado-style information architecture, sticky buy box, consistent list items. */
 :root{color-scheme:light;
 --bg:light-dark(#f3f4f6,#0f1115);--card:light-dark(#fff,#181b21);--soft:light-dark(#f7f8fa,#1f232a);--line:light-dark(#e2e5ea,#2b3038);
---ink:light-dark(#111418,#eef0f3);--mute:light-dark(#5d6573,#9aa3b1);--blue:light-dark(#1a56db,#5b8dff);--blueink:#fff;--save:light-dark(#0b7a3e,#4fd08b);--warn:light-dark(#9a3412,#ffb08a);--warnbg:light-dark(#fff4ec,#2a1d16);--star:#f5a623}
+--ink:light-dark(#111418,#eef0f3);--mute:light-dark(#5d6573,#9aa3b1);--blue:light-dark(#6d28d9,#8b5cf6);--blueink:#fff;--save:light-dark(#0b7a3e,#4fd08b);--warn:light-dark(#9a3412,#ffb08a);--warnbg:light-dark(#fff4ec,#2a1d16);--star:#f5a623}
 :root[data-theme=light]{color-scheme:light!important}:root[data-theme=dark]{color-scheme:dark!important} /* !important: the Claude viewer sets color-scheme inline */
 .thb{background:none;border:0;color:var(--ink);cursor:pointer;width:38px;height:38px;border-radius:8px;display:grid;place-items:center}.thb:hover{background:var(--soft)}.thb .sun{display:none}:root[data-theme=dark] .thb .sun{display:block}:root[data-theme=dark] .thb .moon{display:none}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -28,12 +28,15 @@ a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
 .mute{color:var(--mute)}.sm{font-size:13.5px}
 header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
 .hd{display:flex;align-items:center;gap:16px;height:60px}
-.logo{font-weight:800;font-size:20px;color:var(--ink);letter-spacing:-.3px;display:inline-flex;align-items:center;gap:8px}
-.logo svg{width:28px;height:28px;flex:none}.logo:hover{text-decoration:none}
-.logo b{color:var(--blue)}
+.logo{font-weight:850;font-size:24px;color:var(--ink);letter-spacing:-.6px;display:inline-flex;align-items:center;gap:8px;flex:none}
+.logo:hover{text-decoration:none}
+.logo svg{width:50px;height:47px;flex:none;margin:-4px 0;filter:drop-shadow(0 2px 6px rgb(109 40 217/.25))}
+.logo b{background:linear-gradient(90deg,#8b5cf6,#d946ef);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(max-width:640px){.logo{font-size:21px}.logo svg{width:42px;height:40px}}.logo:hover{text-decoration:none}
 .search{flex:1;max-width:560px;position:relative}
-.search input{width:100%;height:40px;border:1px solid var(--line);border-radius:6px;padding:0 12px;font:inherit;background:var(--soft);color:var(--ink)}
-.sug{position:absolute;top:44px;left:0;right:0;background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 24px #0002;display:none;max-height:360px;overflow:auto}
+.search input{width:100%;height:42px;border:1px solid var(--line);border-radius:10px;padding:0 14px 0 40px;font:inherit;background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%238b93a1%27 stroke-width=%272%27 stroke-linecap=%27round%27%3E%3Ccircle cx=%2711%27 cy=%2711%27 r=%277%27/%3E%3Cpath d=%27M20 20l-3.5-3.5%27/%3E%3C/svg%3E") no-repeat 13px center/18px;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s}
+.search input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgb(124 58 237/.18);background-color:var(--card)}
+.sug{position:absolute;top:44px;left:0;right:0;z-index:70;background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 24px #0002;display:none;max-height:360px;overflow:auto}
 .sug a{display:flex;gap:10px;align-items:center;padding:8px 10px;color:var(--ink)}.sug a:hover,.sug a.on{background:var(--soft);text-decoration:none}
 .hl{display:flex;gap:6px;align-items:center;margin-left:auto}
 .hl a{color:var(--ink);padding:8px 10px;border-radius:6px}.hl a:hover{background:var(--soft);text-decoration:none}
@@ -171,7 +174,9 @@ details{border-bottom:1px solid var(--line);padding:12px 0}details summary{curso
 .badge{position:absolute;top:2px;right:0;background:#d92d20;color:#fff;font:700 11px/16px inherit;font-style:normal;min-width:16px;height:16px;border-radius:8px;text-align:center;padding:0 4px}.badge[data-z]{display:none}
 .curw{position:relative}.curb{background:none;border:1px solid var(--line);color:var(--ink);height:34px;padding:0 10px;border-radius:8px;cursor:pointer;font:600 13.5px/1 inherit;display:flex;align-items:center;gap:6px}.curb:hover{background:var(--soft)}
 .curm{position:absolute;right:0;top:42px;width:280px;max-height:360px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgb(0 0 0/.18);padding:6px;z-index:60;display:none}.curm.on{display:block}
-.curm input{width:100%;margin:2px 0 6px}.curm button{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border:0;color:var(--ink);padding:8px 10px;border-radius:6px;cursor:pointer;font:inherit;text-align:left}.curm button:hover,.curm button.on{background:var(--soft)}.curm button small{color:var(--mute)}
+.curm input{width:100%;height:38px;margin:2px 0 6px;border:1px solid var(--line);border-radius:8px;padding:0 12px 0 34px;font:inherit;font-size:14px;color:var(--ink);background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%238b93a1%27 stroke-width=%272%27 stroke-linecap=%27round%27%3E%3Ccircle cx=%2711%27 cy=%2711%27 r=%277%27/%3E%3Cpath d=%27M20 20l-3.5-3.5%27/%3E%3C/svg%3E") no-repeat 11px center/16px;outline:none;transition:border-color .15s,box-shadow .15s}
+.curm input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgb(124 58 237/.18);background-color:var(--card)}
+.curm input::-webkit-search-cancel-button{cursor:pointer}.curm button{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border:0;color:var(--ink);padding:8px 10px;border-radius:6px;cursor:pointer;font:inherit;text-align:left}.curm button:hover,.curm button.on{background:var(--soft)}.curm button small{color:var(--mute)}
 .curask{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(140%);width:min(460px,calc(100% - 24px));background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 48px rgb(0 0 0/.22);padding:18px 18px 16px;z-index:90;transition:transform .35s cubic-bezier(.2,.8,.2,1)}.curask.on{transform:translateX(-50%) translateY(0)}
 .curask b{font-size:16px}.curask p{margin:6px 0 14px;color:var(--mute)}.curask .row{display:flex;gap:8px}.curask .btn{flex:1}
 .cmpr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -193,11 +198,38 @@ details{border-bottom:1px solid var(--line);padding:12px 0}details summary{curso
 .alist{max-height:60vh;overflow:auto}.aitem{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);color:var(--ink);font-size:14.5px}.aitem:hover{background:var(--soft);text-decoration:none}
 .aitem.unread{background:light-dark(#f2f6ff,#18213a)}.aitem .mute{display:block;margin-top:2px}
 .aic{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--soft)}.aic svg{width:18px;height:18px}
-.t-order{color:#1a56db}.t-msg{color:#6941c6}.t-delivered,.t-completed{color:#0b7a3e}.t-dispute{color:#b91c1c}.t-payout{color:#b45309}
+.t-order{color:var(--blue)}.t-msg{color:#6941c6}.t-delivered,.t-completed{color:#0b7a3e}.t-dispute{color:#b91c1c}.t-payout{color:#b45309}
 .aempty{padding:36px 24px;text-align:center;color:var(--mute);font-size:14.5px}.afoot{display:flex;justify-content:space-between;padding:10px 14px;font-size:14px}
 .olist a{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--ink)}.olist a:hover{background:var(--soft);text-decoration:none}
 .pill{font-size:12.5px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap;border:1px solid currentColor}
-.chat{display:flex;flex-direction:column;height:520px}.msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--soft)}
+.chat{display:flex;flex-direction:column;height:520px}
+.btn.ghost{background:none;border-color:transparent;color:var(--blue);display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn.ghost:hover{background:var(--soft)}
+.mbox{display:grid;grid-template-columns:340px minmax(0,1fr);height:calc(100vh - 170px);min-height:520px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.mlist{display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:0}
+.mhead{padding:16px 16px 8px}.mhead h1{font-size:22px;margin:0}
+.msearch{margin:0 16px 10px;height:38px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:14px;background:var(--soft);color:var(--ink);outline:none}.msearch:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgb(124 58 237/.18)}
+.mtabs{display:flex;gap:4px;padding:0 12px 10px;border-bottom:1px solid var(--line)}.mtabs button{border:0;background:none;font:inherit;font-size:13.5px;font-weight:600;color:var(--mute);padding:6px 10px;border-radius:99px;cursor:pointer}.mtabs button[aria-selected=true]{background:var(--soft);color:var(--ink)}
+.mrows{overflow:auto;flex:1}
+.mrow{display:flex;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);color:var(--ink);align-items:flex-start;position:relative}.mrow:hover{background:var(--soft);text-decoration:none}.mrow.on{background:var(--soft);box-shadow:inset 3px 0 0 var(--blue)}
+.mav{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:hsl(var(--h) 55% 50%)}
+.mrb{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}.mrt{display:flex;justify-content:space-between;gap:8px}.mrt small{color:var(--mute);font-size:12px;flex:none}
+.mrs,.mrp{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mrp{color:var(--mute)}.mrow.unr .mrp{color:var(--ink);font-weight:600}
+.mtag{font-style:normal;font-weight:700;font-size:11.5px;margin-right:6px}
+.mun{position:absolute;right:14px;bottom:14px;font-style:normal;background:var(--blue);color:#fff;font-size:11px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 5px}
+.mempty{padding:28px 18px;color:var(--mute);text-align:center;line-height:1.5}
+.mthread{display:flex;flex-direction:column;min-height:0}
+.mth{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}.mth>div{flex:1;display:flex;flex-direction:column}
+.mctx{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--soft)}.mctx .im{width:46px;height:46px;border-radius:8px}.mcb{flex:1;min-width:0;display:flex;flex-direction:column}.mcb b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mcs{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.mmsgs{flex:1;min-height:0}
+.msg.staff{align-self:flex-start;background:light-dark(#f3edff,#2a1f45);border:1px solid light-dark(#d9c8ff,#4a3a73);border-bottom-left-radius:3px}.stf{display:block;font-size:11.5px;font-weight:800;color:var(--blue);margin-bottom:2px}
+.mimg{display:block;max-width:240px;max-height:240px;border-radius:8px;margin-bottom:4px}
+.mquick{display:flex;gap:6px;padding:8px 12px 0;overflow-x:auto;scrollbar-width:none;border-top:1px solid var(--line);background:var(--card)}.mquick button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;padding:5px 11px;border-radius:99px;cursor:pointer}.mquick button:hover{border-color:var(--blue);color:var(--blue)}
+.mform{border-top:0}.mattach{display:grid;place-items:center;width:42px;height:42px;border-radius:8px;color:var(--mute);cursor:pointer;flex:none}.mattach:hover{background:var(--soft);color:var(--ink)}
+.mthread .proto{margin:0;padding:6px 16px 10px;font-size:12px;color:var(--mute)}
+.mth .btn,.mcs .btn{height:34px;padding:0 14px;display:inline-flex;align-items:center;font-size:13.5px;flex:none}
+.mback{display:none;font-size:28px;line-height:1;padding:0 6px 4px 0;color:var(--ink)}.mback:hover{text-decoration:none}
+.mblank{align-items:center;justify-content:center;text-align:center;color:var(--mute)}.mblank>div{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:300px}.mblank b{color:var(--ink);font-size:17px}
+@media(max-width:820px){.mback{display:block}.mctx{flex-wrap:wrap}.mcb{flex-basis:calc(100% - 60px)}.mcs{width:100%;justify-content:flex-start}.mbox{grid-template-columns:1fr;height:calc(100vh - 150px)}.mbox.has .mlist{display:none}.mbox:not(.has) .mthread{display:none}}.msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--soft)}
 .msg{max-width:78%;padding:9px 12px;border-radius:10px;font-size:15px;line-height:1.4;overflow-wrap:anywhere}.msg small{display:block;font-size:11.5px;opacity:.7;margin-top:3px}
 .msg.me{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:3px}.msg.them{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:3px}
 .msg.sys{align-self:center;background:none;color:var(--mute);font-size:13px;text-align:center;max-width:90%;padding:2px 8px}
@@ -220,12 +252,13 @@ table.stack thead{display:none}table.stack tr{display:grid;padding:8px 0;border-
 <body>
 <header>
   <div class="wrap hd">
-    <a class="logo" href="#home" aria-label="Lootwyn home"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lmb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#1240b8"/></linearGradient><linearGradient id="lmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f5a70b"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lmb)"/><path d="M17 13h11v27h20v11H17z" fill="#fff"/><path d="M45 8c1.3 6.4 3.6 8.7 10 10-6.4 1.3-8.7 3.6-10 10-1.3-6.4-3.6-8.7-10-10 6.4-1.3 8.7-3.6 10-10z" fill="url(#lmg)"/></svg><span>Loot<b>wyn</b></span></a>
+    <a class="logo" href="#home" aria-label="Lootwyn home"><svg viewBox="0 0 124 116" aria-hidden="true"><defs><linearGradient id="hlf" x1="0" y1="0" x2="0.5" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cdb6ff"/></linearGradient><linearGradient id="hls" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9257ff"/><stop offset="1" stop-color="#4a17b5"/></linearGradient><linearGradient id="hcr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe476"/><stop offset="1" stop-color="#f59e0b"/></linearGradient><linearGradient id="hor" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f472ff"/><stop offset="1" stop-color="#a855f7"/></linearGradient><clipPath id="hfront"><rect x="-20" y="0" width="160" height="60" transform="rotate(-16 64 62) translate(0 62)"/></clipPath></defs><ellipse cx="64" cy="62" rx="52" ry="14" transform="rotate(-16 64 62)" fill="none" stroke="#24094f" stroke-width="10"/><ellipse cx="64" cy="62" rx="52" ry="14" transform="rotate(-16 64 62)" fill="none" stroke="url(#hor)" stroke-width="5"/><g transform="translate(9 0) skewX(-12)"><path d="M30 34h28v44h44l-7 24H30z" fill="url(#hls)" stroke="#7c3aed" stroke-width="11" stroke-linejoin="round"/><path d="M30 34h28v44h44l-7 24H30z" fill="url(#hls)" stroke="#1f0a45" stroke-width="4.5" stroke-linejoin="round"/><path d="M36 40h14v44h43l-3 11H36z" fill="url(#hlf)"/></g><g clip-path="url(#hfront)"><ellipse cx="64" cy="62" rx="52" ry="14" transform="rotate(-16 64 62)" fill="none" stroke="#24094f" stroke-width="10"/><ellipse cx="64" cy="62" rx="52" ry="14" transform="rotate(-16 64 62)" fill="none" stroke="url(#hor)" stroke-width="5"/></g><g transform="translate(-1 2) rotate(-10 46 26)"><path d="M28 32l-4-17 11 8 10-14 10 14 11-8-4 17z" fill="url(#hcr)" stroke="#7c3aed" stroke-width="7" stroke-linejoin="round"/><path d="M28 32l-4-17 11 8 10-14 10 14 11-8-4 17z" fill="url(#hcr)" stroke="#1f0a45" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="14" r="3.6" fill="url(#hcr)" stroke="#1f0a45" stroke-width="2"/><circle cx="45" cy="8" r="4" fill="url(#hcr)" stroke="#1f0a45" stroke-width="2"/><circle cx="66" cy="14" r="3.6" fill="url(#hcr)" stroke="#1f0a45" stroke-width="2"/></g></svg><span>Loot<b>wyn</b></span></a>
     <div class="search"><input id="q" type="search" placeholder="Search games and items" autocomplete="off" aria-label="Search"><div class="sug" id="sug"></div></div>
     <nav class="hl">
       <a class="tx" href="#sell">Sell</a><a class="tx" href="#orders">Orders</a><a class="tx" href="#support">Support</a>
       <button class="thb" id="thb" aria-label="Switch to dark mode" title="Dark mode"><svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
       <div class="curw"><button class="curb" id="curb" aria-haspopup="listbox" aria-expanded="false" title="Currency">USD $</button><div class="curm" id="curm" role="listbox" aria-label="Currency"><input id="curq" type="search" placeholder="Search currency" aria-label="Search currency"><div id="curl"></div></div></div>
+      <a class="actb" href="#messages" id="msgb" aria-label="Messages" title="Messages"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg><i class="badge" id="msgn" data-z></i></a>
       <div class="actw"><button class="actb" id="actb" aria-label="Activity" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><i class="badge" id="actn" data-z></i></button>
         <div class="apanel" id="apanel" role="dialog" aria-label="Activity"><div class="ahead"><div><b>Activity</b><span class="live"><i></i>Live</span></div><button class="btn sec" id="aclose" style="height:32px;padding:0 10px" aria-label="Close">✕</button></div>
           <div class="atabs" id="atabs"><button data-t="all" class="on">All</button><button data-t="buy">Buying</button><button data-t="sell">Selling</button></div>
@@ -359,6 +392,7 @@ table.stack thead{display:none}table.stack tr{display:grid;padding:8px 0;border-
   <p class="proto">Prototype: orders, chat and activity are stored in this browser. The other side's replies are simulated.</p>
 </div></div>
 <div class="view" id="v-order"><div class="wrap" id="ordBody"></div></div>
+<div class="view" id="v-messages"><div class="wrap sec" style="padding-top:18px" id="msgBody"></div></div>
 <div class="view" id="v-pricing"><div class="wrap sec">
   <h1>House pricing</h1><p class="mute" style="max-width:85ch">Staff only. The House buys on BHOPP. Each item is priced under the rival sites it beats: Eldorado first, then as many others as possible while the markup stays above the good-profit line. We don't just shave 1% off: buyers get a share of the room between our BHOPP cost and the rival's price (so the more room there is, the bigger the saving), and the price never drops below cost plus the minimum markup. Buyers only see the sites we beat. Prices refresh by themselves every 15 minutes.</p>
   <div class="kpis" id="pk"></div>
@@ -533,7 +567,10 @@ const IMGC=new Map(),STATIC=new Map(),BHS=new Map();let IDB=null;
 const pathImg=k=>k==='g:mm2'?'/img/mm2/godlies-chromaluger.webp':/^p:mm2-(?!bh-)/.test(k)?'/img/mm2/'+k.slice(6)+'.webp':undefined;
 const BHB=new Map();let loadBundleP=null;   // preview build: pictures come bundled in img/bh.json
 const bhImg=k=>BHS.has(k)?(PATHMODE?'/img/bh/'+BHS.get(k)+'.webp':BHB.get(BHS.get(k))):undefined;
-const IMG=k=>IMGC.get(k)||store.get('lw_img_'+k)||bhImg(k)||STATIC.get(k)||(PATHMODE?pathImg(k):undefined);
+// games without uploaded artwork get a clean badge (initials on the game's colour) instead of an empty picture
+const GBADGE={adoptme:['AM','#f472b6','#db2777'],roblox:['RB','#4b5563','#111827'],minecraft:['MC','#4ade80','#15803d'],donutsmp:['DS','#fbbf24','#d97706'],hytale:['HY','#38bdf8','#0369a1'],fc26:['FC','#34d399','#047857'],apex:['AP','#f87171','#b91c1c'],discord:['DC','#818cf8','#4338ca'],chatgpt:['AI','#2dd4bf','#0f766e'],mm2:['M2','#a78bfa','#6d28d9']};
+const gBadge=k=>{const g=GBADGE[k];if(!g)return undefined;return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${g[1]}'/><stop offset='1' stop-color='${g[2]}'/></linearGradient></defs><rect width='64' height='64' rx='16' fill='url(#g)'/><text x='32' y='41' text-anchor='middle' font-family='system-ui,Segoe UI,Arial' font-weight='800' font-size='24' fill='#fff' letter-spacing='-.5'>${g[0]}</text></svg>`)};
+const IMG=k=>IMGC.get(k)||store.get('lw_img_'+k)||bhImg(k)||STATIC.get(k)||(PATHMODE?pathImg(k):undefined)||(/^g:/.test(k)?gBadge(k.slice(2)):undefined);
 const b64url=(b,type)=>{const bin=atob(String(b)),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return URL.createObjectURL(new Blob([u],{type}))};
 function loadBundle(){if(PATHMODE)return Promise.resolve();return fetch('img/bh.json').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.items)for(const k in d.items){try{BHB.set(k,b64url(d.items[k],'image/webp'))}catch(e){}}}).catch(()=>{})}
 function loadManifest(){if(PATHMODE)return Promise.resolve();loadBundleP=loadBundle();return fetch('img/mm2.json').then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.items)return;const type=String(d.type||'image/webp');
@@ -661,9 +698,11 @@ function buyBox(price,acc,addArgs,extra='',nofee=false){
    <div class="line"><span>Price</span><span class="num">${$f(price)}</span></div><div class="line"><span>Payment fee${nofee?'':' (3.5% + $0.30)'}</span><span class="num">${nofee?'Free':$f(fee)}</span></div>
    ${extra}${acc&&acc!=='Code'?`<label class="ack"><input type="checkbox" id="ack"> I understand this is a <b>${esc(acc)}</b> account.</label>`:''}
    <button class="btn big" id="buyNow" ${acc&&acc!=='Code'?'disabled':''}>Buy now</button><button class="btn sec big" id="addC" style="margin-top:8px" ${acc&&acc!=='Code'?'disabled':''}>Add to cart</button>
+   <button class="btn ghost big" id="askS" type="button" style="margin-top:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Ask the seller first</button>
    <ul class="gl"><li>Money held until your order arrives</li><li>Refund to your original payment method</li><li>A person in support, 24/7</li></ul></div>`;
 }
-function bindBuy(add){const a=$('#ack');if(a)a.onchange=()=>{$('#buyNow').disabled=$('#addC').disabled=!a.checked};$('#addC').onclick=()=>addCart(add);$('#buyNow').onclick=()=>{addCart(add);nav('cart')}}
+function bindAsk(a){const b=$('#askS');if(b)b.onclick=()=>{const q=askThread(a);nav('msg-'+q.id)}}
+function bindBuy(add){const a=$('#ack');if(a)a.onchange=()=>{$('#buyNow').disabled=$('#addC').disabled=!a.checked};$('#addC').onclick=()=>addCart(add);$('#buyNow').onclick=()=>{addCart(add);nav('cart')};bindAsk(add)}
 const MARKET={eldorado:1,g2g:1,starpets:1};
 function freshHTML(it){const x=it&&it.pk&&PFEED&&PFEED.items[it.pk],iso=(x&&x.chk)||(PFEED&&PFEED.updated);if(!iso)return'';const m=Math.round((Date.now()-new Date(iso))/60000);return `<span class="fresh${m>45?' old':''}" title="Prices are re-checked about every 15 minutes"><i></i>Checked ${agoIso(iso)}</span>`}
 function cmpHTML(it,offers){
@@ -889,7 +928,7 @@ $('#aread').onclick=e=>{e.preventDefault();ACT.forEach(a=>a.read=true);saveAct()
 document.addEventListener('click',e=>{if(!e.target.closest('.actw'))panel.classList.remove('on')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')panel.classList.remove('on')});
 
-const ST={paid:['Waiting for delivery','#b45309'],delivered:['Delivered, please check','#1a56db'],completed:['Completed','#0b7a3e'],disputed:['In dispute','#b91c1c']};
+const ST={paid:['Waiting for delivery','#b45309'],delivered:['Delivered, please check','#6d28d9'],completed:['Completed','#0b7a3e'],disputed:['In dispute','#b91c1c']};
 const pill=st=>`<span class="pill" style="color:${ST[st][1]}">${ST[st][0]}</span>`;
 const oid=()=>'ORD-'+(10000+Math.floor(Math.random()*89999));
 const tm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
@@ -908,26 +947,26 @@ function placeOrders(){if(!CART.length)return;const by={};CART.forEach(x=>(by[x.
     ORD.unshift({id,role:'buy',other:seller,items:items.map(i=>({t:i.t,p:i.p,img:i.img,nofee:i.nofee||0})),status:'paid',created:now(),prot:3,msgs:[{f:'sys',x:'Order paid. Lootwyn is holding the money until delivery is confirmed. Keep all chat here so you stay protected.',t:now()}]});
     addAct('order','buy',`Order ${id} placed with ${seller}`,'#ord-'+id)}
   saveOrd();CART=[];saveCart();nav(ids.length===1?'ord-'+ids[0]:'orders');
-  ids.forEach((id,i)=>setTimeout(()=>{const o=ORD.find(x=>x.id===id);if(!o)return;o.msgs.push({f:'them',x:'Hi, thanks for your order! What\'s your in-game username? I\'ll send the trade right away.',t:now()});saveOrd();addAct('msg','buy',`${o.other} sent a message on ${id}`,'#ord-'+id);if('#'+curRoute()==='#ord-'+id)renderOrder(id)},2500+i*800))}
+  ids.forEach((id,i)=>setTimeout(()=>{const o=ORD.find(x=>x.id===id);if(!o)return;o.msgs.push({f:'them',x:'Hi, thanks for your order! What\'s your in-game username? I\'ll send the trade right away.',t:now()});saveOrd();addAct('msg','buy',`${o.other} sent a message on ${id}`,'#ord-'+id);refreshThread(id)},2500+i*800))}
 let oTab='buy';
 function renderOrders(){$$('#otabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===oTab));
   const list=ORD.filter(o=>o.role===oTab);
   $('#olist').innerHTML=list.length?list.map(o=>{const tot=o.items.reduce((s,i)=>s+i.p,0);return `<a href="#ord-${o.id}">${im(o.items[0].img,o.items[0].t).replace('class="im "','class="im" style="width:56px;height:56px;border-radius:6px"')}<span><b>${esc(o.items.map(i=>i.t).join(', '))}</b><span class="mute sm" style="display:block">${o.id} · ${oTab==='buy'?'Seller':'Buyer'}: ${esc(o.other)} · ${ago(o.created)}</span></span><span style="text-align:right">${pill(o.status)}<span class="num" style="display:block;margin-top:4px;font-weight:700">${$f(tot)}</span></span></a>`}).join(''):`<div class="aempty">${oTab==='buy'?'You haven\'t bought anything yet.':'No sales yet.'}</div>`}
 $('#otabs').onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();oTab=a.dataset.t;renderOrders()};
-const OFF=/(discord|telegram|t\.me|whats ?app|skype|snapchat|instagram|paypal\.me|cash ?app|[a-z0-9._-]+@[a-z0-9-]+\.[a-z]{2,}|\+?\d[\d\s-]{8,}\d)/ig;
+const OFF=/(discord|telegram|t\.me|whats ?app|skype|snapchat|instagram|paypal\.me|cash ?app|[a-z0-9_.]{2,32}#\d{4}\b|[a-z0-9._-]+@[a-z0-9-]+\.[a-z]{2,}|\+?\d[\d\s-]{8,}\d)/ig;
 const SECRET=/(password|passcode|2fa|two.?factor|backup code|cookie|roblosecurity)/i;
 function sendMsg(o,text){let x=text.trim();if(!x)return;const hid=OFF.test(x);OFF.lastIndex=0;if(hid)x=x.replace(OFF,'[hidden]');
   o.msgs.push({f:'me',x,t:now()});
   if(hid)o.msgs.push({f:'sys',x:'We hid contact details from that message. Deals moved off Lootwyn aren\'t covered by buyer or seller protection.',t:now()});
   if(SECRET.test(text))o.msgs.push({f:'sys',x:'Never share passwords, cookies or 2FA codes. Lootwyn staff and real sellers will never ask for them.',t:now()});
-  saveOrd();renderOrder(o.id);
-  if(o.role==='buy'&&!o.replied&&o.status==='paid'){o.replied=1;setTimeout(()=>{o.msgs.push({f:'them',x:'Got it, sending the trade request now. Please accept it in-game.',t:now()});setTimeout(()=>{o.status='delivered';o.msgs.push({f:'sys',x:`${o.other} marked this order as delivered. You have ${o.prot} days to check it before it completes automatically.`,t:now()});saveOrd();addAct('delivered','buy',`${o.other} delivered ${o.id}. Check it within ${o.prot} days.`,'#ord-'+o.id);if('#'+curRoute()==='#ord-'+o.id)renderOrder(o.id)},2500);saveOrd();addAct('msg','buy',`${o.other} sent a message on ${o.id}`,'#ord-'+o.id);if('#'+curRoute()==='#ord-'+o.id)renderOrder(o.id)},2000)}}
+  saveThreads();refreshThread(o.id);
+  if(o.role==='buy'&&!o.replied&&o.status==='paid'){o.replied=1;setTimeout(()=>{o.msgs.push({f:'them',x:'Got it, sending the trade request now. Please accept it in-game.',t:now()});setTimeout(()=>{o.status='delivered';o.msgs.push({f:'sys',x:`${o.other} marked this order as delivered. You have ${o.prot} days to check it before it completes automatically.`,t:now()});saveOrd();addAct('delivered','buy',`${o.other} delivered ${o.id}. Check it within ${o.prot} days.`,'#ord-'+o.id);refreshThread(o.id)},2500);saveOrd();addAct('msg','buy',`${o.other} sent a message on ${o.id}`,'#ord-'+o.id);refreshThread(o.id)},2000)}}
 function renderOrder(id){const o=ORD.find(x=>x.id===id);if(!o){$('#ordBody').innerHTML='<div class="sec"><h1>Order not found</h1><a href="#orders">Back to orders</a></div>';return}
   const tot=o.items.reduce((s,i)=>s+i.p,0),fee=o.role==='buy'?o.items.reduce((s,i)=>s+(i.nofee?0:FEE(i.p)),0):0,steps=['paid','delivered','completed'],si=o.status==='disputed'?1:steps.indexOf(o.status);
   const acts=o.role==='buy'?(o.status==='paid'?`<button class="btn sec big" id="oDisp">Open a dispute</button>`:o.status==='delivered'?`<button class="btn big" id="oConf">Confirm I received it</button><button class="btn sec big" id="oDisp" style="margin-top:8px">Something's wrong: open a dispute</button>`:o.status==='disputed'?`<div class="notice">Support has this case. Add evidence in the chat; both sides will get a written decision.</div>`:`<div class="mute sm">Completed. Thanks for buying on Lootwyn.</div>`)
     :(o.status==='paid'?`<button class="btn big" id="oDeliv">Mark as delivered</button><button class="btn sec big" id="oDisp" style="margin-top:8px">Report a problem with this buyer</button>`:o.status==='delivered'?`<div class="mute sm">Waiting for the buyer to confirm. It completes automatically after the ${o.prot}-day protection period, then the money moves to your balance.</div>`:o.status==='disputed'?`<div class="notice">Support has this case. Your chat history and delivery logs are already attached.</div>`:`<div class="mute sm">Completed. ${$f(tot*0.955)} added to your balance.</div>`);
   $('#ordBody').innerHTML=`<div class="crumb"><a href="#orders">Orders</a> › ${o.id}</div>
-  <div class="op"><div class="main"><div class="box chat"><div class="ahead"><div><b>Chat with ${esc(o.other)}</b><span class="live"><i></i>Live</span></div>${pill(o.status)}</div>
+  <div class="op"><div class="main"><div class="box chat"><div class="ahead"><div><b>Chat with ${esc(o.other)}</b><span class="live"><i></i>Live</span></div><span style="display:flex;gap:8px;align-items:center">${pill(o.status)}<a class="sm" href="#msg-${o.id}">Open in Messages</a></span></div>
     <div class="msgs" id="msgs">${o.msgs.map(m=>`<div class="msg ${m.f}">${esc(m.x)}${m.f!=='sys'?`<small>${tm(m.t)}</small>`:''}</div>`).join('')}</div>
     <form class="cform" id="cform"><input id="cin" placeholder="Write a message" autocomplete="off" aria-label="Message" maxlength="1000"><button class="btn">Send</button></form></div>
     <p class="proto">Contact details (Discord, Telegram, emails, phone numbers) are hidden automatically so every deal stays protected.</p></div>
@@ -943,11 +982,74 @@ function renderOrder(id){const o=ORD.find(x=>x.id===id);if(!o){$('#ordBody').inn
   $('#cform').onsubmit=e=>{e.preventDefault();sendMsg(o,$('#cin').value);setTimeout(()=>$('#cin')&&$('#cin').focus(),0)};
   const b=(sel,fn)=>{const el=$(sel);if(el)el.onclick=fn};
   b('#oDeliv',()=>{o.status='delivered';o.msgs.push({f:'sys',x:`You marked this order as delivered. The buyer has ${o.prot} days to check it.`,t:now()});saveOrd();addAct('delivered','sell',`You delivered ${o.id}`,'#ord-'+o.id);renderOrder(id);
-    setTimeout(()=>{o.msgs.push({f:'them',x:'got it, thank you!',t:now()});o.status='completed';o.msgs.push({f:'sys',x:'The buyer confirmed the order. It\'s complete.',t:now()});saveOrd();addAct('completed','sell',`${o.other} confirmed ${o.id}. ${$f(tot*0.955)} is now in your balance.`,'#ord-'+o.id);if('#'+curRoute()==='#ord-'+id)renderOrder(id)},3000)});
+    setTimeout(()=>{o.msgs.push({f:'them',x:'got it, thank you!',t:now()});o.status='completed';o.msgs.push({f:'sys',x:'The buyer confirmed the order. It\'s complete.',t:now()});saveOrd();addAct('completed','sell',`${o.other} confirmed ${o.id}. ${$f(tot*0.955)} is now in your balance.`,'#ord-'+o.id);refreshThread(id)},3000)});
   b('#oConf',()=>{o.status='completed';o.msgs.push({f:'sys',x:'You confirmed the order. It\'s complete and the seller has been paid.',t:now()});saveOrd();addAct('completed','buy',`You completed ${o.id}`,'#ord-'+o.id);renderOrder(id);toast('Thanks! You can leave a review from the item page.')});
   b('#oDisp',()=>{$('#dispBox').innerHTML=`<form class="form" id="dForm" style="margin-top:14px"><label>What's wrong?<select id="dWhy">${(o.role==='buy'?['I didn\'t receive it','It\'s not what was described','The account was taken back','Something else']:['The buyer is asking to trade outside Lootwyn','The buyer says it didn\'t arrive, but it did','Something else']).map(x=>`<option>${x}</option>`).join('')}</select></label><label>Details<textarea id="dTxt" rows="3"></textarea></label><button class="btn">Send to support</button></form>`;
     $('#dForm').onsubmit=e=>{e.preventDefault();o.status='disputed';o.msgs.push({f:'sys',x:`Dispute opened: ${$('#dWhy').value}. A support agent will join this chat. Your deadline pauses while the other side is unresponsive.`,t:now()});saveOrd();addAct('dispute',o.role,`Dispute opened on ${o.id}: ${$('#dWhy').value}`,'#ord-'+o.id);renderOrder(id)}});
 }
+/* ===== Messages: every conversation in one inbox =====
+   Built against what buyers and sellers complain about on Eldorado and G2G:
+   sellers going quiet after the sale, support that is hard to reach, no way to ask before buying,
+   and deals pulled off-site. Every chat shows its order, the protection clock, the seller's reply time,
+   and a button that brings a real person into the same chat. */
+let QS=[];try{QS=JSON.parse(store.get('lw_qs')||'[]')}catch(e){}
+const saveQs=()=>store.set('lw_qs',JSON.stringify(QS.slice(0,200)));
+const saveThreads=()=>{saveOrd();saveQs();drawMsgN()};
+const threads=()=>[...ORD.map(o=>Object.assign(o,{kind:'order'})),...QS];
+const thread=id=>ORD.find(o=>o.id===id)||QS.find(q=>q.id===id);
+const lastT=o=>o.msgs.length?o.msgs[o.msgs.length-1].t:o.created;
+const unread=o=>o.msgs.filter(m=>m.f==='them'||m.f==='staff').filter(m=>m.t>(o.seen||0)).length;
+function drawMsgN(){const b=$('#msgn');if(!b)return;const n=threads().reduce((a,o)=>a+unread(o),0);b.textContent=n>99?'99+':n||'';n?b.removeAttribute('data-z'):b.setAttribute('data-z','')}
+function refreshThread(id){const r=curRoute();drawMsgN();if(r==='msg-'+id||r==='messages')renderMessages(id);else if(r==='ord-'+id)renderOrder(id)}
+// how fast this seller usually answers (shown before you buy and in the chat)
+const REPLY={House:'about 2 min',PetPantry:'about 4 min',BlockForge:'about 6 min',CraftCorner:'about 3 min'};
+const replyTime=n=>REPLY[n===HOUSE?'House':n]||'about 10 min';
+function askThread(a){let q=QS.find(x=>x.kind==='ask'&&x.other===a.s&&x.items[0].t===a.t);
+  if(!q){q={id:'Q-'+(10000+Math.floor(Math.random()*89999)),kind:'ask',role:'buy',other:a.s,items:[{t:a.t,p:a.p,img:a.img,k:a.k,href:'#'+curRoute()}],created:now(),msgs:[{f:'sys',x:`Ask ${a.s} anything before you buy: stock, delivery time, how the trade works. Nothing is charged until you order.`,t:now()}]};QS.unshift(q);saveQs()}
+  return q}
+const QUICK={buy:['What\'s the delivery time right now?','My Roblox username is ','I\'m in-game and ready to trade','Got it, thanks!'],
+  sell:['What\'s your Roblox username?','Trade sent, please accept it in-game','Delivered. Please confirm the order when you can','Thanks for buying!']};
+let MF='all',MQ='';
+function renderMessages(id){
+  const all=threads().sort((a,b)=>lastT(b)-lastT(a));
+  const cur=id?thread(id):null;if(cur){cur.seen=now();saveThreads()}
+  const list=all.filter(o=>(MF==='all'||(MF==='unread'?unread(o)>0:o.role===MF))&&(!MQ||(o.other+' '+o.items.map(i=>i.t).join(' ')+' '+o.id).toLowerCase().includes(MQ)));
+  const av=n=>`<span class="mav" style="--h:${[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%360}">${esc((n.replace(/[^a-z0-9]/gi,'')[0]||'?').toUpperCase())}</span>`;
+  const left=`<div class="mlist"><div class="mhead"><h1>Messages</h1></div>
+    <input type="search" id="mq" class="msearch" placeholder="Search people, items or order IDs" value="${esc(MQ)}" aria-label="Search messages">
+    <div class="mtabs" role="tablist">${[['all','All'],['buy','Buying'],['sell','Selling'],['unread','Unread']].map(([k,n])=>`<button role="tab" aria-selected="${MF===k}" data-mf="${k}">${n}</button>`).join('')}</div>
+    <div class="mrows">${list.length?list.map(o=>{const lm=[...o.msgs].reverse().find(m=>m.f!=='sys')||o.msgs[o.msgs.length-1]||{x:''},u=unread(o);
+      return `<a class="mrow ${cur&&cur.id===o.id?'on':''} ${u?'unr':''}" href="#msg-${o.id}">${av(o.other)}<span class="mrb"><span class="mrt"><b>${esc(o.other)}</b><small>${ago(lastT(o))}</small></span>
+        <span class="mrs">${o.kind==='ask'?'<i class="mtag">Question</i>':`<i class="mtag" style="color:${ST[o.status][1]}">${ST[o.status][0]}</i>`}${esc(o.items.map(i=>i.t).join(', '))}</span>
+        <span class="mrp">${lm.f==='me'?'You: ':''}${esc(String(lm.x).slice(0,70))}</span></span>${u?`<i class="mun">${u}</i>`:''}</a>`}).join(''):`<div class="mempty">${all.length?'No conversations match.':'No conversations yet.<br>When you order, or ask a seller something before buying, the chat appears here.'}</div>`}</div></div>`;
+  let right='';
+  if(cur){const o=cur,isOrder=o.kind!=='ask',it=o.items[0],tot=o.items.reduce((a,i)=>a+i.p,0);
+    const left_ms=isOrder&&o.status==='delivered'?Math.max(0,(o.deliveredAt||lastT(o))+o.prot*864e5-now()):0;
+    const ctx=`<div class="mctx">${im(it.img,it.t,'mci')}<div class="mcb"><b>${esc(o.items.map(i=>i.t).join(', '))}</b><span class="mute sm">${isOrder?`${o.id} · ${$f(tot)} · ${o.role==='buy'?'you\'re buying':'you\'re selling'}`:`Before buying · ${$f(it.p)}`}</span></div>
+      <div class="mcs">${isOrder?pill(o.status):'<span class="pill" style="color:var(--blue)">Question</span>'}${isOrder&&o.status==='delivered'?`<span class="mute sm">Protection ends in ${Math.ceil(left_ms/36e5)} h</span>`:''}${isOrder?`<a class="btn sec" href="#ord-${o.id}">Order</a>`:`<a class="btn sec" href="${esc(it.href||'#home')}">Item</a>`}</div></div>`;
+    const lastMine=[...o.msgs].reverse().find(m=>m.f==='me'),seenMine=lastMine&&o.msgs.some(m=>(m.f==='them'||m.f==='staff')&&m.t>lastMine.t);
+    right=`<div class="mthread"><div class="mth"><a class="mback" href="#messages" aria-label="All conversations">‹</a>${av(o.other)}<div><b>${esc(o.other)}</b><span class="mute sm">${o.role==='buy'?`Seller · usually replies in ${replyTime(o.other)}`:'Buyer'}</span></div>
+        <button class="btn sec mhelp" id="mHelp" type="button"${o.staff?' disabled':''}>${o.staff?'Support is in this chat':'Get a person'}</button></div>
+      ${ctx}
+      <div class="msgs mmsgs" id="msgs">${o.msgs.map(m=>`<div class="msg ${m.f}">${m.f==='staff'?'<span class="stf">Lootwyn support</span>':''}${m.img?`<img class="mimg" src="${esc(m.img)}" alt="Picture sent in chat">`:''}${m.x?esc(m.x):''}${m.f!=='sys'?`<small>${tm(m.t)}${m===lastMine?` · ${seenMine?'Seen':'Sent'}`:''}</small>`:''}</div>`).join('')}</div>
+      <div class="mquick">${QUICK[o.role].map(q=>`<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+      <form class="cform mform" id="cform"><label class="mattach" title="Send a picture (proof of trade, screenshot)"><input type="file" accept="image/*" id="mfile" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.5l-8.5 8.5a6 6 0 0 1-8.5-8.5L12.5 4a4 4 0 0 1 5.7 5.7L9.6 18.3a2 2 0 0 1-2.9-2.9L14.5 7.6"/></svg></label>
+        <input id="cin" placeholder="Write a message" autocomplete="off" aria-label="Message" maxlength="1000"><button class="btn">Send</button></form>
+      <p class="proto">Discord, Telegram, emails and phone numbers are hidden automatically: deals moved off Lootwyn lose buyer and seller protection. This chat is saved as evidence if anything goes wrong.</p></div>`}
+  else right=`<div class="mthread mblank"><div><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><b>Pick a conversation</b><span class="mute">Every order chat and every question you ask a seller lives here.</span></div></div>`;
+  $('#msgBody').innerHTML=`<div class="mbox ${cur?'has':''}">${left}${right}</div>`;
+  $('#mq').oninput=e=>{MQ=e.target.value.toLowerCase();const p=e.target.selectionStart;renderMessages(id);const q=$('#mq');q.focus();q.setSelectionRange(p,p)};
+  $$('[data-mf]').forEach(b=>b.onclick=()=>{MF=b.dataset.mf;renderMessages(id)});
+  if(!cur)return;
+  const o=cur,ms=$('#msgs');ms.scrollTop=ms.scrollHeight;
+  $('#cform').onsubmit=e=>{e.preventDefault();const v=$('#cin').value;if(!v.trim())return;sendMsg(o,v);if(o.kind==='ask')askReply(o);setTimeout(()=>$('#cin')&&$('#cin').focus(),0)};
+  $$('[data-q]').forEach(b=>b.onclick=()=>{const c=$('#cin');c.value=b.dataset.q;c.focus()});
+  $('#mfile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>6e6)return toast('That picture is over 6 MB');const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,900/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      o.msgs.push({f:'me',x:'',img:c.toDataURL('image/jpeg',0.8),t:now()});try{saveThreads()}catch(er){o.msgs.pop();toast('Picture too large to keep');return}refreshThread(o.id)};img.src=r.result};r.readAsDataURL(f)};
+  $('#mHelp').onclick=()=>{o.staff=1;o.msgs.push({f:'sys',x:'You asked for a person. Lootwyn support has been added to this chat and can see everything above.',t:now()});saveThreads();refreshThread(o.id);
+    setTimeout(()=>{o.msgs.push({f:'staff',x:`Hi, I'm Mia from Lootwyn support. I've read the chat${o.kind==='order'?` and order ${o.id}`:''}. What can I help with?`,t:now()});saveThreads();addAct('msg',o.role,`Lootwyn support joined your chat with ${o.other}`,'#msg-'+o.id);refreshThread(o.id)},1800)};
+}
+function askReply(o){if(o.answered)return;o.answered=1;setTimeout(()=>{o.msgs.push({f:'them',x:'Hi! Yes, it\'s in stock and I can deliver in a few minutes after you order. Anything else?',t:now()});saveThreads();addAct('msg','buy',`${o.other} answered your question about ${o.items[0].t}`,'#msg-'+o.id);refreshThread(o.id)},2200)}
 function liveDemo(){if(store.get('lw_live1'))return;setTimeout(()=>{if(store.get('lw_live1'))return;store.set('lw_live1','1');const id='ORD-'+(10000+Math.floor(Math.random()*89999));
   ORD.unshift({id,role:'sell',other:'z***k',items:[{t:'Harvester',p:6.45,img:'p:mm2-ancients-harvester'}],status:'paid',created:now(),prot:3,msgs:[{f:'sys',x:'Order paid. Lootwyn is holding the money until delivery is confirmed.',t:now()},{f:'them',x:'yo, username is zekk_yt',t:now()}]});saveOrd();
   addAct('order','sell',`New order ${id}: Harvester, $6.45`,'#ord-'+id);toast('New order: Harvester. See Activity.')},20000)}
@@ -984,17 +1086,18 @@ const slugify=n=>String(n).toLowerCase().replace(/['’.]/g,'').replace(/&/g,' a
 let SLUG={},BYSLUG={};
 function buildSlugs(){SLUG={};BYSLUG={};const given=window.LW_SLUGS||{};
   ITEMS.forEach(it=>{let s=given[it.k];if(!s){const base=slugify(it.n);s=base;if(BYSLUG[it.g+'/'+s])s=base+'-'+slugify(it.rar||it.sub||'item');let i=2;while(BYSLUG[it.g+'/'+s])s=base+'-'+i++}SLUG[it.k]=s;BYSLUG[it.g+'/'+s]=it.k})}
-const FIXED={home:'/',orders:'/orders/',cart:'/cart/',sell:'/sell/',support:'/support/',request:'/request-a-game/',wallet:'/wallet/',images:'/admin/images/',pricing:'/admin/pricing/'};
+const FIXED={home:'/',messages:'/messages/',orders:'/orders/',cart:'/cart/',sell:'/sell/',support:'/support/',request:'/request-a-game/',wallet:'/wallet/',images:'/admin/images/',pricing:'/admin/pricing/'};
 function R2P(r){r=String(r).replace(/^#/,'');if(FIXED[r])return FIXED[r];let m;
   if(m=r.match(/^g-([a-z0-9]+)-([a-z]+)$/))return G[m[1]]&&m[2]!==G[m[1]].cats[0]?`/${m[1]}/${m[2]}/`:`/${m[1]}/`;
   if(m=r.match(/^p-(.+)$/)){const it=ITEMS.find(i=>i.k===m[1]);if(it){if(!SLUG[it.k])buildSlugs();return `/${it.g}/${SLUG[it.k]}/`}}
   if(m=r.match(/^o-(.+)$/))return `/offer/${m[1]}/`;
   if(m=r.match(/^ord-(.+)$/))return `/orders/${m[1]}/`;
+  if(m=r.match(/^msg-(.+)$/))return `/messages/${m[1]}/`;
   return '/'}
 function P2R(p){p=decodeURI(p||'/').replace(/\/index\.html$/,'/').replace(/\/+$/,'')||'/';if(p==='/')return'home';
   for(const [r,fp] of Object.entries(FIXED))if(fp.replace(/\/$/,'')===p)return r;
   const s=p.split('/').filter(Boolean);
-  if(s[0]==='orders'&&s[1])return'ord-'+s[1];if(s[0]==='offer'&&s[1])return'o-'+s[1];
+  if(s[0]==='orders'&&s[1])return'ord-'+s[1];if(s[0]==='messages'&&s[1])return'msg-'+s[1];if(s[0]==='offer'&&s[1])return'o-'+s[1];
   if(G[s[0]]){if(!s[1])return`g-${s[0]}-${G[s[0]].cats[0]}`;if(G[s[0]].cats.includes(s[1]))return`g-${s[0]}-${s[1]}`;
     if(!BYSLUG[s[0]+'/'+s[1]])buildSlugs();const k=BYSLUG[s[0]+'/'+s[1]];if(k)return'p-'+k}
   return'missing'}
@@ -1027,18 +1130,19 @@ function metaFor(h){let m;const usd=n=>'$'+(+n).toFixed(2);
     return [`Buy ${g.n} ${what} – Cheaper than Eldorado, Live Prices | Lootwyn`,`Buy ${g.n} ${what.toLowerCase()} at live prices checked against Eldorado, G2G and other shops every 15 minutes. Instant trade delivery and money-back protection.`,null]}}
   const fixed={home:['Lootwyn – Buy MM2, Adopt Me & Roblox Items Cheaper','Lootwyn is a game item marketplace with live prices checked against Eldorado, G2G and StarPets. Buy MM2 godlys, Adopt Me pets, Roblox limiteds and accounts with protection.'],
     cart:['Cart | Lootwyn','Your cart.'],sell:['Sell Game Items & Accounts – Low Fees | Lootwyn','Sell on Lootwyn with fees from 2.5% and payouts after delivery.'],support:['Support – A Real Person, 24/7 | Lootwyn','Get help with an order from a real person, any time.'],
-    request:['Request a Game | Lootwyn','Ask us to add a game.'],orders:['Your Orders | Lootwyn','Your purchases and sales.'],wallet:['Wallet | Lootwyn','Your balance and payouts.']};
+    request:['Request a Game | Lootwyn','Ask us to add a game.'],messages:['Messages | Lootwyn','Your conversations with buyers and sellers.'],orders:['Your Orders | Lootwyn','Your purchases and sales.'],wallet:['Wallet | Lootwyn','Your balance and payouts.']};
   const f=fixed[h]||['Lootwyn','Lootwyn game item marketplace.'];return [f[0],f[1],h==='home'?{'@context':'https://schema.org','@type':'WebSite',name:'Lootwyn',url:SITE_URL+'/'}:null]}
 window.__LW={routes:()=>['home',...Object.keys(G).flatMap(g=>G[g].cats.map(c=>`g-${g}-${c}`)),...ITEMS.map(i=>'p-'+i.k),...L.map(l=>'o-'+l.id),'sell','support','request'],path:R2P,nav,ready:()=>!!PFEED};
 function route(){
   const h=curRoute();{const [t,d,ld]=metaFor(h);setMeta(t,d,ld);
-   const rb=document.head.querySelector('meta[name="robots"]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'robots'}));rb.content=/^(cart|orders|wallet|images|pricing|ord-|missing)/.test(h)?'noindex,follow':'index,follow'}$('#sug').style.display='none';
+   const rb=document.head.querySelector('meta[name="robots"]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'robots'}));rb.content=/^(cart|orders|messages|msg-|wallet|images|pricing|ord-|missing)/.test(h)?'noindex,follow':'index,follow'}$('#sug').style.display='none';
   if(h!=='game')$$('#gbar a').forEach(a=>a.classList.remove('on'));
   let m;
   if(m=h.match(/^g-([a-z0-9]+)-([a-z]+)$/)){if(!G[m[1]])return show('home');const key=m[1]+m[2];if(key!==lastGame){F.q='';F.acc.clear();F.attr={};F.rar=new Set();F.sort='rec';lastGame=key}show('game');renderGame(m[1],G[m[1]].cats.includes(m[2])?m[2]:G[m[1]].cats[0]);return}
   if(m=h.match(/^p-(.+)$/)){show('offer');renderProduct(m[1]);return}
   if(m=h.match(/^o-(.+)$/)){show('offer');renderListing(m[1]);return}
   if(m=h.match(/^ord-(.+)$/)){show('order');renderOrder(m[1]);return}
+  if(h==='messages'||(m=h.match(/^msg-(.+)$/))){show('messages');renderMessages(m&&m[1]);return}
   if(h==='missing'){show('offer');notFound();return}
   const map={orders:renderOrders,cart:renderCart,sell:calc,request:renderReq,images:renderImages,pricing:renderPricing,support:()=>{},wallet:()=>{},home:renderHome};
   const v=map[h]?h:'home';show(v);map[v]();
@@ -1076,7 +1180,7 @@ function setCur(c,announce){CCY=CURS[c]?c:'USD';try{store.set('lw_cur',CCY)}catc
     $('#curyes').textContent=`Yes, show ${rc}`;const done=()=>{a.classList.remove('on');try{store.set('lw_cur_asked','1')}catch(e){}};
     $('#curyes').onclick=()=>{done();setCur(rc,true)};$('#curno').onclick=()=>{done();setCur('USD')};setTimeout(()=>a.classList.add('on'),900)}});
 })();
-seedOrders();drawAct();liveDemo();
+seedOrders();drawAct();drawMsgN();liveDemo();
 Promise.all([idbOpen().then(idbLoadAll),loadManifest().then(()=>loadBundleP),loadPrices()]).then(()=>{refreshBar();route()});
 route();
 }

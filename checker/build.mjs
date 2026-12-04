@@ -36,7 +36,7 @@ const mm2 = JSON.parse(readFileSync(join(ROOT, 'img', 'mm2.json'), 'utf8'));
 for (const [k, b64] of Object.entries(mm2.items)) writeFileSync(join(DIST, 'img', 'mm2', `${k}.webp`), Buffer.from(b64, 'base64'));
 writeFileSync(join(DIST, 'img', 'prices.json'), readFileSync(join(ROOT, 'img', 'prices.json')));
 // brand: icons Google and phones look for at the site root
-for (const [src, dst] of [['mark.svg', 'favicon.svg'], ['mark-48.png', 'favicon-48.png'], ['mark-180.png', 'apple-touch-icon.png'], ['mark-512.png', 'icon-512.png']])
+for (const [src, dst] of [['icon.svg', 'favicon.svg'], ['favicon-48.png', 'favicon-48.png'], ['apple-touch-icon.png', 'apple-touch-icon.png'], ['icon-512.png', 'icon-512.png'], ['logo.svg', 'logo.svg']])
   if (existsSync(join(ROOT, 'brand', src))) writeFileSync(join(DIST, dst), readFileSync(join(ROOT, 'brand', src)));
 if (existsSync(join(ROOT, 'img', 'svh.json'))) writeFileSync(join(DIST, 'img', 'svh.json'), readFileSync(join(ROOT, 'img', 'svh.json')));
 for (const d of ['bh', 'hist']) if (existsSync(join(ROOT, 'img', d))) cpSync(join(ROOT, 'img', d), join(DIST, 'img', d), { recursive: true, filter: f => !/\/_[^/]*$/.test(f) });
