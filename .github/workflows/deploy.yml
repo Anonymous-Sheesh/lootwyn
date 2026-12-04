@@ -1,0 +1,27 @@
+# Publish the website now (about 5 minutes), using the latest prices already in the repo.
+# The 15-minute price job also publishes after every check; this one is for site changes in between.
+name: Publish site
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['index.html', 'worker/**', 'wrangler.toml', 'checker/build.mjs']
+concurrency: { group: publish, cancel-in-progress: true }
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Install the page builder
+        working-directory: checker
+        run: npm install && npx playwright install --with-deps chromium
+      - name: Build the website (one page per item, sitemap)
+        working-directory: checker
+        run: node build.mjs https://lootwyn.ibaddie.workers.dev   # becomes https://lootwyn.gg once the domain is connected
+      - name: Publish to Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --yes wrangler@4 deploy
