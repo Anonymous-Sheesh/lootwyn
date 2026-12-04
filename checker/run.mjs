@@ -1,7 +1,7 @@
 // Lootwyn cloud price checker. GitHub Actions runs this every 15 minutes:
 // open each site in a real (headless) Chrome, read every MM2 price, write img/prices.json.
 import { chromium } from 'playwright';
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
 import { SITES, COLLECT } from './collectors.mjs';
 import { merge, nk } from './merge.mjs';
 
@@ -33,6 +33,44 @@ for (const [site, s] of Object.entries(SITES)) {
     sites[site] = { name: s.name, base: s.base, ok: false, n: 0 };
     log(`${s.name}: FAILED (${String(e.message || e).slice(0, 160)})`);
   }
+  await page.close();
+}
+
+// Pictures and history from BHOPP's catalogue
+const bhx = (raw.bhopp || []).map(r => r[3]).filter(x => x && x.slug);
+const IMGDIR = new URL('../img/bh/', import.meta.url), HISTDIR = new URL('../img/hist/', import.meta.url);
+mkdirSync(IMGDIR, { recursive: true }); mkdirSync(HISTDIR, { recursive: true });
+try {                                                     // item pictures: download new or changed ones only
+  const sharp = (await import('sharp')).default;
+  const srcF = new URL('_src.json', IMGDIR); const src = existsSync(srcF) ? JSON.parse(readFileSync(srcF, 'utf8')) : {};
+  let got = 0, bad = 0;
+  const todo = bhx.filter(x => x.img && (src[x.slug] !== x.img || !existsSync(new URL(x.slug + '.webp', IMGDIR))));
+  const worker = async () => { while (todo.length) { const x = todo.shift();
+    try { const r = await fetch(x.img, { signal: AbortSignal.timeout(20000) }); if (!r.ok) throw 0;
+      const buf = Buffer.from(await r.arrayBuffer());
+      await sharp(buf).resize(256, 256, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).webp({ quality: 86, alphaQuality: 90 }).toFile(new URL(x.slug + '.webp', IMGDIR).pathname);
+      src[x.slug] = x.img; got++; } catch (e) { bad++; } } };
+  await Promise.all([1, 2, 3, 4, 5, 6].map(worker));
+  writeFileSync(srcF, JSON.stringify(src, null, 0));
+  log(`Pictures: ${got} new, ${bad} failed, ${Object.keys(src).length} in total.`);
+} catch (e) { log('Pictures: skipped (' + String(e.message || e).slice(0, 120) + ')'); }
+const stampF = new URL('_at', HISTDIR);
+const histAge = existsSync(stampF) ? Date.now() - statSync(stampF).mtimeMs : Infinity;
+if (bhx.length && histAge > 3 * 3600e3) {                 // sales and value history: every 3 hours is plenty (it is daily data)
+  const page = await ctx.newPage();
+  try {
+    await page.goto(SITES.bhopp.base + '/mm2/market', { waitUntil: 'domcontentloaded', timeout: 90000 });
+    const h = await Promise.race([page.evaluate(COLLECT, { site: 'bhopp-history', keys: bhx.map(x => x.slug) }),
+      new Promise((_, no) => setTimeout(() => no(new Error('took longer than 10 min')), 10 * 60000))]);
+    let w = 0;
+    for (const [slug, v] of Object.entries(h)) {
+      if (!v.s.length && !v.v.length) continue;
+      const f = new URL(slug + '.json', HISTDIR), j = JSON.stringify(v);
+      if (!existsSync(f) || readFileSync(f, 'utf8') !== j) { writeFileSync(f, j); w++; }
+    }
+    writeFileSync(stampF, new Date().toISOString());
+    log(`History: ${Object.keys(h).length} items read, ${w} files changed.`);
+  } catch (e) { log('History: FAILED (' + String(e.message || e).slice(0, 160) + ')'); }
   await page.close();
 }
 await browser.close();

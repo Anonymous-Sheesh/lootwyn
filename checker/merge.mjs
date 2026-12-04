@@ -15,9 +15,18 @@ function keysOf(name) {
 export function merge(raw, sites, prevUpdated) {
   const bh = raw.bhopp || [];
   const items = {};
-  for (const [n, p, u] of bh) {
+  for (const [n, p, u, x] of bh) {
     const k = nk(n);
-    if (!items[k] || p < items[k].cost) items[k] = { n, cost: p, bu: u, c: [] };
+    if (!items[k] || p < items[k].cost) {
+      items[k] = { n, cost: p, bu: u, c: [] };
+      if (x) {                                              // picture, tags and rarity from BHOPP's catalogue
+        if (x.slug) items[k].s = x.slug;
+        if (x.tags && x.tags.length) items[k].t = x.tags;
+        if (x.rar) items[k].r = x.rar[0].toUpperCase() + x.rar.slice(1);
+        if (x.cat) items[k].cat = x.cat;
+        if (x.fair) items[k].fp = x.fair;
+      }
+    }
   }
   const label = (site, x) => site === 'eldorado' && x ? [x.seller, `${Number(x.reviews).toLocaleString('en-US')} reviews`]
     : site === 'g2g' && x ? [x.seller, `Seller level ${x.level}`] : ['In stock', 'Shop price'];
@@ -41,7 +50,7 @@ export function merge(raw, sites, prevUpdated) {
       // a price wildly off our cost usually means a different item with the same name
       if (best[1] < it.cost * 0.3 || best[1] > it.cost * 8) continue;
       const [who, note] = label(site, best[3]);
-      if (site === 'eldorado' && best[3] && best[3].rarity) it.r = best[3].rarity;
+      if (!it.r && site === 'eldorado' && best[3] && best[3].rarity) it.r = best[3].rarity;
       it.c.push([site, Math.round(best[1] * 100) / 100, best[2], who, note]);
     }
   }

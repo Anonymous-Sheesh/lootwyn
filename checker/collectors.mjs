@@ -20,14 +20,49 @@ export const COLLECT = async ({ site, keys }) => {
   const nk = n => String(n).toLowerCase().replace(/\(\s*\d{4}\s*\)/g, '').replace(/^c\.\s*/, 'chroma ').replace(/[^a-z0-9]/g, '');
 
   if (site === 'bhopp') {
-    for (let i = 0; i < 80; i++) {
-      const b = [...document.querySelectorAll('button')].find(x => x.innerText.trim() === 'Load more');
-      if (!b) break; b.click(); await sleep(1500);
+    // BHOPP's own data feed (the one its market page reads): every MM2 item with its cheapest
+    // offer, picture, tags and rarity. Prices there are in cents.
+    const API = 'https://api.sublimelistings.com:5000';
+    try {
+      for (let p = 1, pages = 1; p <= pages && p <= 60; p++) {
+        const d = await (await fetch(`${API}/market?game=mm2&page=${p}`)).json();
+        pages = d.pages || 1;
+        for (const it of d.items || []) {
+          if (!(it.minPrice > 0) || !(it.stock > 0)) continue;
+          add(it.name, it.minPrice / 100, `/mm2/products/${it.slug}`, { slug: it.slug, img: it.avatar || '', tags: it.tags || [],
+            rar: it.rarity || '', cat: it.category || '', fair: it.fairPrice ? it.fairPrice / 100 : null, sellers: it.sellers || 0 });
+        }
+        await sleep(150);
+      }
+    } catch (e) { rows.length = 0; }
+    if (!rows.length) {                                       // feed down: read the market page like a visitor
+      for (let i = 0; i < 80; i++) {
+        const b = [...document.querySelectorAll('button')].find(x => x.innerText.trim() === 'Load more');
+        if (!b) break; b.click(); await sleep(1500);
+      }
+      document.querySelectorAll('a[href^="/mm2/products/"]').forEach(a => {
+        const n = a.querySelector('h2')?.innerText.trim(); const ps = [...a.querySelectorAll('p')].map(p => p.innerText.trim());
+        const i = ps.indexOf('$'); if (i >= 0) add(n, ps[i + 1].replace(/,/g, ''), a.getAttribute('href'));
+      });
     }
-    document.querySelectorAll('a[href^="/mm2/products/"]').forEach(a => {
-      const n = a.querySelector('h2')?.innerText.trim(); const ps = [...a.querySelectorAll('p')].map(p => p.innerText.trim());
-      const i = ps.indexOf('$'); if (i >= 0) add(n, ps[i + 1].replace(/,/g, ''), a.getAttribute('href'));
-    });
+  }
+
+  else if (site === 'bhopp-history') {
+    // daily market sales (average price, number sold) and trade value for each item
+    const API = 'https://api.sublimelistings.com:5000';
+    const out = {}; const todo = [...keys];
+    const one = async slug => {
+      try {
+        const [s, v] = await Promise.all(['sales', 'values'].map(w => fetch(`${API}/games/mm2/products/${encodeURIComponent(slug)}/${w}?range=1y`).then(r => r.ok ? r.json() : null)));
+        out[slug] = {
+          s: ((s && s.points) || []).map(x => [x.date, x.avgPrice == null ? null : x.avgPrice / 100, x.sold || 0]),
+          v: ((v && v.points) || []).map(x => [x.date, x.value]),
+        };
+      } catch (e) {}
+    };
+    const worker = async () => { while (todo.length && budget(8 * 60000)) { await one(todo.shift()); await sleep(120); } };
+    await Promise.all([1, 2, 3, 4, 5, 6].map(worker));
+    return out;
   }
 
   else if (site === 'eldorado') {

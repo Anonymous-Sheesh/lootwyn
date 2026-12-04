@@ -3,5 +3,5 @@
   "private": true,
   "type": "module",
   "scripts": { "check": "node run.mjs" },
-  "dependencies": { "playwright": "1.49.1" }
+  "dependencies": { "playwright": "1.49.1", "sharp": "0.33.5" }
 }

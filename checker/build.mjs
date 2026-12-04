@@ -3,7 +3,7 @@
 //   node build.mjs [siteUrl]
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
-import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync, statSync, createReadStream } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync, statSync, createReadStream, cpSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join, extname } from 'node:path';
 
@@ -34,7 +34,8 @@ writeFileSync(join(DIST, 'shell.html'), html);
 const mm2 = JSON.parse(readFileSync(join(ROOT, 'img', 'mm2.json'), 'utf8'));
 for (const [k, b64] of Object.entries(mm2.items)) writeFileSync(join(DIST, 'img', 'mm2', `${k}.webp`), Buffer.from(b64, 'base64'));
 writeFileSync(join(DIST, 'img', 'prices.json'), readFileSync(join(ROOT, 'img', 'prices.json')));
-log(`${Object.keys(mm2.items).length} item images written`);
+for (const d of ['bh', 'hist']) if (existsSync(join(ROOT, 'img', d))) cpSync(join(ROOT, 'img', d), join(DIST, 'img', d), { recursive: true, filter: f => !/\/_[^/]*$/.test(f) });
+log(`${Object.keys(mm2.items).length} item images written, plus BHOPP pictures and history`);
 
 // 3) serve dist locally (every unknown path gets the shell, like the live host) and render each page
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.xml': 'application/xml', '.txt': 'text/plain' };
