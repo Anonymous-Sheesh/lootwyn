@@ -13,6 +13,8 @@ export const SITES = {
 
 export const COLLECT = async ({ site, keys }) => {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const T0 = Date.now(), budget = ms => Date.now() - T0 < ms;           // hard time limit per site
+  const fetch = (u, o = {}) => { const c = new AbortController(); const t = setTimeout(() => c.abort(), 20000); return window.fetch(u, { ...o, signal: c.signal }).finally(() => clearTimeout(t)); };
   const rows = [];
   const add = (name, price, url, extra) => { price = +price; if (name && price > 0) rows.push(extra ? [name, price, url, extra] : [name, price, url]); };
   const nk = n => String(n).toLowerCase().replace(/\(\s*\d{4}\s*\)/g, '').replace(/^c\.\s*/, 'chroma ').replace(/[^a-z0-9]/g, '');
@@ -37,6 +39,7 @@ export const COLLECT = async ({ site, keys }) => {
       tp = r.totalPages || 1; (r.results || []).forEach(x => prods.push([x.productIdentifier, x.name, (x.rarity || {}).name || ''])); await sleep(250);
     }
     for (const [id, name, rar] of prods) {
+      if (!budget(14 * 60000)) break;
       if (want.size && !want.has(nk(name)) && !want.has(nk('Chroma ' + name))) continue;
       const offs = [];
       try {
@@ -73,7 +76,7 @@ export const COLLECT = async ({ site, keys }) => {
   else if (site === 'bloxcart') {
     const seen = new Set();
     for (const c of ['guns', 'knives', 'pets', 'bundles']) for (let p = 1; p < 40; p++) {
-      const u = (await fetch(`/store/murder-mystery-2/products/${c}/?page=${p}`).then(r => r.text())).replace(/\\"/g, '"');
+      const u = (await fetch(`/store/murder-mystery-2/products/${c}/?page=${p}`).then(r => r.text()).catch(() => '')).replace(/\\"/g, '"');
       const re = /\{"id":"(\d+)","variantId":"[^"]+","slug":"([^"]+)","name":"((?:[^"\\]|\\.)*)","game":"mm2","category":"([^"]+)"[^{}]*?"stock":(\d+),"price":\{"amount":([\d.]+),"currency":"USD"\},"discountPrice":\{"amount":([\d.]+)/g;
       let m, n = 0;
       while ((m = re.exec(u))) { if (seen.has(m[1])) continue; seen.add(m[1]); n++; if (+m[5] > 0) add(m[3], +m[7] > 0 ? Math.min(+m[6], +m[7]) : +m[6],  // the lower of the two is what the buyer pays (the other is the crossed-out price)
@@ -88,7 +91,7 @@ export const COLLECT = async ({ site, keys }) => {
     const el = [...document.querySelectorAll('*')].filter(e => e.scrollHeight > e.clientHeight + 200 && /(auto|scroll)/.test(getComputedStyle(e).overflowY)).sort((a, b) => b.scrollHeight - a.scrollHeight)[0] || document.scrollingElement;
     el.scrollTop = 0; await sleep(800);
     const M = new Map(); let stale = 0;
-    for (let i = 0; i < 900 && stale < 15; i++) {
+    for (let i = 0; i < 900 && stale < 15 && budget(6 * 60000); i++) {
       const b = M.size;
       document.querySelectorAll('a[href*="/mm2/shop/"]').forEach(a => M.set(a.getAttribute('href'), a.innerText));
       const more = [...document.querySelectorAll('button')].find(x => x.innerText.trim() === 'Show more');
@@ -112,23 +115,26 @@ export const COLLECT = async ({ site, keys }) => {
     const kOf = t => { let n = String(t).toLowerCase().replace(/\(\s*\d{4}\s*\)/g, ' ').replace(/\b(19|20)\d\d\b/g, ' ').replace(/^c\.\s*/, 'chroma ').replace(/\bbundle\b/g, 'set').replace(/[^a-z0-9]/g, ''); return [n, n.replace(/(gun|knife)$/, '')]; };
     const groups = [];
     for (let p = 1; p < 40; p++) {
-      const r = await fetch(`https://sls.g2g.com/offer/search?seo_term=rbl-item&q=murder+mystery+2&filter_attr=b08c318c:928871b7&page_size=100&page=${p}&sort=recommended&currency=USD&country=US`).then(r => r.json());
+      const r = await fetch(`https://sls.g2g.com/offer/search?seo_term=rbl-item&q=murder+mystery+2&filter_attr=b08c318c:928871b7&page_size=100&page=${p}&sort=recommended&currency=USD&country=US`).then(r => r.json()).catch(() => ({}));
       const res = (r.payload && r.payload.results) || []; if (!res.length) break;
       res.forEach(x => { if (/^Murder Mystery 2 > /.test(x.title)) groups.push(x); });
       await sleep(400);
     }
-    for (const x of groups) {
-      const title = x.title.replace(/^Murder Mystery 2 > /, '');
-      if (want.size && !kOf(title).some(k => want.has(k))) continue;
-      const g = x.offer_group.split('/').filter(Boolean).map(s => s.replace('#', ':')).filter(s => !s.startsWith('b08c318c'));
-      const fa = ['b08c318c:928871b7', ...g].join('|');
-      try {
-        const r = await fetch(`https://sls.g2g.com/offer/search?seo_term=rbl-item&filter_attr=${encodeURIComponent(fa)}&sort=lowest_price&group=0&page_size=20&page=1&currency=USD&country=US`).then(r => r.json());
-        const o = ((r.payload && r.payload.results) || []).find(o => o.available_qty > 0 && (o.user_level || 0) >= 20);
-        if (o) add(title, +o.display_price, `/categories/rbl-item/offer/${o.offer_id}`, { seller: o.username, level: o.user_level });
-      } catch (e) {}
-      await sleep(350);
-    }
+    const todo = groups.filter(x => !want.size || kOf(x.title.replace(/^Murder Mystery 2 > /, '')).some(k => want.has(k)));
+    const worker = async () => {
+      while (todo.length && budget(10 * 60000)) {
+        const x = todo.shift(), title = x.title.replace(/^Murder Mystery 2 > /, '');
+        const g = x.offer_group.split('/').filter(Boolean).map(s => s.replace('#', ':')).filter(s => !s.startsWith('b08c318c'));
+        const fa = ['b08c318c:928871b7', ...g].join('|');
+        try {
+          const r = await fetch(`https://sls.g2g.com/offer/search?seo_term=rbl-item&filter_attr=${encodeURIComponent(fa)}&sort=lowest_price&group=0&page_size=20&page=1&currency=USD&country=US`).then(r => r.json());
+          const o = ((r.payload && r.payload.results) || []).find(o => o.available_qty > 0 && (o.user_level || 0) >= 20);
+          if (o) add(title, +o.display_price, `/categories/rbl-item/offer/${o.offer_id}`, { seller: o.username, level: o.user_level });
+        } catch (e) {}
+        await sleep(250);
+      }
+    };
+    await Promise.all([worker(), worker(), worker(), worker()]);
   }
   return rows;
 };

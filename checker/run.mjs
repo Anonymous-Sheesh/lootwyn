@@ -24,7 +24,9 @@ for (const [site, s] of Object.entries(SITES)) {
     await page.goto(s.url, { waitUntil: 'domcontentloaded', timeout: 90000 });
     await page.waitForTimeout(site === 'starpets' ? 9000 : 5000);
     const keys = (site === 'eldorado' || site === 'g2g') ? Object.keys(Object.fromEntries((raw.bhopp || []).map(r => [nk(r[0]), 1]))) : [];
-    raw[site] = await page.evaluate(COLLECT, { site, keys });
+    const cap = site === 'eldorado' ? 16 : 12;                       // minutes; a stuck site is skipped, not the whole run
+    raw[site] = await Promise.race([page.evaluate(COLLECT, { site, keys }),
+      new Promise((_, no) => setTimeout(() => no(new Error(`took longer than ${cap} min`)), cap * 60000))]);
     sites[site] = { name: s.name, base: s.base, ok: raw[site].length > 0, n: raw[site].length };
     log(`${s.name}: ${raw[site].length} prices in ${Math.round((Date.now() - t0) / 1000)}s`);
   } catch (e) {
