@@ -76,7 +76,8 @@ export const COLLECT = async ({ site, keys }) => {
       const u = (await fetch(`/store/murder-mystery-2/products/${c}/?page=${p}`).then(r => r.text())).replace(/\\"/g, '"');
       const re = /\{"id":"(\d+)","variantId":"[^"]+","slug":"([^"]+)","name":"((?:[^"\\]|\\.)*)","game":"mm2","category":"([^"]+)"[^{}]*?"stock":(\d+),"price":\{"amount":([\d.]+),"currency":"USD"\},"discountPrice":\{"amount":([\d.]+)/g;
       let m, n = 0;
-      while ((m = re.exec(u))) { if (seen.has(m[1])) continue; seen.add(m[1]); n++; if (+m[5] > 0) add(m[3], +m[7] > 0 ? +m[7] : +m[6], `/murder-mystery-2/products/${m[4]}/${m[2]}-p${(+m[1]).toString(36)}`, { type: m[4] }); }
+      while ((m = re.exec(u))) { if (seen.has(m[1])) continue; seen.add(m[1]); n++; if (+m[5] > 0) add(m[3], +m[7] > 0 ? Math.min(+m[6], +m[7]) : +m[6],  // the lower of the two is what the buyer pays (the other is the crossed-out price)
+ `/murder-mystery-2/products/${m[4]}/${m[2]}-p${(+m[1]).toString(36)}`, { type: m[4] }); }
       if (!n) break; await sleep(300);
     }
   }
@@ -105,16 +106,28 @@ export const COLLECT = async ({ site, keys }) => {
   }
 
   else if (site === 'g2g') {
+    // 1) list every MM2 item group; 2) for the items we sell, open the group sorted cheapest first and
+    // take the cheapest seller with a real track record (level 20+), linking to THAT seller's offer page.
+    const want = new Set(keys || []);
+    const kOf = t => { let n = String(t).toLowerCase().replace(/\(\s*\d{4}\s*\)/g, ' ').replace(/\b(19|20)\d\d\b/g, ' ').replace(/^c\.\s*/, 'chroma ').replace(/\bbundle\b/g, 'set').replace(/[^a-z0-9]/g, ''); return [n, n.replace(/(gun|knife)$/, '')]; };
+    const groups = [];
     for (let p = 1; p < 40; p++) {
       const r = await fetch(`https://sls.g2g.com/offer/search?seo_term=rbl-item&q=murder+mystery+2&filter_attr=b08c318c:928871b7&page_size=100&page=${p}&sort=recommended&currency=USD&country=US`).then(r => r.json());
       const res = (r.payload && r.payload.results) || []; if (!res.length) break;
-      res.forEach(x => {
-        if (!/^Murder Mystery 2 > /.test(x.title) || !(x.available_qty > 0)) return;
-        const g = x.offer_group.split('/').filter(Boolean).map(s => s.replace('#', ':')).filter(s => !s.startsWith('b08c318c'));
-        const fa = encodeURIComponent(['b08c318c:928871b7', ...g].join('|'));
-        add(x.title.replace(/^Murder Mystery 2 > /, ''), +x.display_price, `/categories/rbl-item/offer/group?fa=${fa}&sort=lowest_price`, { offers: x.total_offer });
-      });
+      res.forEach(x => { if (/^Murder Mystery 2 > /.test(x.title)) groups.push(x); });
       await sleep(400);
+    }
+    for (const x of groups) {
+      const title = x.title.replace(/^Murder Mystery 2 > /, '');
+      if (want.size && !kOf(title).some(k => want.has(k))) continue;
+      const g = x.offer_group.split('/').filter(Boolean).map(s => s.replace('#', ':')).filter(s => !s.startsWith('b08c318c'));
+      const fa = ['b08c318c:928871b7', ...g].join('|');
+      try {
+        const r = await fetch(`https://sls.g2g.com/offer/search?seo_term=rbl-item&filter_attr=${encodeURIComponent(fa)}&sort=lowest_price&group=0&page_size=20&page=1&currency=USD&country=US`).then(r => r.json());
+        const o = ((r.payload && r.payload.results) || []).find(o => o.available_qty > 0 && (o.user_level || 0) >= 20);
+        if (o) add(title, +o.display_price, `/categories/rbl-item/offer/${o.offer_id}`, { seller: o.username, level: o.user_level });
+      } catch (e) {}
+      await sleep(350);
     }
   }
   return rows;

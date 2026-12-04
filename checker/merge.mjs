@@ -20,7 +20,7 @@ export function merge(raw, sites, prevUpdated) {
     if (!items[k] || p < items[k].cost) items[k] = { n, cost: p, bu: u, c: [] };
   }
   const label = (site, x) => site === 'eldorado' && x ? [x.seller, `${Number(x.reviews).toLocaleString('en-US')} reviews`]
-    : site === 'g2g' && x ? ['Cheapest seller', `${x.offers} offers`] : ['In stock', 'Shop price'];
+    : site === 'g2g' && x ? [x.seller, `Seller level ${x.level}`] : ['In stock', 'Shop price'];
 
   for (const site of Object.keys(sites)) {
     if (site === 'bhopp' || !raw[site]) continue;

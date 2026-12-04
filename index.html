@@ -432,9 +432,10 @@ function applyPrices(d){
     it.of=it.of.filter(o=>!o.house);const x=I[nk(it.n)];it.cmp=null;it.save=null;
     if(x){const comps=(x.c||[]).filter(c=>c[1]>0);const q=quote(x.cost,comps);it.cmp={cost:x.cost,bu:x.bu,comps,q};
       if(q.p!=null)it.of.push({s:HOUSE,p:q.p,r:4.9,c:214,d:'5 min',house:1,nofee:1,id:it.k+'-h'});
-      if(q.p!=null&&q.beat.length){const el=q.beat.find(c=>c[0]==='eldorado');const ref=el||q.beat[0];it.save={site:SITE(ref[0]).name,amt:r2(ref[1]-q.p)}}}
+    }
     it.of.forEach((o,i)=>{if(!o.id)o.id=it.k+'-'+i;o.beat=0});
     it.min=it.of.length?Math.min(...it.of.map(PAY)):null;
+    if(it.cmp&&it.min!=null){const bt=it.cmp.comps.filter(c=>c[1]>it.min);const ref=bt.find(c=>c[0]==='eldorado')||bt.sort((a,b)=>a[1]-b[1])[0];if(ref)it.save={site:SITE(ref[0]).name,amt:r2(ref[1]-it.min)}}
     const h=it.of.find(o=>o.house);if(h)it.of.forEach(o=>{if(!o.house&&PAY(o)<h.p)o.beat=1});
   });
 }
@@ -599,18 +600,21 @@ function buyBox(price,acc,addArgs,extra='',nofee=false){
 }
 function bindBuy(add){const a=$('#ack');if(a)a.onchange=()=>{$('#buyNow').disabled=$('#addC').disabled=!a.checked};$('#addC').onclick=()=>addCart(add);$('#buyNow').onclick=()=>{addCart(add);location.hash='cart'}}
 function cmpHTML(it,offers){
-  const c=it.cmp;if(!c||!c.q||c.q.p==null||!c.q.beat.length)return '';
-  const best=offers[0];const rows=[];
-  offers.forEach(o=>rows.push(`<tr class="${o===best?'us':''}"><td><span class="src">Lootwyn</span><br><b>${esc(o.s)}</b> ${o.house?'<span class="at house">House</span>':''}</td><td class="sm mute">${o.house?'Stocked by us, no payment fee':'Lootwyn seller'} · ${esc(o.d)}</td><td class="n num"><b>${$f(PAY(o))}</b></td><td></td></tr>`));
-  c.q.beat.forEach(x=>{const S=SITE(x[0]);rows.push(`<tr><td><span class="src">${esc(S.name)}</span><br><b>${esc(x[3]||'Cheapest offer')}</b></td><td class="sm mute">${esc(x[4]||'Cheapest in stock')}</td><td class="n num">${$f(x[1])}</td><td class="n"><a class="btn sec" href="${esc(S.base+x[2])}" target="_blank" rel="noopener noreferrer">Check ↗</a></td></tr>`)});
-  const lo=c.q.beat[0],save=r2(lo[1]-PAY(best));
+  // offers = every Lootwyn offer for this item (House + our sellers), cheapest first.
+  const c=it.cmp;if(!c||!offers.length)return '';
+  const best=offers[0],bp=PAY(best);
+  const beaten=c.comps.filter(x=>x[1]>bp).sort((a,b)=>a[1]-b[1]);if(!beaten.length)return '';
+  const house=offers.find(o=>o.house);const sellerWins=!best.house;
+  const rows=offers.map(o=>`<tr class="${o===best?'us':''}"><td><span class="src">Lootwyn</span><br><b>${esc(o.s)}</b> ${o.house?'<span class="at house">House</span>':'<span class="at">Lootwyn seller</span>'}${o===best?' <span class="at beat">Best price</span>':''}</td><td class="sm mute">${o.house?'Stocked by Lootwyn, no payment fee':'Sells on Lootwyn, protected by us'} · ${esc(o.d)}</td><td class="n num"><b>${$f(PAY(o))}</b></td><td class="n">${o===best?'':`<button class="btn sec" data-o="${o.id}">Select</button>`}</td></tr>`);
+  beaten.forEach(x=>{const S=SITE(x[0]);rows.push(`<tr><td><span class="src">${esc(S.name)}</span><br><b>${esc(x[3]||'Cheapest offer')}</b></td><td class="sm mute">${esc(x[4]||'Cheapest in stock')}</td><td class="n num">${$f(x[1])}</td><td class="n"><a class="btn sec" href="${esc(S.base+x[2])}" target="_blank" rel="noopener noreferrer">Check ↗</a></td></tr>`)});
+  const lo=beaten[0],save=r2(lo[1]-bp);
   return `<h2 style="margin-top:22px">Price check</h2><div class="box scroll cmpbox" style="margin-top:8px"><table><thead><tr><th>Where</th><th>Seller</th><th class="n">Price</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table>
-   ${save>0?`<div class="save">You pay ${$f(PAY(best))} here: ${$f(save)} (${Math.round(save/lo[1]*100)}%) less than the cheapest of these.</div>`:''}
-   <div class="note">Their prices are the cheapest in-stock offer on each site, in US dollars, checked ${agoIso(PFEED&&PFEED.updated)}. On Eldorado we only count sellers with 20+ reviews. Some sites show your local currency, and prices can move between checks.</div></div>`;
+   <div class="save">${sellerWins?`Buy from ${esc(best.s)}, a Lootwyn seller: ${$f(bp)}, cheaper than our own House stock${house?` (${$f(PAY(house))})`:''} and ${$f(save)} less than the cheapest site below.`:`You pay ${$f(bp)} here: ${$f(save)} (${Math.round(save/lo[1]*100)}%) less than the cheapest of these.`}</div>
+   <div class="note">Each Check button opens that exact offer: the cheapest one in stock on that site, in US dollars, checked ${agoIso(PFEED&&PFEED.updated)}. On Eldorado we only count sellers with 20+ reviews, and on G2G sellers at level 20 or higher. Some sites show your local currency, and prices can move between checks.</div></div>`;
 }
 function renderProduct(k){
   const it=ITEMS.find(i=>i.k===k);if(!it)return notFound();
-  const offers=[...it.of].sort((a,b)=>a.p-b.p);let sel=offers[0];
+  const offers=[...it.of].sort((a,b)=>PAY(a)-PAY(b));let sel=offers[0];
   if(!sel){$('#oBody').innerHTML=`<div class="crumb"><a href="#home">Home</a> › <a href="#g-${it.g}-items">${esc(G[it.g].n)}</a> › ${esc(it.n)}</div><div class="op"><div class="main"><div class="box pad ptop" style="display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:18px;align-items:start">${im('p:'+it.k,it.n)}<div><h1>${esc(it.n)}</h1><div class="mute">${esc(G[it.g].n)} · ${esc(it.sub)}</div><p style="margin-top:14px">Nobody is selling this item right now.</p></div></div></div><div class="buy box pad"><b>Have this item?</b><p class="mute sm">List it and you'll be the only seller on this page.</p><a class="btn big" href="#sell">Start selling</a></div></div>`;return}
   const draw=()=>{
    $('#oBody').innerHTML=`<div class="crumb"><a href="#home">Home</a> › <a href="#g-${it.g}-items">${esc(G[it.g].n)}</a> › ${esc(it.n)}</div>
