@@ -128,8 +128,14 @@ export const COLLECT = async ({ site, keys }) => {
         const fa = ['b08c318c:928871b7', ...g].join('|');
         try {
           const r = await fetch(`https://sls.g2g.com/offer/search?seo_term=rbl-item&filter_attr=${encodeURIComponent(fa)}&sort=lowest_price&group=0&page_size=20&page=1&currency=USD&country=US`).then(r => r.json());
-          const o = ((r.payload && r.payload.results) || []).find(o => o.available_qty > 0 && (o.user_level || 0) >= 20);
-          if (o) add(title, +o.display_price, `/categories/rbl-item/offer/${o.offer_id}`, { seller: o.username, level: o.user_level });
+          const list = ((r.payload && r.payload.results) || []).filter(o => o.available_qty > 0);
+          const o = list.find(o => (o.user_level || 0) >= 20);
+          // If the cheapest seller is also a trusted one, link the item page sorted cheapest-first (that seller is shown first);
+          // otherwise link straight to the trusted seller's own offer, so the price on the page is the price we show.
+          const url = o && o === list[0]
+            ? `/categories/rbl-item/offer/group?fa=${encodeURIComponent(fa)}&q=murder%20mystery%202&sort=lowest_price`
+            : o && `/categories/rbl-item/offer/${o.offer_id}`;
+          if (o) add(title, +o.display_price, url, { seller: o.username, level: o.user_level });
         } catch (e) {}
         await sleep(250);
       }
