@@ -80,6 +80,7 @@ if (!sites.bhopp.ok || raw.bhopp.length < 100) {
   process.exit(prev ? 0 : 1);
 }
 const data = merge(raw, sites, prev && prev.updated);
+for (const it of Object.values(data.items)) if (it.s && existsSync(new URL(it.s + '.webp', IMGDIR))) it.im = 1;   // we have its picture
 // exchange rates for the site's currency switcher (prices stay in USD; the site converts for display)
 try {
   const fx = await fetch('https://open.er-api.com/v6/latest/USD').then(r => r.json());

@@ -54,10 +54,11 @@ export const COLLECT = async ({ site, keys }) => {
     const one = async slug => {
       try {
         const [s, v] = await Promise.all(['sales', 'values'].map(w => fetch(`${API}/games/mm2/products/${encodeURIComponent(slug)}/${w}?range=1y`).then(r => r.ok ? r.json() : null)));
-        out[slug] = {
-          s: ((s && s.points) || []).map(x => [x.date, x.avgPrice == null ? null : x.avgPrice / 100, x.sold || 0]),
-          v: ((v && v.points) || []).map(x => [x.date, x.value]),
-        };
+        const S = ((s && s.points) || []).map(x => [x.date, x.avgPrice == null ? null : x.avgPrice / 100, x.sold || 0]);
+        const V = ((v && v.points) || []).map(x => [x.date, x.value == null ? null : x.value]);
+        while (S.length && S[0][1] == null) S.shift();            // the year view is padded with empty days before the first sale
+        while (V.length && V[0][1] == null) V.shift();
+        out[slug] = { s: S, v: V };
       } catch (e) {}
     };
     const worker = async () => { while (todo.length && budget(8 * 60000)) { await one(todo.shift()); await sleep(120); } };
