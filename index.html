@@ -367,6 +367,9 @@ table.stack thead{display:none}table.stack tr{display:grid;padding:8px 0;border-
 <div class="toast" id="toast" role="status"></div>
 
 <script>
+const PATHMODE=(document.querySelector('meta[name="lw-mode"]')||{}).content==='path';
+const SITE_URL=(document.querySelector('meta[name="lw-site"]')||{}).content||'https://lootwyn.gg';
+
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -457,8 +460,8 @@ function applyPrices(d){
   });
 }
 function agoIso(iso){if(!iso)return'unknown';const m=Math.max(0,Math.round((Date.now()-new Date(iso))/60000));return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'}
-function loadPrices(){return fetch('img/prices.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{if(d)applyPrices(d)})}
-setInterval(()=>{loadPrices().then(()=>{if(/^#(p-|g-mm2|pricing)/.test(location.hash))route()})},5*60*1000);   // pick up fresh prices without a reload
+function loadPrices(){return fetch((PATHMODE?'/':'')+'img/prices.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{if(d)applyPrices(d)})}
+setInterval(()=>{loadPrices().then(()=>{if(/^(p-|g-mm2|pricing)/.test(curRoute()))route()})},5*60*1000);   // pick up fresh prices without a reload
 
 /* single listings */
 const L=[];let nid=1;
@@ -491,14 +494,15 @@ const curHouse=CUR.find(c=>c.house);CUR.forEach(c=>{if(!c.house&&c.ppm<curHouse.
 
 /* images */
 const IMGC=new Map(),STATIC=new Map();let IDB=null;
-const IMG=k=>IMGC.get(k)||store.get('lw_img_'+k)||STATIC.get(k);
-function loadManifest(){return fetch('img/mm2.json').then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.items)return;const type=String(d.type||'image/webp');
+const pathImg=k=>k==='g:mm2'?'/img/mm2/godlies-chromaluger.webp':/^p:mm2-(?!bh-)/.test(k)?'/img/mm2/'+k.slice(6)+'.webp':undefined;
+const IMG=k=>IMGC.get(k)||store.get('lw_img_'+k)||STATIC.get(k)||(PATHMODE?pathImg(k):undefined);
+function loadManifest(){if(PATHMODE)return Promise.resolve();return fetch('img/mm2.json').then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.items)return;const type=String(d.type||'image/webp');
   for(const k in d.items){try{const bin=atob(String(d.items[k])),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);STATIC.set('p:mm2-'+k,URL.createObjectURL(new Blob([u],{type})))}catch(e){}}if(!STATIC.has('g:mm2')&&STATIC.has('p:mm2-godlies-chromaluger'))STATIC.set('g:mm2',STATIC.get('p:mm2-godlies-chromaluger'))}).catch(()=>{})}
 function idbOpen(){return new Promise(res=>{try{const r=indexedDB.open('lootwyn',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>{IDB=r.result;res()};r.onerror=()=>res()}catch(e){res()}})}
 function idbLoadAll(){return new Promise(res=>{if(!IDB)return res();try{const st=IDB.transaction('img').objectStore('img'),ks=st.getAllKeys(),vs=st.getAll();vs.onsuccess=()=>{ks.result.forEach((k,i)=>IMGC.set(k,URL.createObjectURL(vs.result[i])));res()};vs.onerror=()=>res()}catch(e){res()}})}
 function idbPut(k,blob){return new Promise(res=>{if(!IDB)return res(false);try{const tx=IDB.transaction('img','readwrite');tx.objectStore('img').put(blob,k);tx.oncomplete=()=>{const old=IMGC.get(k);if(old)URL.revokeObjectURL(old);IMGC.set(k,URL.createObjectURL(blob));res(true)};tx.onerror=()=>res(false)}catch(e){res(false)}})}
 const initials=n=>n.split(/[\s,()+&-]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
-const im=(k,label,cls='')=>{const u=IMG(k);return `<div class="im ${cls}" role="img" aria-label="${esc(label)}">${u?`<img src="${u}" alt="">`:`<span class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg></span>`}</div>`};
+const im=(k,label,cls='')=>{const u=IMG(k);return `<div class="im ${cls}" role="img" aria-label="${esc(label)}">${u?`<img src="${u}" alt="${esc(label)}" loading="lazy" decoding="async">`:`<span class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg></span>`}</div>`};
 const gIco=g=>im('g:'+g,G[g].n,'ico');
 
 /* shared bits */
@@ -525,9 +529,9 @@ const find=q=>{q=q.trim().toLowerCase();return q?IDX.filter(x=>(x.t+' '+x.sub).t
 let sIdx=-1;
 function showSug(){const r=find($('#q').value);sIdx=-1;$('#sug').style.display=r.length?'block':'none';$('#sug').innerHTML=r.map(x=>`<a href="${x.h}">${im(x.k,x.t,'ico')}<span><b>${esc(x.t)}</b><br><span class="mute sm">${esc(x.sub)}</span></span></a>`).join('')}
 $('#q').oninput=showSug;$('#q').onfocus=showSug;
-$('#q').onkeydown=e=>{const a=$$('#sug a');if(!a.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sIdx=(sIdx+(e.key==='ArrowDown'?1:-1)+a.length)%a.length;a.forEach((x,i)=>x.classList.toggle('on',i===sIdx))}if(e.key==='Enter'){e.preventDefault();location.hash=(a[sIdx]||a[0]).getAttribute('href').slice(1)}if(e.key==='Escape')$('#sug').style.display='none'};
+$('#q').onkeydown=e=>{const a=$$('#sug a');if(!a.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sIdx=(sIdx+(e.key==='ArrowDown'?1:-1)+a.length)%a.length;a.forEach((x,i)=>x.classList.toggle('on',i===sIdx))}if(e.key==='Enter'){e.preventDefault();{const x=a[sIdx]||a[0];nav(x.dataset.r||x.getAttribute('href'))}}if(e.key==='Escape')$('#sug').style.display='none'};
 document.addEventListener('click',e=>{if(!e.target.closest('.search'))$('#sug').style.display='none'});
-$('#hsearch').onsubmit=e=>{e.preventDefault();const r=find($('#hq').value);if(r.length)location.hash=r[0].h.slice(1);else toast('No match yet. You can request a game from the Request page.')};
+$('#hsearch').onsubmit=e=>{e.preventDefault();const r=find($('#hq').value);if(r.length)nav(r[0].h);else toast('No match yet. You can request a game from the Request page.')};
 
 /* game pages */
 const F={q:'',sort:'rec',acc:new Set(),attr:{}};
@@ -615,7 +619,7 @@ function buyBox(price,acc,addArgs,extra='',nofee=false){
    <button class="btn big" id="buyNow" ${acc&&acc!=='Code'?'disabled':''}>Buy now</button><button class="btn sec big" id="addC" style="margin-top:8px" ${acc&&acc!=='Code'?'disabled':''}>Add to cart</button>
    <ul class="gl"><li>Money held until your order arrives</li><li>Refund to your original payment method</li><li>A person in support, 24/7</li></ul></div>`;
 }
-function bindBuy(add){const a=$('#ack');if(a)a.onchange=()=>{$('#buyNow').disabled=$('#addC').disabled=!a.checked};$('#addC').onclick=()=>addCart(add);$('#buyNow').onclick=()=>{addCart(add);location.hash='cart'}}
+function bindBuy(add){const a=$('#ack');if(a)a.onchange=()=>{$('#buyNow').disabled=$('#addC').disabled=!a.checked};$('#addC').onclick=()=>addCart(add);$('#buyNow').onclick=()=>{addCart(add);nav('cart')}}
 const MARKET={eldorado:1,g2g:1,starpets:1};
 function freshHTML(){const iso=PFEED&&PFEED.updated;if(!iso)return'';const m=Math.round((Date.now()-new Date(iso))/60000);return `<span class="fresh${m>45?' old':''}" title="Prices are re-checked about every 15 minutes"><i></i>Checked ${agoIso(iso)}</span>`}
 function cmpHTML(it,offers){
@@ -774,8 +778,8 @@ function placeOrders(){if(!CART.length)return;const by={};CART.forEach(x=>(by[x.
   for(const [seller,items] of Object.entries(by)){const id=oid();ids.push(id);
     ORD.unshift({id,role:'buy',other:seller,items:items.map(i=>({t:i.t,p:i.p,img:i.img,nofee:i.nofee||0})),status:'paid',created:now(),prot:3,msgs:[{f:'sys',x:'Order paid. Lootwyn is holding the money until delivery is confirmed. Keep all chat here so you stay protected.',t:now()}]});
     addAct('order','buy',`Order ${id} placed with ${seller}`,'#ord-'+id)}
-  saveOrd();CART=[];saveCart();location.hash=ids.length===1?'ord-'+ids[0]:'orders';
-  ids.forEach((id,i)=>setTimeout(()=>{const o=ORD.find(x=>x.id===id);if(!o)return;o.msgs.push({f:'them',x:'Hi, thanks for your order! What\'s your in-game username? I\'ll send the trade right away.',t:now()});saveOrd();addAct('msg','buy',`${o.other} sent a message on ${id}`,'#ord-'+id);if(location.hash==='#ord-'+id)renderOrder(id)},2500+i*800))}
+  saveOrd();CART=[];saveCart();nav(ids.length===1?'ord-'+ids[0]:'orders');
+  ids.forEach((id,i)=>setTimeout(()=>{const o=ORD.find(x=>x.id===id);if(!o)return;o.msgs.push({f:'them',x:'Hi, thanks for your order! What\'s your in-game username? I\'ll send the trade right away.',t:now()});saveOrd();addAct('msg','buy',`${o.other} sent a message on ${id}`,'#ord-'+id);if('#'+curRoute()==='#ord-'+id)renderOrder(id)},2500+i*800))}
 let oTab='buy';
 function renderOrders(){$$('#otabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===oTab));
   const list=ORD.filter(o=>o.role===oTab);
@@ -788,7 +792,7 @@ function sendMsg(o,text){let x=text.trim();if(!x)return;const hid=OFF.test(x);OF
   if(hid)o.msgs.push({f:'sys',x:'We hid contact details from that message. Deals moved off Lootwyn aren\'t covered by buyer or seller protection.',t:now()});
   if(SECRET.test(text))o.msgs.push({f:'sys',x:'Never share passwords, cookies or 2FA codes. Lootwyn staff and real sellers will never ask for them.',t:now()});
   saveOrd();renderOrder(o.id);
-  if(o.role==='buy'&&!o.replied&&o.status==='paid'){o.replied=1;setTimeout(()=>{o.msgs.push({f:'them',x:'Got it, sending the trade request now. Please accept it in-game.',t:now()});setTimeout(()=>{o.status='delivered';o.msgs.push({f:'sys',x:`${o.other} marked this order as delivered. You have ${o.prot} days to check it before it completes automatically.`,t:now()});saveOrd();addAct('delivered','buy',`${o.other} delivered ${o.id}. Check it within ${o.prot} days.`,'#ord-'+o.id);if(location.hash==='#ord-'+o.id)renderOrder(o.id)},2500);saveOrd();addAct('msg','buy',`${o.other} sent a message on ${o.id}`,'#ord-'+o.id);if(location.hash==='#ord-'+o.id)renderOrder(o.id)},2000)}}
+  if(o.role==='buy'&&!o.replied&&o.status==='paid'){o.replied=1;setTimeout(()=>{o.msgs.push({f:'them',x:'Got it, sending the trade request now. Please accept it in-game.',t:now()});setTimeout(()=>{o.status='delivered';o.msgs.push({f:'sys',x:`${o.other} marked this order as delivered. You have ${o.prot} days to check it before it completes automatically.`,t:now()});saveOrd();addAct('delivered','buy',`${o.other} delivered ${o.id}. Check it within ${o.prot} days.`,'#ord-'+o.id);if('#'+curRoute()==='#ord-'+o.id)renderOrder(o.id)},2500);saveOrd();addAct('msg','buy',`${o.other} sent a message on ${o.id}`,'#ord-'+o.id);if('#'+curRoute()==='#ord-'+o.id)renderOrder(o.id)},2000)}}
 function renderOrder(id){const o=ORD.find(x=>x.id===id);if(!o){$('#ordBody').innerHTML='<div class="sec"><h1>Order not found</h1><a href="#orders">Back to orders</a></div>';return}
   const tot=o.items.reduce((s,i)=>s+i.p,0),fee=o.role==='buy'?o.items.reduce((s,i)=>s+(i.nofee?0:FEE(i.p)),0):0,steps=['paid','delivered','completed'],si=o.status==='disputed'?1:steps.indexOf(o.status);
   const acts=o.role==='buy'?(o.status==='paid'?`<button class="btn sec big" id="oDisp">Open a dispute</button>`:o.status==='delivered'?`<button class="btn big" id="oConf">Confirm I received it</button><button class="btn sec big" id="oDisp" style="margin-top:8px">Something's wrong: open a dispute</button>`:o.status==='disputed'?`<div class="notice">Support has this case. Add evidence in the chat; both sides will get a written decision.</div>`:`<div class="mute sm">Completed. Thanks for buying on Lootwyn.</div>`)
@@ -810,7 +814,7 @@ function renderOrder(id){const o=ORD.find(x=>x.id===id);if(!o){$('#ordBody').inn
   $('#cform').onsubmit=e=>{e.preventDefault();sendMsg(o,$('#cin').value);setTimeout(()=>$('#cin')&&$('#cin').focus(),0)};
   const b=(sel,fn)=>{const el=$(sel);if(el)el.onclick=fn};
   b('#oDeliv',()=>{o.status='delivered';o.msgs.push({f:'sys',x:`You marked this order as delivered. The buyer has ${o.prot} days to check it.`,t:now()});saveOrd();addAct('delivered','sell',`You delivered ${o.id}`,'#ord-'+o.id);renderOrder(id);
-    setTimeout(()=>{o.msgs.push({f:'them',x:'got it, thank you!',t:now()});o.status='completed';o.msgs.push({f:'sys',x:'The buyer confirmed the order. It\'s complete.',t:now()});saveOrd();addAct('completed','sell',`${o.other} confirmed ${o.id}. ${$f(tot*0.955)} is now in your balance.`,'#ord-'+o.id);if(location.hash==='#ord-'+id)renderOrder(id)},3000)});
+    setTimeout(()=>{o.msgs.push({f:'them',x:'got it, thank you!',t:now()});o.status='completed';o.msgs.push({f:'sys',x:'The buyer confirmed the order. It\'s complete.',t:now()});saveOrd();addAct('completed','sell',`${o.other} confirmed ${o.id}. ${$f(tot*0.955)} is now in your balance.`,'#ord-'+o.id);if('#'+curRoute()==='#ord-'+id)renderOrder(id)},3000)});
   b('#oConf',()=>{o.status='completed';o.msgs.push({f:'sys',x:'You confirmed the order. It\'s complete and the seller has been paid.',t:now()});saveOrd();addAct('completed','buy',`You completed ${o.id}`,'#ord-'+o.id);renderOrder(id);toast('Thanks! You can leave a review from the item page.')});
   b('#oDisp',()=>{$('#dispBox').innerHTML=`<form class="form" id="dForm" style="margin-top:14px"><label>What's wrong?<select id="dWhy">${(o.role==='buy'?['I didn\'t receive it','It\'s not what was described','The account was taken back','Something else']:['The buyer is asking to trade outside Lootwyn','The buyer says it didn\'t arrive, but it did','Something else']).map(x=>`<option>${x}</option>`).join('')}</select></label><label>Details<textarea id="dTxt" rows="3"></textarea></label><button class="btn">Send to support</button></form>`;
     $('#dForm').onsubmit=e=>{e.preventDefault();o.status='disputed';o.msgs.push({f:'sys',x:`Dispute opened: ${$('#dWhy').value}. A support agent will join this chat. Your deadline pauses while the other side is unresponsive.`,t:now()});saveOrd();addAct('dispute',o.role,`Dispute opened on ${o.id}: ${$('#dWhy').value}`,'#ord-'+o.id);renderOrder(id)}});
@@ -846,18 +850,71 @@ function renderPricing(){
   $('#ruReset').onclick=()=>{PR=Object.assign({},PRDEF);re()};
   draw();
 }
+/* ---------- addresses: real paths on the live site (/mm2/harvester/), #routes inside the Claude preview ---------- */
+const slugify=n=>String(n).toLowerCase().replace(/['’.]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'item';
+let SLUG={},BYSLUG={};
+function buildSlugs(){SLUG={};BYSLUG={};const given=window.LW_SLUGS||{};
+  ITEMS.forEach(it=>{let s=given[it.k];if(!s){const base=slugify(it.n);s=base;if(BYSLUG[it.g+'/'+s])s=base+'-'+slugify(it.rar||it.sub||'item');let i=2;while(BYSLUG[it.g+'/'+s])s=base+'-'+i++}SLUG[it.k]=s;BYSLUG[it.g+'/'+s]=it.k})}
+const FIXED={home:'/',orders:'/orders/',cart:'/cart/',sell:'/sell/',support:'/support/',request:'/request-a-game/',wallet:'/wallet/',images:'/admin/images/',pricing:'/admin/pricing/'};
+function R2P(r){r=String(r).replace(/^#/,'');if(FIXED[r])return FIXED[r];let m;
+  if(m=r.match(/^g-([a-z0-9]+)-([a-z]+)$/))return G[m[1]]&&m[2]!==G[m[1]].cats[0]?`/${m[1]}/${m[2]}/`:`/${m[1]}/`;
+  if(m=r.match(/^p-(.+)$/)){const it=ITEMS.find(i=>i.k===m[1]);if(it){if(!SLUG[it.k])buildSlugs();return `/${it.g}/${SLUG[it.k]}/`}}
+  if(m=r.match(/^o-(.+)$/))return `/offer/${m[1]}/`;
+  if(m=r.match(/^ord-(.+)$/))return `/orders/${m[1]}/`;
+  return '/'}
+function P2R(p){p=decodeURI(p||'/').replace(/\/index\.html$/,'/').replace(/\/+$/,'')||'/';if(p==='/')return'home';
+  for(const [r,fp] of Object.entries(FIXED))if(fp.replace(/\/$/,'')===p)return r;
+  const s=p.split('/').filter(Boolean);
+  if(s[0]==='orders'&&s[1])return'ord-'+s[1];if(s[0]==='offer'&&s[1])return'o-'+s[1];
+  if(G[s[0]]){if(!s[1])return`g-${s[0]}-${G[s[0]].cats[0]}`;if(G[s[0]].cats.includes(s[1]))return`g-${s[0]}-${s[1]}`;
+    if(!BYSLUG[s[0]+'/'+s[1]])buildSlugs();const k=BYSLUG[s[0]+'/'+s[1]];if(k)return'p-'+k}
+  return'missing'}
+const curRoute=()=>PATHMODE?P2R(location.pathname):(location.hash||'#home').slice(1);
+function nav(r){r=String(r).replace(/^#/,'');if(PATHMODE){const p=R2P(r);if(p!==location.pathname)history.pushState({},'',p);route();scrollTo(0,0)}else location.hash=r}
+if(PATHMODE){
+  const fix=root=>root.querySelectorAll&&root.querySelectorAll('a[href^="#"]').forEach(a=>{const h=a.getAttribute('href');if(h.length<2)return;a.dataset.r=h.slice(1);a.setAttribute('href',R2P(h))});
+  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1){if(n.matches&&n.matches('a[href^="#"]'))fix(n.parentNode||n);else fix(n)}}))).observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener('DOMContentLoaded',()=>fix(document));fix(document);
+  document.addEventListener('click',e=>{const a=e.target.closest('a[data-r]');if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target==='_blank')return;const r=a.dataset.r;if(r!=='home'&&R2P(r)==='/')return;/* item not loaded yet: let the browser follow the real link */e.preventDefault();nav(r)});
+  addEventListener('popstate',()=>route());
+}
+/* titles, descriptions and Google product data for each page */
+function setMeta(title,desc,ld){document.title=title;
+  const q=(sel,make)=>document.head.querySelector(sel)||document.head.appendChild(make());
+  q('meta[name="description"]',()=>Object.assign(document.createElement('meta'),{name:'description'})).content=desc;
+  if(PATHMODE){q('link[rel="canonical"]',()=>Object.assign(document.createElement('link'),{rel:'canonical'})).href=SITE_URL+location.pathname;
+    [['og:title',title],['og:description',desc],['og:url',SITE_URL+location.pathname],['og:type','website'],['og:site_name','Lootwyn']].forEach(([p,v])=>{q(`meta[property="${p}"]`,()=>{const m=document.createElement('meta');m.setAttribute('property',p);return m}).content=v})}
+  const old=document.getElementById('ld');if(old)old.remove();
+  if(ld){const s=document.createElement('script');s.type='application/ld+json';s.id='ld';s.textContent=JSON.stringify(ld);document.head.appendChild(s)}}
+function metaFor(h){let m;const usd=n=>'$'+(+n).toFixed(2);
+  if(m=h.match(/^p-(.+)$/)){const it=ITEMS.find(i=>i.k===m[1]);if(it){const gn=G[it.g].n,price=it.min;
+    const title=price!=null?`Buy ${it.n} (${G[it.g].s}) – ${usd(price)} | Lootwyn`:`${it.n} (${G[it.g].s}) – Price & Value | Lootwyn`;
+    const desc=price!=null?`Buy ${it.n} for ${gn} from ${usd(price)}${it.save&&it.save.amt>0?`, ${usd(it.save.amt)} cheaper than ${it.save.site}`:''}. Delivered by in-game trade in minutes, money held until it arrives, 24/7 support.`:`${it.n} in ${gn}: ${it.sub||''} item. See its price on Lootwyn and get notified when it's in stock.`;
+    const img=PATHMODE&&/^mm2-(?!bh-)/.test(it.k)?SITE_URL+'/img/mm2/'+it.k.slice(4)+'.webp':undefined;
+    const ld={'@context':'https://schema.org','@type':'Product',name:it.n,category:`${gn} item`,description:desc,...(img?{image:img}:{}),brand:{'@type':'Brand',name:gn},
+      ...(price!=null?{offers:{'@type':'AggregateOffer',priceCurrency:'USD',lowPrice:(+price).toFixed(2),offerCount:it.of.length,availability:'https://schema.org/InStock',url:SITE_URL+R2P(h)}}:{})};
+    return [title,desc,ld]}}
+  if(m=h.match(/^g-([a-z0-9]+)-([a-z]+)$/)){const g=G[m[1]];if(g){const what={items:'Items',accounts:'Accounts',currency:'Money',giftcards:'Gift Cards'}[m[2]]||'';
+    return [`Buy ${g.n} ${what} – Cheaper than Eldorado, Live Prices | Lootwyn`,`Buy ${g.n} ${what.toLowerCase()} at live prices checked against Eldorado, G2G and other shops every 15 minutes. Instant trade delivery and money-back protection.`,null]}}
+  const fixed={home:['Lootwyn – Buy MM2, Adopt Me & Roblox Items Cheaper','Lootwyn is a game item marketplace with live prices checked against Eldorado, G2G and StarPets. Buy MM2 godlys, Adopt Me pets, Roblox limiteds and accounts with protection.'],
+    cart:['Cart | Lootwyn','Your cart.'],sell:['Sell Game Items & Accounts – Low Fees | Lootwyn','Sell on Lootwyn with fees from 2.5% and payouts after delivery.'],support:['Support – A Real Person, 24/7 | Lootwyn','Get help with an order from a real person, any time.'],
+    request:['Request a Game | Lootwyn','Ask us to add a game.'],orders:['Your Orders | Lootwyn','Your purchases and sales.'],wallet:['Wallet | Lootwyn','Your balance and payouts.']};
+  const f=fixed[h]||['Lootwyn','Lootwyn game item marketplace.'];return [f[0],f[1],h==='home'?{'@context':'https://schema.org','@type':'WebSite',name:'Lootwyn',url:SITE_URL+'/'}:null]}
+window.__LW={routes:()=>['home',...Object.keys(G).flatMap(g=>G[g].cats.map(c=>`g-${g}-${c}`)),...ITEMS.map(i=>'p-'+i.k),...L.map(l=>'o-'+l.id),'sell','support','request'],path:R2P,nav,ready:()=>!!PFEED};
 function route(){
-  const h=(location.hash||'#home').slice(1);$('#sug').style.display='none';
+  const h=curRoute();{const [t,d,ld]=metaFor(h);setMeta(t,d,ld);
+   const rb=document.head.querySelector('meta[name="robots"]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'robots'}));rb.content=/^(cart|orders|wallet|images|pricing|ord-|missing)/.test(h)?'noindex,follow':'index,follow'}$('#sug').style.display='none';
   if(h!=='game')$$('#gbar a').forEach(a=>a.classList.remove('on'));
   let m;
   if(m=h.match(/^g-([a-z0-9]+)-([a-z]+)$/)){if(!G[m[1]])return show('home');const key=m[1]+m[2];if(key!==lastGame){F.q='';F.acc.clear();F.attr={};F.rar=new Set();F.sort='rec';lastGame=key}show('game');renderGame(m[1],G[m[1]].cats.includes(m[2])?m[2]:G[m[1]].cats[0]);return}
   if(m=h.match(/^p-(.+)$/)){show('offer');renderProduct(m[1]);return}
   if(m=h.match(/^o-(.+)$/)){show('offer');renderListing(m[1]);return}
   if(m=h.match(/^ord-(.+)$/)){show('order');renderOrder(m[1]);return}
+  if(h==='missing'){show('offer');notFound();return}
   const map={orders:renderOrders,cart:renderCart,sell:calc,request:renderReq,images:renderImages,pricing:renderPricing,support:()=>{},wallet:()=>{},home:renderHome};
   const v=map[h]?h:'home';show(v);map[v]();
 }
-addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+if(!PATHMODE)addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 (function(){const b=document.getElementById('thb'),R=document.documentElement;function set(t){R.dataset.theme=t;try{localStorage.setItem('lw_theme',t)}catch(e){}const d=t==='dark';b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');b.title=d?'Light mode':'Dark mode'}set(R.dataset.theme==='dark'?'dark':'light');b.onclick=()=>set(R.dataset.theme==='dark'?'light':'dark')})();
 /* currency switcher */
 const FX0={EUR:0.921906,GBP:0.768346,CAD:1.42381,AUD:1.507515,NZD:1.842697,CHF:0.849057,SEK:10.32634,NOK:9.823892,DKK:6.88454,PLN:4.082062,CZK:22.426954,HUF:339.923729,RON:4.916573,TRY:50.895622,UAH:45.209311,PKR:276.500751,INR:93.08069,AED:3.6725,SAR:3.75,QAR:3.64,KWD:0.310785,JPY:160.864648,KRW:1326.769574,CNY:6.674984,HKD:7.836662,SGD:1.294219,MYR:4.163062,PHP:63.979669,IDR:18428.994166,THB:34.038058,BRL:5.589458,MXN:19.571645,ARS:1617.5855,ZAR:17.370102,NGN:1361.678136,EGP:54.002676};  // 3 Dec 2026, replaced by fresh rates from the price checker

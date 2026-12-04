@@ -1,0 +1,11 @@
+# Cloudflare hosting for lootwyn.gg (static pages built by checker/build.mjs into ./dist)
+name = "lootwyn"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "./dist"
+html_handling = "auto-trailing-slash"
+not_found_handling = "404-page"
+
+# Uncomment once lootwyn.gg is on Cloudflare:
+# routes = [{ pattern = "lootwyn.gg", custom_domain = true }, { pattern = "www.lootwyn.gg", custom_domain = true }]

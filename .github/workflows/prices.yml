@@ -8,8 +8,6 @@ on:
 permissions:
   actions: write
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
   group: prices
@@ -19,6 +17,8 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
       - name: Note start time
         run: echo "JOB_START=$(date +%s)" >> $GITHUB_ENV
@@ -38,16 +38,16 @@ jobs:
           git config user.email "prices@users.noreply.github.com"
           git add img/prices.json
           git diff --cached --quiet || (git commit -m "Prices $(date -u +%H:%M) UTC" && git pull --rebase && git push)
-      - name: Keep the website upload small
-        run: rm -rf checker/node_modules
-      - uses: actions/configure-pages@v5
-        continue-on-error: true      # Pages must be switched on once in Settings → Pages → Source: GitHub Actions
-      - uses: actions/upload-pages-artifact@v3
-        continue-on-error: true
-        with:
-          path: .
-      - uses: actions/deploy-pages@v4
-        continue-on-error: true
+      - name: Build the website (one page per item, sitemap)
+        working-directory: checker
+        run: node build.mjs https://lootwyn.gg
+      - name: Publish to Cloudflare
+        if: ${{ env.CF_TOKEN != '' }}
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 deploy
       # GitHub's own timer is unreliable (it can skip for hours), so each run starts the next one 15 minutes after it began.
       - name: Start the next check in 15 minutes
         if: always()
