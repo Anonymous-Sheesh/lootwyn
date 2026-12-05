@@ -1,0 +1,9 @@
+{
+  "name": "lootwyn-delivery-bot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Connects one Roblox delivery account to Lootwyn's delivery queue",
+  "scripts": { "start": "node bot.mjs" },
+  "engines": { "node": ">=18" }
+}

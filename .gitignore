@@ -1,2 +1,5 @@
 node_modules
 dist/
+bot/bot.config.json
+bot/stock.json
+.wrangler/

@@ -273,6 +273,47 @@ footer .cols{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:20px}foote
 @media(max-width:900px){.op{grid-template-columns:minmax(0,1fr)}.buy{position:static}footer .cols{grid-template-columns:1fr 1fr}.steps{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.hd{height:auto;flex-wrap:wrap;padding:8px 16px}.ptop{grid-template-columns:minmax(0,1fr)!important}.ptop>.im{height:200px}.search{order:3;flex-basis:100%;max-width:none}.hl a.tx{display:none}.two,.statgrid{grid-template-columns:minmax(0,1fr)}.igrid{grid-template-columns:repeat(2,minmax(0,1fr))}.agrid{grid-template-columns:minmax(0,1fr)}
 table.stack thead{display:none}table.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}table.stack td{border:0;padding:3px 12px;display:flex;justify-content:space-between;gap:10px}table.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px}}
+
+/* claim + delivery tracker */
+.cl{max-width:640px;margin:0 auto}.cl h1{margin:0 0 6px}.cl .lead{color:var(--mute);margin:0 0 18px}
+.clf{display:grid;gap:12px}.clf label{display:grid;gap:6px;font-weight:600;font-size:14px}
+.clf input{height:42px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);padding:0 12px;font:inherit;font-size:15px}
+.clf input:focus{outline:2px solid var(--blue);outline-offset:-1px}
+.clf .hint{font-weight:400;color:var(--mute);font-size:13px}
+.err{color:var(--warn);background:var(--warnbg);border-radius:6px;padding:9px 12px;font-size:14px}
+.meth{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.meth{grid-template-columns:1fr}}
+.meth button{text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:12px 14px;font:inherit;cursor:pointer;display:grid;gap:4px}
+.meth button b{font-size:15px}.meth button span{font-size:13px;color:var(--mute)}
+.meth button[aria-pressed="true"]{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.rbx{display:flex;align-items:center;gap:10px;font-size:14px;min-height:40px}.rbx img{width:40px;height:40px;border-radius:50%;background:var(--soft)}
+.clitems{display:grid;gap:8px;margin:0 0 14px}.cli{display:flex;align-items:center;gap:10px}.cli img,.cli .ph{width:40px;height:40px;border-radius:6px;background:var(--soft);object-fit:contain}
+.cli b{flex:1;font-weight:600}.cli .q{color:var(--mute)}
+.steps{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:0}
+.steps li{display:grid;grid-template-columns:26px 1fr;gap:10px;padding:0 0 16px;position:relative}
+.steps li:not(:last-child)::before{content:"";position:absolute;left:12px;top:26px;bottom:0;width:2px;background:var(--line)}
+.steps .dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--mute)}
+.steps .done .dot{background:var(--save);border-color:var(--save);color:#fff}
+.steps .now .dot{border-color:var(--blue);color:var(--blue)}
+.steps .now .dot::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--blue);animation:lwp 1.4s ease-in-out infinite}
+@keyframes lwp{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){.steps .now .dot::after{animation:none}}
+.steps b{display:block;font-size:15px}.steps span{color:var(--mute);font-size:13.5px}
+.meet{border:1.5px solid var(--blue);border-radius:8px;padding:14px;display:grid;gap:10px;margin:4px 0 16px}
+.meet .who{display:flex;align-items:center;gap:10px}.meet .who img{width:48px;height:48px;border-radius:50%;background:var(--soft)}
+.meet ol{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px}
+.safe{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px}
+.clog{font-size:13px;color:var(--mute);display:grid;gap:4px;margin-top:8px}
+/* admin delivery */
+.dv h2{font-size:17px;margin:22px 0 8px}.dvk{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.dvk div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}.dvk b{display:block;font-size:22px}.dvk span{font-size:12.5px;color:var(--mute)}
+.dvt{width:100%;border-collapse:collapse;font-size:13.5px}.dvt th{text-align:left;color:var(--mute);font-weight:600;font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line)}
+.dvt td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}.dvt tr:last-child td{border:0}
+.dvwrap{overflow-x:auto}.st{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--soft);white-space:nowrap}
+.st.g{background:color-mix(in srgb,var(--save) 15%,transparent);color:var(--save)}.st.w{background:var(--warnbg);color:var(--warn)}.st.b{background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue)}
+.mini{height:28px;padding:0 9px;font-size:12.5px;border-radius:5px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:12.5px}
+.mini.p{background:var(--blue);color:var(--blueink);border-color:var(--blue)}
+.dvform{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.dvform input,.dvform select{height:34px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);padding:0 9px;font:inherit;font-size:13.5px}
+.tokbox{font-family:ui-monospace,monospace;font-size:12.5px;word-break:break-all;background:var(--soft);padding:10px;border-radius:6px;border:1px dashed var(--blue)}
+.on-d{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mute);margin-right:6px}.on-d.y{background:var(--save)}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("lw_theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 </head>
@@ -416,10 +457,13 @@ table.stack thead{display:none}table.stack tr{display:grid;padding:8px 0;border-
 
 <div class="view" id="v-orders"><div class="wrap sec">
   <h1>Orders</h1>
+  <div class="box" style="padding:12px 14px;margin:0 0 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:200px">Bought from the Lootwyn House? Claim your items and track the delivery bot live.</span><a class="btn" href="#claim" style="height:36px">Claim an order</a></div>
   <nav class="tabs" id="otabs" style="margin:0 0 14px"><a href="#orders" data-t="buy" class="on">Purchases</a><a href="#orders" data-t="sell">Sales</a></nav>
   <div class="box olist" id="olist"></div>
   <p class="proto">Prototype: orders, chat and activity are stored in this browser. The other side's replies are simulated.</p>
 </div></div>
+<div class="view" id="v-claim"><div class="wrap sec"><div id="clBody"></div></div></div>
+<div class="view" id="v-delivery"><div class="wrap sec"><div id="dvBody"></div></div></div>
 <div class="view" id="v-order"><div class="wrap" id="ordBody"></div></div>
 <div class="auth" id="auth" hidden><div class="authbox" role="dialog" aria-modal="true" aria-labelledby="authT">
   <button class="authx" id="authX" type="button" aria-label="Close">×</button>
@@ -511,9 +555,9 @@ table.stack thead{display:none}table.stack tr{display:grid;padding:8px 0;border-
   <div><b>Lootwyn</b>Prices are compared with other sites every 15 minutes and re-checked live before you buy.<br>Buying game accounts or items can break a game's terms of service. Each listing shows the risk before you pay.</div>
   <div><b>Buy</b><a href="#g-mm2-items">MM2 items</a><a href="#g-minecraft-accounts">Minecraft accounts</a><a href="#g-donutsmp-currency">DonutSMP money</a></div>
   <div><b>Sell</b><a href="#sell">Fees and ranks</a><a href="#wallet">Wallet</a><a href="#request">Request a game</a></div>
-  <div><b>Help</b><a href="#support">Support</a><a href="#refunds">Refunds and protection</a><a href="#messages">Messages</a></div>
+  <div><b>Help</b><a href="#claim">Claim an order</a><a href="#support">Support</a><a href="#refunds">Refunds and protection</a><a href="#messages">Messages</a></div>
   <div><b>Legal</b><a href="#terms">Terms of service</a><a href="#privacy">Privacy policy</a><a href="#cookies">Cookies</a></div>
-</div><div class="wrap fbot"><span>© 2026 Lootwyn · Australia · <a href="mailto:lootwyn@gmail.com">lootwyn@gmail.com</a> · Not affiliated with Roblox, Mojang, Epic or any game shown.</span><span><a href="#images">Images</a> · <a href="#pricing">House pricing</a></span></div></footer>
+</div><div class="wrap fbot"><span>© 2026 Lootwyn · Australia · <a href="mailto:lootwyn@gmail.com">lootwyn@gmail.com</a> · Not affiliated with Roblox, Mojang, Epic or any game shown.</span><span><a href="#images">Images</a> · <a href="#pricing">House pricing</a> · <a href="#delivery">Deliveries</a></span></div></footer>
 <div class="curask" id="curask" role="dialog" aria-labelledby="curaskt"><b id="curaskt"></b><p id="curaskp"></p><div class="row"><button class="btn" id="curyes"></button><button class="btn sec" id="curno">Keep US dollars</button></div></div>
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
@@ -1198,11 +1242,11 @@ function openAuth(mode){if(!PATHMODE){toast('Accounts open on the live site (loo
 const closeAuth=()=>{$('#auth').hidden=true};
 $('#authX').onclick=closeAuth;$('#auth').onclick=e=>{if(e.target.id==='auth')closeAuth()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#auth').hidden)closeAuth()});
 $('#authF').onsubmit=async e=>{e.preventDefault();const up=AUTHMODE==='up',btn=$('#authGo');btn.disabled=true;$('#authErr').hidden=true;
-  try{const d=await api(up?'/api/auth/signup':'/api/auth/login',{email:$('#authEmail').value,password:$('#authPw').value,name:$('#authName').value});ME=d.user;closeAuth();drawMe();toast(up?`Welcome to Lootwyn, ${ME.name}!`:`Signed in as ${ME.name}`)}
+  try{const d=await api(up?'/api/auth/signup':'/api/auth/login',{email:$('#authEmail').value,password:$('#authPw').value,name:$('#authName').value});ME=d.user;closeAuth();drawMe();if(curRoute()==='delivery')renderDelivery();toast(up?`Welcome to Lootwyn, ${ME.name}!`:`Signed in as ${ME.name}`)}
   catch(er){$('#authErr').textContent=er.message;$('#authErr').hidden=false}finally{btn.disabled=false}};
 $('#signin').onclick=async()=>{if(!ME)return openAuth('in');if(confirmOut()){await api('/api/auth/logout',{}).catch(()=>{});ME=null;drawMe();toast('Signed out')}};
 function confirmOut(){const b=$('#signin');if(b.dataset.sure){delete b.dataset.sure;return true}b.dataset.sure='1';b.textContent='Sign out?';setTimeout(()=>{delete b.dataset.sure;drawMe()},2500);return false}
-if(PATHMODE)api('/api/me').then(d=>{ME=d.user;drawMe()}).catch(()=>{});
+if(PATHMODE)api('/api/me').then(d=>{ME=d.user;drawMe();if(curRoute()==='delivery')renderDelivery()}).catch(()=>{});
 /* become a seller (Sell page) */
 function renderBecome(){const el=$('#becomeSeller');if(!el)return;
   const games=Object.entries(G).map(([k,g])=>`<label class="chk2"><input type="checkbox" value="${k}"> ${esc(g.n)}</label>`).join('');
@@ -1243,12 +1287,118 @@ function renderPricing(){
   $('#ruReset').onclick=()=>{PR=Object.assign({},PRDEF);re()};
   draw();
 }
+/* ---------- claim an order + live delivery tracker ---------- */
+const CL={id:'',email:'',order:null,err:'',busy:false,method:'server',user:'',t:null};
+try{const s=JSON.parse(localStorage.getItem('lw_claim')||'null');if(s){CL.id=s.id||'';CL.email=s.email||''}}catch(e){}
+const DONE=['delivered','cancelled','refunded'];
+const avatar=id=>id?`<img src="/api/rbx-avatar?id=${encodeURIComponent(id)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:'<img alt="">';
+const itemRow=w=>{const it=ITEMS.find(i=>i.k===w.k),src=it&&bhImg(it.k);return `<div class="cli">${src?`<img src="${src}" alt="">`:'<span class="ph"></span>'}<b>${esc(w.n||(it&&it.n)||w.k)}</b><span class="q">× ${w.q}</span></div>`};
+const STEPS=[['paid','Paid','Payment received'],['queued','In the queue','A delivery bot picks up your order'],['bot_assigned','Bot ready','Meet the bot in Murder Mystery 2'],['trading','Trade','Accept the trade when the items match'],['delivered','Delivered','The items are in your inventory']];
+const stepIdx=st=>({payment_pending:-1,paid:0,queued:1,retry_required:1,bot_assigned:2,connecting:2,trading:3,delivered:4}[st]??-1);
+function claimPoll(){clearTimeout(CL.t);if(!CL.order||DONE.includes(CL.order.status)||curRoute()!=='claim')return;
+  CL.t=setTimeout(async()=>{if(document.hidden){claimPoll();return}try{const d=await api(`/api/order?id=${encodeURIComponent(CL.id)}&email=${encodeURIComponent(CL.email)}`);const was=CL.order.status;CL.order=d.order;if(was!==d.order.status){drawClaim();if(d.order.status==='delivered')toast('Delivered — enjoy your items!')}else drawClaim(true)}catch(e){}claimPoll()},4000)}
+async function claimFind(e){e&&e.preventDefault();CL.id=$('#clId').value.trim().toUpperCase();CL.email=$('#clEmail').value.trim();CL.err='';
+  if(!CL.id||!CL.email){CL.err='Enter your order number and the email you paid with.';return drawClaim()}
+  CL.busy=true;drawClaim();try{const d=await api(`/api/order?id=${encodeURIComponent(CL.id)}&email=${encodeURIComponent(CL.email)}`);CL.order=d.order;try{localStorage.setItem('lw_claim',JSON.stringify({id:CL.id,email:CL.email}))}catch(e){}}catch(x){CL.err=x.message}CL.busy=false;drawClaim();claimPoll()}
+async function claimSend(e){e.preventDefault();CL.user=$('#clUser').value.trim();CL.err='';CL.busy=true;drawClaim();
+  try{const d=await api('/api/claim',{id:CL.id,email:CL.email,robloxUser:CL.user,method:CL.method});CL.order=d.order}catch(x){CL.err=x.message}CL.busy=false;drawClaim();claimPoll()}
+function drawClaim(quiet){const o=CL.order,B=$('#clBody');if(!B)return;
+  if(!o){B.innerHTML=`<div class="cl"><h1>Get your items</h1><p class="lead">Enter your order number and the email you paid with. You’ll pick how to meet our delivery bot in Murder Mystery 2.</p>
+    <form class="clf box" id="clF" style="padding:18px"><label>Order number<input id="clId" value="${esc(CL.id)}" placeholder="LW-1A2B-3C4D" autocomplete="off" spellcheck="false"></label>
+    <label>Email<input id="clEmail" type="email" value="${esc(CL.email)}" autocomplete="email"></label>${CL.err?`<div class="err" role="alert">${esc(CL.err)}</div>`:''}
+    <button class="btn" ${CL.busy?'disabled':''}>${CL.busy?'Looking…':'Find my order'}</button></form>
+    <p class="proto">Your order number is in your receipt email. We never ask for your Roblox password.</p></div>`;$('#clF').onsubmit=claimFind;return}
+  const head=`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h1>Order ${esc(o.id)}</h1><a href="#claim" id="clOther" class="mute" style="font-size:14px">Another order</a></div>
+    <div class="box" style="padding:14px;margin:10px 0 16px"><div class="clitems">${o.items.map(itemRow).join('')}</div><div class="mute" style="font-size:13.5px">Total ${money(o.total)}${o.robloxUser?` · to <b style="color:var(--ink)">${esc(o.robloxUser)}</b>`:''}</div></div>`;
+  let main='';
+  if(o.status==='payment_pending')main=`<div class="err">This order is waiting for payment. Once it’s paid you can claim it here.</div>`;
+  else if(o.status==='paid'||(o.status==='retry_required'&&!o.robloxUser)){
+    main=`<form class="clf" id="clC"><label>Your Roblox username <span class="hint">The name you log in with, not your display name.</span><input id="clUser" value="${esc(CL.user)}" autocomplete="off" spellcheck="false" placeholder="e.g. Builderman" maxlength="20"></label>
+      <div><div style="font-weight:600;font-size:14px;margin-bottom:6px">How do you want to meet the bot?</div><div class="meth" role="group">
+      <button type="button" data-m="server" aria-pressed="${CL.method==='server'}"><b>Join its private server</b><span>Fastest. You get a link that opens MM2 in the bot’s server.</span></button>
+      <button type="button" data-m="friend" aria-pressed="${CL.method==='friend'}"><b>Add the bot as a friend</b><span>Send a friend request, then join it in game.</span></button></div></div>
+      ${CL.err?`<div class="err" role="alert">${esc(CL.err)}</div>`:''}<button class="btn" ${CL.busy?'disabled':''}>${CL.busy?'Checking your username…':'Send my items'}</button></form>`}
+  else{const i=stepIdx(o.status),bad=o.status==='retry_required'||o.status==='cancelled'||o.status==='refunded';
+    const meet=o.bot&&['bot_assigned','connecting','trading'].includes(o.status)?`<div class="meet"><div class="who">${avatar(o.bot.id)}<div><b>${esc(o.bot.user)}</b><div class="mute" style="font-size:13px">${o.bot.online?'Online now':'Reconnecting…'} · our delivery bot</div></div></div>
+      ${o.method==='server'&&o.bot.link?`<ol><li>Open the private server: <a class="btn" style="height:34px;margin-top:4px" href="${esc(o.bot.link)}" target="_blank" rel="noopener">Join ${esc(o.bot.user)}’s server</a></li><li>Wait for a trade request from <b>${esc(o.bot.user)}</b>.</li><li>Accept only if it shows exactly the items above.</li></ol>`
+        :`<ol><li>Send a friend request to <a href="https://www.roblox.com/users/${encodeURIComponent(o.bot.id||'')}/profile" target="_blank" rel="noopener"><b>${esc(o.bot.user)}</b></a>.</li><li>When it accepts, join it in Murder Mystery 2.</li><li>Accept the trade only if it shows exactly the items above.</li></ol>`}
+      <div class="safe">The only real bot for this order is <b>${esc(o.bot.user)}</b>. We never ask for your password, cookies or items in return.</div></div>`:'';
+    main=`${bad?`<div class="err" role="status">${esc(o.status==='retry_required'?'Your delivery needs a person. We’ve been alerted and will finish it — you don’t need to do anything else. Reply in Messages if you’ll be offline.':o.status==='refunded'?'This order was refunded.':'This order was cancelled.')}</div>`:''}
+      ${o.status==='queued'?`<p style="margin:0 0 12px">${o.ahead?`${o.ahead} order${o.ahead>1?'s':''} ahead of you.`:'You’re next.'} Keep this page open — it updates by itself.</p>`:''}${meet}
+      <ol class="steps">${STEPS.map((s,n)=>`<li class="${n<i||o.status==='delivered'?'done':n===i&&!bad?'now':''}"><span class="dot">${n<i||o.status==='delivered'?'✓':n+1}</span><div><b>${s[1]}</b><span>${s[2]}</span></div></li>`).join('')}</ol>
+      <details><summary class="mute" style="font-size:13px;cursor:pointer">Activity</summary><div class="clog">${o.events.slice().reverse().map(e=>`<div>${new Date(e.t).toLocaleString([], {dateStyle:'short',timeStyle:'short'})} — ${esc(e.msg||e.status)}</div>`).join('')}</div></details>`}
+  if(quiet&&B.querySelector('#clUser'))return;           // don't wipe what they're typing
+  B.innerHTML=`<div class="cl">${head}${main}</div>`;
+  $('#clOther').onclick=e=>{e.preventDefault();clearTimeout(CL.t);CL.order=null;CL.err='';drawClaim()};
+  const f=$('#clC');if(f){f.onsubmit=claimSend;f.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{CL.user=$('#clUser').value;CL.method=b.dataset.m;drawClaim()})}}
+function renderClaim(){if(!PATHMODE&&!CL.order){drawClaim();return}if(CL.id&&CL.email&&!CL.order){drawClaim();claimFind()}else{drawClaim();claimPoll()}}
+
+/* ---------- admin: deliveries, bots, stock ---------- */
+const DV={d:null,t:null,err:'',tok:null};
+const stCls=s=>s==='delivered'?'g':s==='retry_required'||s==='failed'?'w':['bot_assigned','connecting','trading','queued'].includes(s)?'b':'';
+const stName=s=>({payment_pending:'Awaiting payment',paid:'Paid · not claimed',queued:'Queued',bot_assigned:'Bot assigned',connecting:'Meeting buyer',trading:'Trading',delivered:'Delivered',retry_required:'Needs a person',cancelled:'Cancelled',refunded:'Refunded'}[s]||s);
+const dvAgo=t=>{if(!t)return'never';const s=(Date.now()-t)/1e3;return s<60?Math.round(s)+'s ago':s<3600?Math.round(s/60)+'m ago':s<86400?Math.round(s/3600)+'h ago':Math.round(s/86400)+'d ago'};
+async function dvLoad(){try{DV.d=await api('/api/admin/delivery');DV.err=''}catch(e){DV.err=e.message}drawDelivery();clearTimeout(DV.t);if(curRoute()==='delivery')DV.t=setTimeout(()=>{if(!document.querySelector('#dvBody :focus'))dvLoad();else DV.t=setTimeout(dvLoad,5000)},5000)}
+async function dvDo(path,body,ok){try{const r=await api(path,body);if(ok)toast(ok);return r}catch(e){toast(e.message);return null}finally{dvLoad()}}
+function mm2Opts(){return ITEMS.filter(i=>i.g==='mm2').map(i=>`<option value="${esc(i.n)}"></option>`).join('')}
+const byName=n=>ITEMS.find(i=>i.g==='mm2'&&i.n.toLowerCase()===String(n).trim().toLowerCase());
+function drawDelivery(){const B=$('#dvBody');if(!B)return;
+  if(!PATHMODE){B.innerHTML='<h1>Deliveries</h1><p class="mute">The delivery dashboard runs on the live site (it needs the database).</p>';return}
+  if(!ME||ME.role!=='admin'){B.innerHTML=`<h1>Deliveries</h1><p class="mute">Staff only. ${ME?'This account isn’t an admin.':'Sign in with the admin account.'}</p>`;return}
+  const d=DV.d;if(!d){B.innerHTML=`<h1>Deliveries</h1><p class="mute">${esc(DV.err||'Loading…')}</p>`;return}
+  const O=d.orders,live=O.filter(o=>['queued','bot_assigned','connecting','trading'].includes(o.status)),need=O.filter(o=>o.status==='retry_required'),today=O.filter(o=>o.status==='delivered'&&Date.now()-o.updated<864e5).length;
+  const stockOf=b=>d.stock.filter(s=>s.bot_id===b.id);
+  // queued orders that no online bot can serve → what to buy on BHOPP
+  const have={};d.bots.filter(b=>b.enabled).forEach(b=>stockOf(b).forEach(s=>have[s.item]=(have[s.item]||0)+s.qty));
+  const short={};O.filter(o=>['queued','paid','retry_required'].includes(o.status)).forEach(o=>o.items.forEach(w=>{short[w.k]=(short[w.k]||0)+w.q}));
+  const buy=Object.entries(short).map(([k,q])=>({k,q:q-(have[k]||0)})).filter(x=>x.q>0);
+  const orderRow=o=>`<tr><td><b>${esc(o.id)}</b><div class="mute">${dvAgo(o.created)}</div></td><td>${o.items.map(w=>`${esc(w.n)} ×${w.q}`).join('<br>')}<div class="mute">${money(o.total,'USD')}</div></td>
+    <td>${esc(o.email)}<div>${o.roblox_user?`<b>${esc(o.roblox_user)}</b> · ${o.method==='friend'?'friend':'server'}`:'<span class="mute">not claimed</span>'}</div></td>
+    <td><span class="st ${stCls(o.status)}">${stName(o.status)}</span>${o.attempts?`<div class="mute">${o.attempts} failed</div>`:''}${o.bot_id?`<div class="mute">${esc((d.bots.find(b=>b.id===o.bot_id)||{}).roblox_user||'')}</div>`:''}</td>
+    <td style="white-space:nowrap">${o.status==='payment_pending'?`<button class="mini p" data-o="paid" data-id="${o.id}">Mark paid</button> `:''}
+      ${['queued','retry_required','bot_assigned','connecting','trading'].includes(o.status)?`<select class="mini" data-assign="${o.id}"><option value="">Give to bot…</option>${d.bots.filter(b=>b.enabled&&!b.current_order).map(b=>`<option value="${b.id}">${esc(b.label)}</option>`).join('')}</select> <button class="mini" data-o="requeue" data-id="${o.id}">Requeue</button> `:''}
+      ${!['delivered','cancelled','refunded'].includes(o.status)?`<button class="mini" data-o="delivered" data-id="${o.id}">Delivered</button> <button class="mini" data-o="cancel" data-id="${o.id}">Cancel</button>`:''}
+      ${o.status==='paid'||o.status==='payment_pending'?`<button class="mini" data-copy="${o.id}">Copy claim link</button>`:''}</td></tr>`;
+  B.innerHTML=`<div class="dv"><h1>Deliveries</h1>
+  ${DV.err?`<div class="err">${esc(DV.err)}</div>`:''}
+  <div class="dvk"><div><b>${need.length}</b><span>need a person</span></div><div><b>${live.length}</b><span>in progress</span></div><div><b>${O.filter(o=>o.status==='paid').length}</b><span>paid, not claimed</span></div><div><b>${today}</b><span>delivered today</span></div><div><b>${d.bots.filter(b=>b.online&&b.enabled).length}/${d.bots.length}</b><span>bots online</span></div></div>
+  ${buy.length?`<h2>Buy on BHOPP</h2><div class="box" style="padding:12px"><p class="mute" style="margin:0 0 8px;font-size:13.5px">These orders are waiting for stock no bot holds. Buy them on BHOPP to your bot account, then add the stock below.</p>${buy.map(x=>{const it=ITEMS.find(i=>i.k===x.k),c=it&&it.cmp;return `<div style="display:flex;gap:10px;align-items:center;padding:4px 0"><b style="flex:1">${esc(it?it.n:x.k)} × ${x.q}</b>${c?`<span class="mute">cost ${money(c.cost,'USD')}</span> <a class="mini p" style="display:inline-flex;align-items:center;text-decoration:none" href="https://bhopp.com${esc(c.bu||'/mm2/market')}" target="_blank" rel="noopener">Open on BHOPP</a>`:''}</div>`}).join('')}</div>`:''}
+  <h2>Orders</h2><div class="box dvwrap"><table class="dvt"><thead><tr><th>Order</th><th>Items</th><th>Buyer</th><th>Status</th><th></th></tr></thead><tbody>${O.length?O.map(orderRow).join(''):'<tr><td colspan="5" class="mute">No orders yet.</td></tr>'}</tbody></table></div>
+  <details class="box" style="padding:12px;margin-top:10px"><summary style="cursor:pointer;font-weight:600">New order (for a sale taken elsewhere, or a test)</summary>
+    <form class="dvform" id="dvNew" style="margin-top:10px"><input id="nEmail" type="email" placeholder="buyer email" required><input id="nItem" list="dvItems" placeholder="item" required style="min-width:200px"><input id="nQty" type="number" min="1" value="1" style="width:70px"><input id="nPrice" type="number" step="0.01" min="0" placeholder="price each $" style="width:110px"><label style="display:flex;gap:6px;align-items:center;font-size:13.5px"><input type="checkbox" id="nPaid" checked style="height:auto"> paid</label><button class="mini p" style="height:34px">Create</button></form></details>
+  <h2>Delivery bots</h2>
+  ${DV.tok?`<div class="box" style="padding:12px;margin-bottom:10px"><b>Token for ${esc(DV.tok.label)}</b> — copy it now, it won’t be shown again. Put it in the bot program’s <code>bot.config.json</code>:<div class="tokbox" style="margin-top:8px">${esc(DV.tok.token)}</div><button class="mini" style="margin-top:8px" id="dvTokX">I’ve saved it</button></div>`:''}
+  <div class="box dvwrap"><table class="dvt"><thead><tr><th>Bot</th><th>Status</th><th>Stock</th><th>Stats</th><th></th></tr></thead><tbody>${d.bots.length?d.bots.map(b=>`<tr><td><b>${esc(b.label)}</b><div>${esc(b.roblox_user)}</div>${b.server_link?'<div class="mute">server link set</div>':'<div class="mute">no server link</div>'}</td>
+    <td><span class="on-d ${b.online?'y':''}"></span>${!b.enabled?'Disabled':b.online?(b.current_order?'Busy · '+esc(b.current_order):b.state==='paused'?'Paused':'Available'):'Offline'}<div class="mute">seen ${dvAgo(b.last_seen)}</div></td>
+    <td>${stockOf(b).map(s=>`${esc(s.name)} ×${s.qty}`).join('<br>')||'<span class="mute">empty</span>'}</td><td>${b.delivered} delivered<div class="mute">${b.failed} failed</div></td>
+    <td style="white-space:nowrap"><button class="mini" data-b="${b.enabled?'disable':'enable'}" data-id="${b.id}">${b.enabled?'Disable':'Enable'}</button> <button class="mini" data-b="link" data-id="${b.id}">Server link</button> <button class="mini" data-b="token" data-id="${b.id}" data-l="${esc(b.label)}">New token</button> <button class="mini" data-b="remove" data-id="${b.id}">Remove</button></td></tr>`).join(''):'<tr><td colspan="5" class="mute">No bots yet. Add one below, then run the bot program on the PC where that Roblox account plays.</td></tr>'}</tbody></table></div>
+  <div class="box" style="padding:12px;margin-top:10px;display:grid;gap:12px">
+    <form class="dvform" id="dvBot"><b style="width:100%;font-size:14px">Add a bot</b><input id="bLabel" placeholder="label (e.g. Bot01)" required maxlength="24"><input id="bUser" placeholder="its Roblox username" required maxlength="20"><button class="mini p" style="height:34px">Add bot</button></form>
+    <form class="dvform" id="dvStock"><b style="width:100%;font-size:14px">Set stock</b><select id="sBot" required>${d.bots.map(b=>`<option value="${b.id}">${esc(b.label)}</option>`).join('')}</select><input id="sItem" list="dvItems" placeholder="item" required style="min-width:200px"><input id="sQty" type="number" min="0" value="1" style="width:70px"><button class="mini p" style="height:34px" ${d.bots.length?'':'disabled'}>Save</button></form></div>
+  <datalist id="dvItems">${mm2Opts()}</datalist>
+  <h2>Log</h2><div class="box" style="padding:12px;max-height:260px;overflow:auto;font-size:13px">${d.log.map(l=>`<div><span class="mute">${new Date(l.t).toLocaleString([], {dateStyle:'short',timeStyle:'medium'})}</span> · ${esc((d.bots.find(b=>b.id===l.bot_id)||{}).label||l.bot_id)} · <b>${esc(l.kind)}</b> ${esc(l.msg||'')}</div>`).join('')||'<span class="mute">Nothing yet.</span>'}</div></div>`;
+  B.querySelectorAll('[data-o]').forEach(x=>x.onclick=()=>{const a=x.dataset.o;if((a==='cancel'||a==='delivered')&&!confirmAct(a==='cancel'?'Cancel this order?':'Mark this order delivered? Only do this after the trade went through.'))return;dvDo('/api/admin/order',{action:a,id:x.dataset.id},'Done')});
+  B.querySelectorAll('[data-assign]').forEach(x=>x.onchange=()=>x.value&&dvDo('/api/admin/order',{action:'assign',id:x.dataset.assign,bot:x.value},'Assigned'));
+  B.querySelectorAll('[data-copy]').forEach(x=>x.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(`${location.origin}/claim/  ·  Order ${x.dataset.copy}`);toast('Copied — send it to the buyer')});
+  B.querySelectorAll('[data-b]').forEach(x=>x.onclick=async()=>{const a=x.dataset.b,id=x.dataset.id;
+    if(a==='remove'&&!confirmAct('Remove this bot? Its stock list is deleted too.'))return;
+    if(a==='link'){const l=prompt('Paste the bot’s private server share link (roblox.com/share?code=…&type=Server). Leave empty to clear.');if(l===null)return;return dvDo('/api/admin/bot',{action:'link',id,link:l.trim()},'Saved')}
+    const r=await dvDo('/api/admin/bot',{action:a,id});if(r&&r.token){DV.tok={label:x.dataset.l,token:r.token};drawDelivery()}});
+  const tx=$('#dvTokX');if(tx)tx.onclick=()=>{DV.tok=null;drawDelivery()};
+  $('#dvBot').onsubmit=async e=>{e.preventDefault();const label=$('#bLabel').value.trim();const r=await dvDo('/api/admin/bot',{action:'create',label,robloxUser:$('#bUser').value},'Bot added');if(r&&r.token){DV.tok={label,token:r.token};drawDelivery()}};
+  $('#dvStock').onsubmit=e=>{e.preventDefault();const it=byName($('#sItem').value);if(!it)return toast('Pick an item from the list');dvDo('/api/admin/stock',{bot:$('#sBot').value,k:it.k,n:it.n,q:+$('#sQty').value},'Stock saved')};
+  $('#nItem').oninput=()=>{const it=byName($('#nItem').value),q=it&&it.cmp&&it.cmp.q;if(q&&q.p)$('#nPrice').value=q.p};
+  $('#dvNew').onsubmit=async e=>{e.preventDefault();const it=byName($('#nItem').value);if(!it)return toast('Pick an item from the list');
+    const r=await dvDo('/api/admin/order',{action:'create',email:$('#nEmail').value,paid:$('#nPaid').checked,items:[{k:it.k,n:it.n,q:+$('#nQty').value,p:+$('#nPrice').value||0}]});if(r&&r.id)toast('Order '+r.id+' created')};
+}
+const confirmAct=m=>window.confirm(m);
+function renderDelivery(){drawDelivery();if(PATHMODE&&ME&&ME.role==='admin')dvLoad()}
 /* ---------- addresses: real paths on the live site (/mm2/harvester/), #routes inside the Claude preview ---------- */
 const slugify=n=>String(n).toLowerCase().replace(/['’.]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'item';
 let SLUG={},BYSLUG={};
 function buildSlugs(){SLUG={};BYSLUG={};const given=window.LW_SLUGS||{};
   ITEMS.forEach(it=>{let s=given[it.k];if(!s){const base=slugify(it.n);s=base;if(BYSLUG[it.g+'/'+s])s=base+'-'+slugify(it.rar||it.sub||'item');let i=2;while(BYSLUG[it.g+'/'+s])s=base+'-'+i++}SLUG[it.k]=s;BYSLUG[it.g+'/'+s]=it.k})}
-const FIXED={home:'/',messages:'/messages/',terms:'/terms/',privacy:'/privacy/',refunds:'/refunds/',cookies:'/cookies/',orders:'/orders/',cart:'/cart/',sell:'/sell/',support:'/support/',request:'/request-a-game/',wallet:'/wallet/',images:'/admin/images/',pricing:'/admin/pricing/'};
+const FIXED={home:'/',messages:'/messages/',terms:'/terms/',privacy:'/privacy/',refunds:'/refunds/',cookies:'/cookies/',orders:'/orders/',cart:'/cart/',sell:'/sell/',support:'/support/',request:'/request-a-game/',wallet:'/wallet/',images:'/admin/images/',pricing:'/admin/pricing/',claim:'/claim/',delivery:'/admin/delivery/'};
 function R2P(r){r=String(r).replace(/^#/,'');if(FIXED[r])return FIXED[r];let m;
   if(m=r.match(/^g-([a-z0-9]+)-([a-z]+)$/))return G[m[1]]&&m[2]!==G[m[1]].cats[0]?`/${m[1]}/${m[2]}/`:`/${m[1]}/`;
   if(m=r.match(/^p-(.+)$/)){const it=ITEMS.find(i=>i.k===m[1]);if(it){if(!SLUG[it.k])buildSlugs();return `/${it.g}/${SLUG[it.k]}/`}}
@@ -1291,13 +1441,13 @@ function metaFor(h){let m;const usd=n=>'$'+(+n).toFixed(2);
   if(m=h.match(/^g-([a-z0-9]+)-([a-z]+)$/)){const g=G[m[1]];if(g){const what={items:'Items',accounts:'Accounts',currency:'Money',giftcards:'Gift Cards'}[m[2]]||'';
     return [`Buy ${g.n} ${what} – Cheaper than Eldorado, Live Prices | Lootwyn`,`Buy ${g.n} ${what.toLowerCase()} at live prices checked against Eldorado, G2G and other shops every 15 minutes. Instant trade delivery and money-back protection.`,null]}}
   const fixed={home:['Lootwyn – Buy MM2, Adopt Me & Roblox Items Cheaper','Lootwyn is a game item marketplace with live prices checked against Eldorado, G2G and StarPets. Buy MM2 godlys, Adopt Me pets, Roblox limiteds and accounts with protection.'],
-    cart:['Cart | Lootwyn','Your cart.'],sell:['Sell Game Items & Accounts – Low Fees | Lootwyn','Sell on Lootwyn with fees from 2.5% and payouts after delivery.'],support:['Support – Help From a Real Person | Lootwyn','Get help with an order from a real person, any time.'],
+    cart:['Cart | Lootwyn','Your cart.'],claim:['Claim Your Order – Live Delivery Tracking | Lootwyn','Claim your Lootwyn order and watch our delivery bot trade your items in Murder Mystery 2, live.'],delivery:['Deliveries | Lootwyn','Staff only.'],sell:['Sell Game Items & Accounts – Low Fees | Lootwyn','Sell on Lootwyn with fees from 2.5% and payouts after delivery.'],support:['Support – Help From a Real Person | Lootwyn','Get help with an order from a real person, any time.'],
     request:['Request a Game | Lootwyn','Ask us to add a game.'],messages:['Messages | Lootwyn','Your conversations with buyers and sellers.'],terms:['Terms of Service | Lootwyn','How buying and selling on Lootwyn works.'],privacy:['Privacy Policy | Lootwyn','What data Lootwyn collects and why.'],refunds:['Refunds and Buyer Protection | Lootwyn','When and how you get your money back on Lootwyn.'],cookies:['Cookies | Lootwyn','The one cookie Lootwyn uses.'],orders:['Your Orders | Lootwyn','Your purchases and sales.'],wallet:['Wallet | Lootwyn','Your balance and payouts.']};
   const f=fixed[h]||['Lootwyn','Lootwyn game item marketplace.'];return [f[0],f[1],h==='home'?{'@context':'https://schema.org','@type':'WebSite',name:'Lootwyn',url:SITE_URL+'/'}:null]}
-window.__LW={routes:()=>['home','terms','privacy','refunds','cookies',...Object.keys(G).flatMap(g=>G[g].cats.map(c=>`g-${g}-${c}`)),...ITEMS.map(i=>'p-'+i.k),...L.map(l=>'o-'+l.id),'sell','support','request'],path:R2P,nav,ready:()=>!!PFEED};
+window.__LW={routes:()=>['home','terms','privacy','refunds','cookies',...Object.keys(G).flatMap(g=>G[g].cats.map(c=>`g-${g}-${c}`)),...ITEMS.map(i=>'p-'+i.k),...L.map(l=>'o-'+l.id),'sell','support','request','claim'],path:R2P,nav,ready:()=>!!PFEED};
 function route(){
   const h=curRoute();{const [t,d,ld]=metaFor(h);setMeta(t,d,ld);
-   const rb=document.head.querySelector('meta[name="robots"]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'robots'}));rb.content=/^(cart|orders|messages|msg-|wallet|images|pricing|ord-|missing)/.test(h)?'noindex,follow':'index,follow'}$('#sug').style.display='none';
+   const rb=document.head.querySelector('meta[name="robots"]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'robots'}));rb.content=/^(cart|orders|messages|msg-|wallet|images|pricing|ord-|missing|claim|delivery)/.test(h)?'noindex,follow':'index,follow'}$('#sug').style.display='none';
   if(h!=='game')$$('#gbar a').forEach(a=>a.classList.remove('on'));
   let m;
   if(m=h.match(/^g-([a-z0-9]+)-([a-z]+)$/)){if(!G[m[1]])return show('home');const key=m[1]+m[2];if(key!==lastGame){F.q='';F.acc.clear();F.attr={};F.rar=new Set();F.sort='rec';lastGame=key}show('game');renderGame(m[1],G[m[1]].cats.includes(m[2])?m[2]:G[m[1]].cats[0]);return}
@@ -1306,7 +1456,7 @@ function route(){
   if(m=h.match(/^ord-(.+)$/)){show('order');renderOrder(m[1]);return}
   if(h==='messages'||(m=h.match(/^msg-(.+)$/))){show('messages');renderMessages(m&&m[1]);return}
   if(h==='missing'){show('offer');notFound();return}
-  const map={terms:()=>{},privacy:()=>{},refunds:()=>{},cookies:()=>{},orders:renderOrders,cart:renderCart,sell:()=>{calc();renderBecome()},request:renderReq,images:renderImages,pricing:renderPricing,support:()=>{},wallet:()=>{},home:renderHome};
+  const map={terms:()=>{},privacy:()=>{},refunds:()=>{},cookies:()=>{},orders:renderOrders,cart:renderCart,sell:()=>{calc();renderBecome()},request:renderReq,images:renderImages,pricing:renderPricing,claim:renderClaim,delivery:renderDelivery,support:()=>{},wallet:()=>{},home:renderHome};
   const v=map[h]?h:'home';show(v);map[v]();
 }
 if(!PATHMODE)addEventListener('hashchange',()=>{route();scrollTo(0,0)});

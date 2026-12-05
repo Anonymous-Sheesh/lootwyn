@@ -8,6 +8,8 @@
 // re-checked at most once a minute: everyone pressing the button in that minute gets the same answer,
 // so the other sites never see more than one lookup per item per minute from us.
 
+import { delivery } from './delivery.js';
+
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const BH_API = 'https://api.sublimelistings.com:5000';
 const SITES = {
@@ -224,6 +226,21 @@ export default {
     if (/^\/api\/(me|auth\/|seller\/)/.test(url.pathname)) {
       if (!env.DB) return Response.json({ error: 'Accounts are not switched on yet.' }, { status: 503 });
       try { return await api(req, env, url); } catch (e) { return Response.json({ error: 'Something went wrong. Please try again.' }, { status: 500 }); }
+    }
+    if (url.pathname === '/api/rbx-avatar') {      // a Roblox headshot (their API has no CORS), cached a day
+      const id = (url.searchParams.get('id') || '').replace(/\D/g, '').slice(0, 20);
+      if (!id) return new Response(null, { status: 404 });
+      try {
+        const d = await get(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${id}&size=150x150&format=Png&isCircular=false`);
+        const u = d.data && d.data[0] && d.data[0].imageUrl;
+        if (u && /^https:\/\/[a-z0-9.-]+\.rbxcdn\.com\//.test(u)) return new Response(null, { status: 302, headers: { location: u, 'cache-control': 'public, max-age=86400' } });
+      } catch (e) {}
+      return new Response(null, { status: 404 });
+    }
+    if (/^\/api\/(bot\/|admin\/|claim$|order$|my-orders$)/.test(url.pathname)) {
+      if (!env.DB) return Response.json({ error: 'Not switched on yet.' }, { status: 503 });
+      try { return (await delivery(req, env, url, ctx, me, limited)) || Response.json({ error: 'Not found' }, { status: 404 }); }
+      catch (e) { return Response.json({ error: 'Something went wrong. Please try again.' }, { status: 500 }); }
     }
     if (url.pathname === '/api/quote') {       // the price checkout charges: live cost, server-side rule, valid 10 minutes
       const k = (url.searchParams.get('k') || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 80);
