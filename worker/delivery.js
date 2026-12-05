@@ -107,6 +107,34 @@ async function failed(env, bot, orderId, why, who) {
   else await setStatus(env, o.id, 'queued', who, `${why}. Trying again (attempt ${tries + 1} of ${MAX_TRIES}).`, { attempts: tries, bot_id: null });
 }
 
+// one step of a delivery, from a bot program (who='bot:…') or an admin driving a bot from the website
+async function progress(env, ctx, bot, body, who) {
+  const id = String(body.order || ''), st = String(body.status || ''), msg = String(body.msg || '').slice(0, 300);
+  if (id !== bot.current_order) return json({ error: 'That order is not assigned to this bot' }, 409);
+  if (st === 'connecting') { await setStatus(env, id, 'connecting', who, msg || `${bot.roblox_user} is waiting for you in game`); await botLog(env, bot.id, 'connecting', id); }
+  else if (st === 'trading' || st === 'trade_done') {
+    const o = await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(id).first(), n = noteOf(o), total = tradesFor(items(o)).length;
+    const k = Math.max(1, Math.min(total, Math.floor(+body.trade) || (n.td || 0) + 1)), of = total > 1 ? ` (trade ${k} of ${total})` : '';
+    if (st === 'trading') { await setStatus(env, id, 'trading', who, (msg || 'Trade sent — check the items and accept') + of); await botLog(env, bot.id, 'trading', id + of); }
+    else {
+      if (k > (n.td || 0)) await takeStock(env, bot.id, o, n.td || 0, k);
+      n.td = Math.max(n.td || 0, k);
+      await setStatus(env, id, 'trading', who, `Trade ${k} of ${total} accepted${k < total ? ' — next trade coming' : ''}`, { note: JSON.stringify(n) });
+      await botLog(env, bot.id, 'trade_done', `${id} ${k}/${total}`);
+    }
+  }
+  else if (st === 'delivered') {
+    const o = await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(id).first();
+    await takeStock(env, bot.id, o, noteOf(o).td || 0);
+    await env.DB.prepare(`UPDATE bots SET current_order=NULL,state='online',delivered=delivered+1 WHERE id=?`).bind(bot.id).run();
+    await setStatus(env, id, 'delivered', who, msg || 'Trade completed — items delivered');
+    await botLog(env, bot.id, 'delivered', id);
+    await dispatch(env);
+  } else if (st === 'failed') { await failed(env, bot, id, msg || 'The trade didn’t go through', who); await dispatch(env); }
+  else return json({ error: 'Unknown status' }, 400);
+  return json({ ok: true });
+}
+
 // what the buyer may see: no other buyer's data, no bot tokens
 async function publicOrder(env, o) {
   const ev = (await env.DB.prepare('SELECT t,status,msg FROM order_events WHERE order_id=? ORDER BY t ASC,id ASC').bind(o.id).all()).results;
@@ -157,32 +185,7 @@ export async function delivery(req, env, url, ctx, me, limited) {
       const o = bot.current_order ? await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(bot.current_order).first() : null;
       return json({ ok: true, bot: { id: bot.id, user: bot.roblox_user }, order: o ? { id: o.id, status: o.status, items: items(o), trades: tradesFor(items(o)), tradesDone: noteOf(o).td || 0, robloxUser: o.roblox_user, robloxId: noteOf(o).rid || null, method: o.method } : null });
     }
-    if (path === '/api/bot/progress') {
-      const id = String(body.order || ''), st = String(body.status || ''), msg = String(body.msg || '').slice(0, 300);
-      if (id !== bot.current_order) return json({ error: 'That order is not assigned to this bot' }, 409);
-      if (st === 'connecting') { await setStatus(env, id, 'connecting', 'bot:' + bot.id, msg || `${bot.roblox_user} is waiting for you in game`); await botLog(env, bot.id, 'connecting', id); }
-      else if (st === 'trading' || st === 'trade_done') {
-        const o = await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(id).first(), n = noteOf(o), total = tradesFor(items(o)).length;
-        const k = Math.max(1, Math.min(total, Math.floor(+body.trade) || (n.td || 0) + 1)), of = total > 1 ? ` (trade ${k} of ${total})` : '';
-        if (st === 'trading') { await setStatus(env, id, 'trading', 'bot:' + bot.id, (msg || 'Trade sent — check the items and accept') + of); await botLog(env, bot.id, 'trading', id + of); }
-        else {
-          if (k > (n.td || 0)) await takeStock(env, bot.id, o, n.td || 0, k);
-          n.td = Math.max(n.td || 0, k);
-          await setStatus(env, id, 'trading', 'bot:' + bot.id, `Trade ${k} of ${total} accepted${k < total ? ' — next trade coming' : ''}`, { note: JSON.stringify(n) });
-          await botLog(env, bot.id, 'trade_done', `${id} ${k}/${total}`);
-        }
-      }
-      else if (st === 'delivered') {
-        const o = await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(id).first();
-        await takeStock(env, bot.id, o, noteOf(o).td || 0);
-        await env.DB.prepare(`UPDATE bots SET current_order=NULL,state='online',delivered=delivered+1 WHERE id=?`).bind(bot.id).run();
-        await setStatus(env, id, 'delivered', 'bot:' + bot.id, msg || 'Trade completed — items delivered');
-        await botLog(env, bot.id, 'delivered', id);
-        ctx.waitUntil(dispatch(env));
-      } else if (st === 'failed') { await failed(env, bot, id, msg || 'The trade didn’t go through', 'bot:' + bot.id); ctx.waitUntil(dispatch(env)); }
-      else return json({ error: 'Unknown status' }, 400);
-      return json({ ok: true });
-    }
+    if (path === '/api/bot/progress') return progress(env, ctx, bot, body, 'bot:' + bot.id);
     return json({ error: 'Not found' }, 404);
   }
 
@@ -209,6 +212,10 @@ export async function delivery(req, env, url, ctx, me, limited) {
     const fresh = await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(o.id).first();
     return json({ order: await publicOrder(env, fresh), roblox: ru.unknown ? null : ru });
   }
+  if (path === '/api/settings' && req.method === 'GET') {
+    const r = (await env.DB.prepare('SELECT key,value FROM settings').all()).results;
+    return Response.json(Object.fromEntries(r.map(x => [x.key, JSON.parse(x.value)])), { headers: { 'cache-control': 'public, max-age=20' } });
+  }
   if (path === '/api/my-orders' && req.method === 'GET') {
     const u = await me(req, env); if (!u) return json({ orders: [] });
     const r = (await env.DB.prepare('SELECT * FROM orders WHERE user_id=? OR email=? ORDER BY created DESC LIMIT 50').bind(u.id, u.email).all()).results;
@@ -225,7 +232,7 @@ export async function delivery(req, env, url, ctx, me, limited) {
       await dispatch(env);
       const [orders, bots, stock, log] = await Promise.all([
         env.DB.prepare('SELECT * FROM orders ORDER BY CASE WHEN status IN (\'retry_required\',\'queued\',\'bot_assigned\',\'connecting\',\'trading\',\'paid\') THEN 0 ELSE 1 END, created DESC LIMIT 200').all(),
-        env.DB.prepare('SELECT id,label,roblox_user,roblox_id,state,current_order,server_link,last_seen,delivered,failed,enabled,created FROM bots ORDER BY created').all(),
+        env.DB.prepare('SELECT id,label,roblox_user,roblox_id,state,current_order,server_link,last_seen,delivered,failed,enabled,created,test FROM bots ORDER BY test, created').all(),
         env.DB.prepare('SELECT * FROM bot_stock ORDER BY bot_id,name').all(),
         env.DB.prepare('SELECT * FROM bot_log ORDER BY t DESC LIMIT 150').all(),
       ]);
@@ -300,6 +307,79 @@ export async function delivery(req, env, url, ctx, me, limited) {
         return json({ ok: true });
       }
       return json({ error: 'Unknown action' }, 400);
+    }
+    if (path === '/api/admin/drive') {          // the admin acts as a bot from the Delivery desk (test bots, or a PC without the program)
+      const b = await env.DB.prepare('SELECT * FROM bots WHERE id=?').bind(String(body.bot || '')).first();
+      if (!b) return json({ error: 'No such bot' }, 404);
+      if (body.status === 'online' || body.status === 'offline') {
+        await env.DB.prepare('UPDATE bots SET last_seen=?,state=? WHERE id=?').bind(body.status === 'online' ? now() : 0, b.current_order ? 'busy' : body.status, b.id).run();
+        if (body.status === 'online') await dispatch(env);
+        return json({ ok: true });
+      }
+      return progress(env, ctx, b, { ...body, order: b.current_order && String(body.order || b.current_order) }, who);
+    }
+    if (path === '/api/admin/test') {           // test deliveries: a test bot with stock + a paid test order, all marked test=1
+      if (body.action === 'cleanup') {
+        const ids = (await env.DB.prepare('SELECT id FROM orders WHERE test=1').all()).results.map(r => r.id);
+        const bots = (await env.DB.prepare('SELECT id FROM bots WHERE test=1').all()).results.map(r => r.id);
+        const st = [];
+        for (const id of ids) st.push(env.DB.prepare('DELETE FROM order_events WHERE order_id=?').bind(id));
+        for (const id of bots) st.push(env.DB.prepare('DELETE FROM bot_stock WHERE bot_id=?').bind(id), env.DB.prepare('DELETE FROM bot_log WHERE bot_id=?').bind(id));
+        st.push(env.DB.prepare('DELETE FROM orders WHERE test=1'), env.DB.prepare('DELETE FROM bots WHERE test=1'));
+        await env.DB.batch(st);
+        return json({ ok: true, orders: ids.length, bots: bots.length });
+      }
+      const its = (Array.isArray(body.items) ? body.items : []).filter(i => i && i.k).slice(0, 20)
+        .map(i => ({ k: String(i.k).slice(0, 80), n: String(i.n || i.k).slice(0, 80), q: Math.max(1, Math.min(9, Math.floor(+i.q) || 1)), p: Math.max(0, +i.p || 0) }));
+      if (!its.length) return json({ error: 'Pick at least one item' }, 400);
+      let b = await env.DB.prepare('SELECT * FROM bots WHERE test=1 ORDER BY created LIMIT 1').first();
+      if (!b) {
+        const ru = cleanUser(body.botUser) || 'Roblox', info = await robloxUser(ru);
+        const id = 'b_test' + tok(3);
+        await env.DB.prepare('INSERT INTO bots(id,label,roblox_user,roblox_id,token_hash,state,server_link,last_seen,created,test) VALUES(?,?,?,?,?,?,?,?,?,1)')
+          .bind(id, 'TestBot', (info && info.name) || ru, (info && info.id) || null, await sha(tok(32)), 'online', 'https://www.roblox.com/share?code=0000000000000000000000000000test&type=Server', now(), now()).run();
+        await botLog(env, id, 'created', 'test bot by ' + u.name);
+        b = await env.DB.prepare('SELECT * FROM bots WHERE id=?').bind(id).first();
+      }
+      for (const w of its) await env.DB.prepare('INSERT INTO bot_stock(bot_id,item,name,qty) VALUES(?,?,?,?) ON CONFLICT(bot_id,item) DO UPDATE SET qty=MAX(qty,excluded.qty)').bind(b.id, w.k, w.n, w.q + 5).run();
+      await env.DB.prepare('UPDATE bots SET last_seen=?,enabled=1 WHERE id=?').bind(now(), b.id).run();
+      const id = newId(), total = Math.round(its.reduce((s, i) => s + i.p * i.q, 0) * 100) / 100;
+      await env.DB.prepare(`INSERT INTO orders(id,user_id,email,items,total,status,attempts,created,updated,test) VALUES(?,?,?,?,?,'paid',0,?,?,1)`).bind(id, u.id, u.email, JSON.stringify(its), total, now(), now()).run();
+      await event(env, id, 'paid', who, 'Payment received (test order — nobody was charged)');
+      return json({ ok: true, id, email: u.email, bot: b.id });
+    }
+    if (path === '/api/admin/users') {
+      const r = (await env.DB.prepare(`SELECT u.id,u.email,u.name,u.role,u.created,(SELECT COUNT(*) FROM orders o WHERE o.user_id=u.id OR o.email=u.email) orders,(SELECT MAX(created) FROM sessions s WHERE s.user_id=u.id) last FROM users u ORDER BY u.created DESC LIMIT 500`).all()).results;
+      return json({ users: r });
+    }
+    if (path === '/api/admin/user') {
+      const role = ['buyer', 'seller', 'admin', 'banned'].includes(body.role) ? body.role : null;
+      if (!role) return json({ error: 'Unknown role' }, 400);
+      if (body.id === u.id && role !== 'admin') return json({ error: 'You can’t remove your own admin access.' }, 409);
+      await env.DB.prepare('UPDATE users SET role=? WHERE id=?').bind(role, String(body.id || '')).run();
+      if (role === 'banned') await env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(String(body.id || '')).run();
+      return json({ ok: true });
+    }
+    if (path === '/api/admin/sellers') {
+      const r = (await env.DB.prepare('SELECT a.*,u.email,u.name FROM seller_apps a JOIN users u ON u.id=a.user_id ORDER BY CASE a.status WHEN \'pending\' THEN 0 ELSE 1 END, a.updated DESC').all()).results;
+      return json({ apps: r });
+    }
+    if (path === '/api/admin/seller') {
+      const st = ['approved', 'rejected', 'pending'].includes(body.status) ? body.status : null;
+      if (!st) return json({ error: 'Unknown status' }, 400);
+      const uid = String(body.user || '');
+      await env.DB.prepare('UPDATE seller_apps SET status=?,note=?,updated=? WHERE user_id=?').bind(st, String(body.note || '').slice(0, 500) || null, now(), uid).run();
+      if (st === 'approved') await env.DB.prepare(`UPDATE users SET role='seller' WHERE id=? AND role='buyer'`).bind(uid).run();
+      return json({ ok: true });
+    }
+    if (path === '/api/admin/settings') {
+      const k = String(body.key || '');
+      if (!['banner', 'pricing'].includes(k)) return json({ error: 'Unknown setting' }, 400);
+      let v = body.value;
+      if (k === 'banner') v = { on: !!(v && v.on), text: String(v && v.text || '').slice(0, 200), tone: ['info', 'sale', 'warn'].includes(v && v.tone) ? v.tone : 'info', link: /^(#|\/|https:\/\/)/.test(v && v.link || '') ? String(v.link).slice(0, 200) : '' };
+      if (k === 'pricing') { const d = { minMarkup: 10, goodMarkup: 25, undercut: 1, defMarkup: 30, share: 25 }; v = Object.fromEntries(Object.keys(d).map(x => [x, Math.max(0, Math.min(x === 'share' ? 90 : 500, +(v && v[x]) >= 0 ? +v[x] : d[x]))])); }
+      await env.DB.prepare('INSERT INTO settings(key,value,updated,by) VALUES(?,?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated=excluded.updated,by=excluded.by').bind(k, JSON.stringify(v), now(), u.name).run();
+      return json({ ok: true, value: v });
     }
     if (path === '/api/admin/stock') {
       const b = await env.DB.prepare('SELECT id FROM bots WHERE id=?').bind(String(body.bot || '')).first();

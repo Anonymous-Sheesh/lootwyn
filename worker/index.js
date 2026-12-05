@@ -164,6 +164,7 @@ async function api(req, env, url) {
     if (await limited(env, 'login:' + ip, 20, 900e3) || await limited(env, 'login:' + email, 8, 900e3)) return json({ error: 'Too many tries. Wait 15 minutes and try again.' }, 429);
     const u = await env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();
     if (!u) return json({ error: 'There’s no account with that email yet.', code: 'no_account' }, 404);
+    if (u.role === 'banned') return json({ error: 'This account is suspended. Email lootwyn@gmail.com.' }, 403);
     if (!u.pass_hash || !safeEq(await hashPass(pw, u.pass_salt), u.pass_hash)) return json({ error: 'That password is wrong. Check caps lock, or use the eye to see what you typed.' }, 401);
     const app = await env.DB.prepare('SELECT status,shop_name,note FROM seller_apps WHERE user_id=?').bind(u.id).first();
     return json({ user: publicUser(u, app) }, 200, { 'set-cookie': await newSession(env, u.id) });
@@ -196,7 +197,14 @@ async function feed(env, req) {
   return FEED;
 }
 
+let RULES_AT = 0;
+async function loadRules(env) {        // House pricing rules saved by an admin (Admin → Site & prices) apply to checkout too
+  if (!env.DB || Date.now() - RULES_AT < 30000) return;
+  RULES_AT = Date.now();
+  try { const r = await env.DB.prepare("SELECT value FROM settings WHERE key='pricing'").first(); if (r) Object.assign(PR, JSON.parse(r.value)); } catch (e) {}
+}
 async function check(k, env, req) {
+  await loadRules(env);
   const P = await feed(env, req), it = P.items[k];
   if (!it) return { error: 'unknown item' };
   const out = { k, at: new Date().toISOString(), cost: it.cost, costLive: false, c: [], live: [], kept: [] };
@@ -238,7 +246,7 @@ export default {
       } catch (e) {}
       return new Response(null, { status: 404 });
     }
-    if (/^\/api\/(bot\/|admin\/|claim$|order$|my-orders$)/.test(url.pathname)) {
+    if (/^\/api\/(bot\/|admin\/|claim$|order$|my-orders$|settings$)/.test(url.pathname)) {
       if (!env.DB) return Response.json({ error: 'Not switched on yet.' }, { status: 503 });
       try { return (await delivery(req, env, url, ctx, me, limited)) || Response.json({ error: 'Not found' }, { status: 404 }); }
       catch (e) { return Response.json({ error: 'Something went wrong. Please try again.' }, { status: 500 }); }

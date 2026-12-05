@@ -327,6 +327,31 @@ table.stack thead{display:none}table.stack tr{display:grid;padding:8px 0;border-
 .pwok{position:absolute;right:44px;top:50%;transform:translateY(-50%);font-size:12.5px;font-weight:600;pointer-events:none}
 .pwok.y{color:var(--save)}.pwok.n{color:var(--warn)}
 .autherr a{color:inherit;font-weight:700}
+
+/* admin */
+.admh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.admh h1{margin:0}.admtabs{border-bottom:1px solid var(--line);margin-bottom:4px}
+.admp h2{font-size:17px;margin:0 0 6px}
+.desk-top{display:flex;gap:16px;align-items:flex-start;margin-top:14px}
+.desk-here{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);white-space:nowrap;cursor:pointer}.desk-here input{height:auto}
+.desk-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.desk-c{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:10px;align-content:start}
+.desk-c.busy{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.desk-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+.desk-idle{color:var(--mute);font-size:14px;padding:18px 0;text-align:center;border:1px dashed var(--line);border-radius:8px}
+.desk-o{display:grid;gap:10px}.desk-buyer{display:flex;gap:10px;align-items:center}.desk-buyer img{width:44px;height:44px;border-radius:50%;background:var(--soft)}.desk-buyer>div{flex:1;font-size:14px}.desk-buyer .mute{font-size:12.5px}
+.desk-tr{list-style:none;margin:0;padding:0;display:grid;gap:6px}.desk-tr li{display:flex;gap:10px;align-items:flex-start;font-size:14px;padding:8px 10px;border-radius:8px;background:var(--soft)}
+.desk-tr li>span{width:22px;height:22px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;border:2px solid var(--line);background:var(--card)}
+.desk-tr li.now{background:color-mix(in srgb,var(--blue) 10%,var(--card));outline:1px solid var(--blue)}.desk-tr li.now>span{border-color:var(--blue);color:var(--blue)}
+.desk-tr li.done{opacity:.65}.desk-tr li.done>span{background:var(--save);border-color:var(--save);color:#fff}
+.desk-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.desk-act .btn{height:38px;font-size:14px}.desk-tip{font-size:12.5px}
+.lab{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:14px}@media(max-width:900px){.lab{grid-template-columns:1fr}}
+.lab-l,.lab-r{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.lab-steps{margin:10px 0 0;padding-left:20px;display:grid;gap:8px;font-size:14px}.lab-steps li.done{color:var(--save)}.lab-steps li.done::marker{content:"✓  "}
+.term{background:#14111f;color:#d9d4ee;border-radius:8px;padding:12px 14px;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;overflow:auto;margin:10px 0 0;white-space:pre}.term span{color:#6e6690}
+.prules label{grid-template-columns:1fr}.prules .hint{font-size:12.5px}
+.lwban{text-align:center;padding:8px 14px;font-size:14px;font-weight:600;color:#fff;background:#5b2fb3}.lwban a{color:inherit}
+.lwban.sale{background:#0b7a3e}.lwban.warn{background:#b45309}
+#admBtn[hidden]{display:none}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("lw_theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 </head>
@@ -345,7 +370,7 @@ table.stack thead{display:none}table.stack tr{display:grid;padding:8px 0;border-
           <div class="atabs" id="atabs"><button data-t="all" class="on">All</button><button data-t="buy">Buying</button><button data-t="sell">Selling</button></div>
           <div class="alist" id="alist"></div><div class="afoot"><a href="#" id="aread">Mark all as read</a><a href="#orders">All orders</a></div></div></div>
       <a class="cartb" href="#cart" aria-label="Cart"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="20.5" r="1.3"/><circle cx="18" cy="20.5" r="1.3"/><path d="M2 3h2.2l2.5 11.6a2 2 0 0 0 2 1.6h9.4a2 2 0 0 0 1.95-1.55L21.6 7H5.3"/></svg><i id="cc">0</i></a>
-      <button class="btn" id="signin">Sign in</button>
+      <a class="btn sec" id="admBtn" href="#admin" hidden>Admin</a><button class="btn" id="signin">Sign in</button>
     </nav>
   </div>
   <div class="gbar"><div class="wrap" id="gbar"></div></div>
@@ -476,6 +501,7 @@ table.stack thead{display:none}table.stack tr{display:grid;padding:8px 0;border-
   <p class="proto">Prototype: orders, chat and activity are stored in this browser. The other side's replies are simulated.</p>
 </div></div>
 <div class="view" id="v-claim"><div class="wrap sec"><div id="clBody"></div></div></div>
+<div class="view" id="v-admin"><div class="wrap sec"><div id="admBody"></div></div></div>
 <div class="view" id="v-delivery"><div class="wrap sec"><div id="dvBody"></div></div></div>
 <div class="view" id="v-order"><div class="wrap" id="ordBody"></div></div>
 <div class="auth" id="auth" hidden><div class="authbox" role="dialog" aria-modal="true" aria-labelledby="authT">
@@ -571,7 +597,7 @@ table.stack thead{display:none}table.stack tr{display:grid;padding:8px 0;border-
   <div><b>Sell</b><a href="#sell">Fees and ranks</a><a href="#wallet">Wallet</a><a href="#request">Request a game</a></div>
   <div><b>Help</b><a href="#claim">Claim an order</a><a href="#support">Support</a><a href="#refunds">Refunds and protection</a><a href="#messages">Messages</a></div>
   <div><b>Legal</b><a href="#terms">Terms of service</a><a href="#privacy">Privacy policy</a><a href="#cookies">Cookies</a></div>
-</div><div class="wrap fbot"><span>© 2026 Lootwyn · Australia · <a href="mailto:lootwyn@gmail.com">lootwyn@gmail.com</a> · Not affiliated with Roblox, Mojang, Epic or any game shown.</span><span><a href="#images">Images</a> · <a href="#pricing">House pricing</a> · <a href="#delivery">Deliveries</a></span></div></footer>
+</div><div class="wrap fbot"><span>© 2026 Lootwyn · Australia · <a href="mailto:lootwyn@gmail.com">lootwyn@gmail.com</a> · Not affiliated with Roblox, Mojang, Epic or any game shown.</span><span><a href="#admin">Admin</a></span></div></footer>
 <div class="curask" id="curask" role="dialog" aria-labelledby="curaskt"><b id="curaskt"></b><p id="curaskp"></p><div class="row"><button class="btn" id="curyes"></button><button class="btn sec" id="curno">Keep US dollars</button></div></div>
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
@@ -1247,7 +1273,7 @@ $('#q').placeholder='Search games and items   ( / )';
 /* accounts: the live site keeps them on Cloudflare (email + password now; Discord and Google next) */
 let ME=null,AUTHMODE='in';
 const api=(path,body)=>fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.error||'Something went wrong'),{code:d.code});return d});
-function drawMe(){const b=$('#signin');if(!b)return;if(ME){b.textContent=ME.name;b.classList.add('sec');b.title='Signed in as '+ME.email+' · click to sign out'}else{b.textContent='Sign in';b.classList.remove('sec');b.title=''}if(curRoute()==='sell')renderBecome()}
+function drawMe(){const b=$('#signin');if(!b)return;const ab=$('#admBtn');if(ab)ab.hidden=!(ME&&ME.role==='admin');if(curRoute()==='admin')renderAdmin();if(ME){b.textContent=ME.name;b.classList.add('sec');b.title='Signed in as '+ME.email+' · click to sign out'}else{b.textContent='Sign in';b.classList.remove('sec');b.title=''}if(curRoute()==='sell')renderBecome()}
 function openAuth(mode){if(!PATHMODE){toast('Accounts open on the live site (lootwyn.ibaddie.workers.dev).');return}AUTHMODE=mode||'in';const up=AUTHMODE==='up';
   $('#authT').textContent=up?'Create your account':'Welcome back';$('#authS').textContent=up?'Free, takes 20 seconds. You can buy right away and apply to sell.':'Sign in to buy, chat with sellers and track orders.';
   $('#authNameL').hidden=!up;$('#authLegal').hidden=!up;$('#authGo').textContent=up?'Create account':'Sign in';$('#authPw').autocomplete=up?'new-password':'current-password';
@@ -1303,7 +1329,7 @@ function renderPricing(){
       const beat=q.beat.map(x=>`${esc(SITE(x[0]).name)} ${$f(x[1])}`).join(', ');const lost=c.comps.filter(x=>!q.beat.includes(x)).map(x=>`${esc(SITE(x[0]).name)} ${$f(x[1])}`).join(', ');
       return `<tr><td><a href="#p-${i.k}"><b>${esc(i.n)}</b></a><div class="sm mute">${esc(i.sub)}</div></td><td class="n num">${c.bu?`<a href="https://bhopp.com${esc(c.bu)}" target="_blank" rel="noopener">${$f(c.cost)}</a>`:$f(c.cost)}</td><td class="n num"><b>${lv?$f(q.p):'–'}</b></td><td class="n num">${lv?'+'+Math.round((q.p/c.cost-1)*100)+'%':'–'}</td><td class="n num">${lv?$f(q.p-c.cost):'–'}</td><td class="sm">${beat||'–'}${lost?`<div class="mute">Not beaten: ${lost}</div>`:''}</td><td>${q.st==='all'?'<span class="st ok">Cheapest anywhere</span>':q.st==='ok'?'<span class="st ok">Beating '+q.beat.length+' of '+c.comps.length+'</span>':q.st==='pz'?`<span class="st pz">Rivals cheaper · listed at floor</span>`:'<span class="st nc">Nobody else sells it</span>'}</td></tr>`}).join('')||'<tr><td colspan="7">Nothing here.</td></tr>'};
   $('#pq').oninput=draw;$('#pf').onchange=draw;
-  const re=()=>{store.set('lw_price_rules2',JSON.stringify(PR));applyPrices(PFEED);renderPricing()};
+  const re=()=>{store.set('lw_price_rules2',JSON.stringify(PR));applyPrices(PFEED);renderPricing();if(isAdmin())api('/api/admin/settings',{key:'pricing',value:PR}).then(r=>{ADM.set.pricing=r.value;toast('Saved for everyone')}).catch(e=>toast(e.message))};
   $('#ruSave').onclick=()=>{PR.minMarkup=Math.max(0,+$('#ru1').value||0);PR.goodMarkup=Math.max(0,+$('#ru2').value||0);PR.undercut=Math.max(0,+$('#ru3').value||0);PR.defMarkup=Math.max(0,+$('#ru4').value||0);PR.share=Math.min(90,Math.max(0,+$('#ru5').value||0));re();toast('Prices recalculated')};
   $('#ruReset').onclick=()=>{PR=Object.assign({},PRDEF);re()};
   draw();
@@ -1414,12 +1440,150 @@ function drawDelivery(){const B=$('#dvBody');if(!B)return;
 }
 const confirmAct=m=>window.confirm(m);
 function renderDelivery(){drawDelivery();if(PATHMODE&&ME&&ME.role==='admin')dvLoad()}
+/* ---------- admin hub: delivery desk, test lab, sellers, users, site settings ---------- */
+const ADM={tab:'desk',d:null,users:null,apps:null,set:{},t:null,beat:null,here:new Set(),seen:new Set(),sound:true,test:null,busy:false};
+try{const h=JSON.parse(localStorage.getItem('lw_adm_here')||'[]');h.forEach(x=>ADM.here.add(x));ADM.sound=localStorage.getItem('lw_adm_snd')!=='0'}catch(e){}
+const saveHere=()=>{try{localStorage.setItem('lw_adm_here',JSON.stringify([...ADM.here]))}catch(e){}};
+const ADM_TABS=[['desk','Delivery desk'],['test','Test lab'],['sellers','Sellers'],['users','Users'],['site','Site & prices']];
+const isAdmin=()=>!!(ME&&ME.role==='admin');
+function ding(){if(!ADM.sound)return;try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.25,c.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.5);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.5);setTimeout(()=>c.close(),800)}catch(e){}}
+const ridOf=o=>{try{return JSON.parse(o.note||'{}').rid||null}catch(e){return null}};
+const tradesOf=items=>{const m=new Map();items.forEach(w=>{const x=m.get(w.k);if(x)x.q+=w.q;else m.set(w.k,{...w})});const a=[...m.values()],out=[];for(let i=0;i<a.length;i+=4)out.push(a.slice(i,i+4));return out};
+const tdOf=o=>{try{return JSON.parse(o.note||'{}').td||0}catch(e){return 0}};
+async function admLoad(what){try{
+  if(what==='desk'||what==='test'){ADM.d=await api('/api/admin/delivery');const fresh=ADM.d.bots.filter(b=>b.current_order&&!ADM.seen.has(b.current_order));fresh.forEach(b=>ADM.seen.add(b.current_order));if(fresh.length&&ADM.loaded)ding();ADM.loaded=true}
+  if(what==='users')ADM.users=(await api('/api/admin/users')).users;
+  if(what==='sellers')ADM.apps=(await api('/api/admin/sellers')).apps;
+  if(what==='site')ADM.set=await api('/api/settings');
+  ADM.err=''}catch(e){ADM.err=e.message}drawAdmin()}
+function admTick(){clearTimeout(ADM.t);if(curRoute()!=='admin'||!isAdmin())return;ADM.t=setTimeout(async()=>{if(!document.hidden&&(ADM.tab==='desk'||ADM.tab==='test')&&!document.querySelector('#admBody input:focus,#admBody select:focus'))await admLoad(ADM.tab);admTick()},3000)}
+// bots marked "online from this browser" (and test bots) stay online while this page is open
+function admBeat(){clearInterval(ADM.beat);ADM.beat=setInterval(()=>{if(curRoute()!=='admin'||!ADM.d)return;ADM.d.bots.filter(b=>b.enabled&&(b.test||ADM.here.has(b.id))).forEach(b=>api('/api/admin/drive',{bot:b.id,status:'online'}).catch(()=>{}))},20000)}
+async function drive(bot,status,extra){ADM.busy=true;drawAdmin();try{await api('/api/admin/drive',{bot,status,...extra})}catch(e){toast(e.message)}ADM.busy=false;await admLoad('desk')}
+function renderAdmin(){if(!PATHMODE){$('#admBody').innerHTML='<h1>Admin</h1><p class="mute">The admin area runs on the live site.</p>';return}
+  drawAdmin();if(!isAdmin())return;admLoad(ADM.tab==='test'?'test':ADM.tab);admTick();admBeat()}
+function drawAdmin(){const B=$('#admBody');if(!B)return;
+  if(!isAdmin()){B.innerHTML=`<h1>Admin</h1><p class="mute">${ME?'This account isn’t an admin.':'Sign in with the admin account to see this.'}</p>${ME?'':'<button class="btn" id="admIn">Sign in</button>'}`;const x=$('#admIn');if(x)x.onclick=()=>openAuth('in');return}
+  const tabs=`<div class="admh"><h1>Admin</h1><span class="mute" style="font-size:13.5px">Signed in as ${esc(ME.name)}</span></div>
+    <nav class="tabs admtabs">${ADM_TABS.map(([k,n])=>`<a href="#admin" data-at="${k}" class="${ADM.tab===k?'on':''}">${n}</a>`).join('')}<a href="#delivery">Orders, bots & stock ↗</a><a href="#pricing">Price table ↗</a><a href="#images">Images ↗</a></nav>`;
+  const body={desk:admDesk,test:admTest,sellers:admSellers,users:admUsers,site:admSite}[ADM.tab]();
+  B.innerHTML=tabs+(ADM.err?`<div class="err" style="margin:12px 0">${esc(ADM.err)}</div>`:'')+`<div class="admp">${body}</div>`;
+  B.querySelectorAll('[data-at]').forEach(a=>a.onclick=e=>{e.preventDefault();ADM.tab=a.dataset.at;drawAdmin();admLoad(ADM.tab)});
+  ({desk:bindDesk,test:bindTest,sellers:bindSellers,users:bindUsers,site:bindSite})[ADM.tab]()}
+
+/* delivery desk: every bot on one screen, one button per step */
+function admDesk(){const d=ADM.d;if(!d)return'<p class="mute">Loading…</p>';
+  const bots=d.bots.filter(b=>b.enabled),waiting=d.orders.filter(o=>o.status==='queued'||o.status==='retry_required'),unclaimed=d.orders.filter(o=>o.status==='paid');
+  const card=b=>{const o=b.current_order&&d.orders.find(x=>x.id===b.current_order),here=ADM.here.has(b.id)||b.test;
+    let inner='<div class="desk-idle">Waiting for an order…</div>';
+    if(o){const tr=tradesOf(o.items),td=tdOf(o),k=Math.min(td,tr.length-1),last=k===tr.length-1,st=o.status,rid=ridOf(o);
+      inner=`<div class="desk-o"><div class="desk-buyer">${avatar(rid)}<div><b>${esc(o.roblox_user||'')}</b><div class="mute">${o.method==='friend'?'Will send you a friend request':'Joining your private server'} · ${esc(o.id)}${o.test?' · <span class="st w">test</span>':''}</div></div>
+        ${rid?`<a class="mini" href="https://www.roblox.com/users/${encodeURIComponent(rid)}/profile" target="_blank" rel="noopener">Profile ↗</a>`:''}</div>
+        <ol class="desk-tr">${tr.map((t,n)=>`<li class="${n<td?'done':n===k?'now':''}"><span>${n<td?'✓':n+1}</span><div>${tr.length>1?`<b>Trade ${n+1}</b> `:''}${t.map(w=>`${esc(w.n)} <b>×${w.q}</b>`).join(' · ')}</div></li>`).join('')}</ol>
+        <div class="desk-act">${st==='bot_assigned'?`<button class="btn" data-dv="connecting" data-b="${b.id}">Buyer is here</button>`:''}
+          ${st==='connecting'||st==='trading'?`<button class="btn ${st==='trading'?'sec':''}" data-dv="trading" data-t="${k+1}" data-b="${b.id}">Sent trade ${tr.length>1?k+1:''}</button><button class="btn" data-dv="${last?'delivered':'trade_done'}" data-t="${k+1}" data-b="${b.id}">${last?'Accepted · delivered ✓':`Trade ${k+1} accepted → next`}</button>`:''}
+          <button class="mini" data-dv="failed" data-b="${b.id}">Failed…</button></div>
+        <div class="mute desk-tip">Check the name in the trade window is exactly <b>${esc(o.roblox_user||'')}</b> before sending.</div></div>`}
+    return `<div class="desk-c ${o?'busy':''}"><div class="desk-h"><span class="on-d ${b.online?'y':''}"></span><b>${esc(b.label)}</b><span class="mute">${esc(b.roblox_user)}</span>${b.test?'<span class="st w">test bot</span>':''}
+      <span style="flex:1"></span>${b.test?'':`<label class="desk-here"><input type="checkbox" data-here="${b.id}" ${here?'checked':''}> online from this browser</label>`}</div>${inner}</div>`};
+  return `<div class="desk-top"><p class="mute" style="margin:0;flex:1">Every bot on one screen. When an order lands you hear a ding; press the buttons as the trade happens and the buyer’s page updates live. Bots ticked <i>online from this browser</i> take orders while this page is open — no bot program needed.</p>
+    <label class="desk-here"><input type="checkbox" id="admSnd" ${ADM.sound?'checked':''}> sound</label></div>
+    <div class="dvk" style="margin:12px 0"><div><b>${bots.filter(b=>b.online).length}/${bots.length}</b><span>bots online</span></div><div><b>${bots.filter(b=>b.current_order).length}</b><span>delivering now</span></div><div><b>${waiting.length}</b><span>waiting for a bot</span></div><div><b>${unclaimed.length}</b><span>paid, not claimed yet</span></div></div>
+    ${bots.length?`<div class="desk-g">${bots.map(card).join('')}</div>`:`<div class="box" style="padding:16px">No bots yet. Add one in <a href="#delivery">Orders, bots & stock</a>, or run a test in the <a href="#admin" data-at="test">Test lab</a> — it makes a test bot for you.</div>`}
+    ${waiting.length?`<h2 style="font-size:16px;margin:20px 0 8px">Waiting for a bot</h2><div class="box" style="padding:10px 14px;font-size:14px">${waiting.map(o=>`<div style="padding:4px 0">${esc(o.id)} · ${o.items.map(w=>esc(w.n)+' ×'+w.q).join(', ')} → <b>${esc(o.roblox_user||'')}</b> <span class="mute">${o.status==='retry_required'?'· needs a person':'· no online bot has all the items'}</span></div>`).join('')}</div>`:''}`}
+function bindDesk(){const B=$('#admBody');
+  B.querySelectorAll('[data-dv]').forEach(x=>x.onclick=async()=>{const s=x.dataset.dv;let msg='';
+    if(s==='failed'){msg=prompt('What went wrong? The order goes back to the queue (after 3 tries it waits for a person).','Buyer didn’t join in time');if(msg===null)return}
+    if(s==='delivered'&&!confirm('Mark delivered? Only after the buyer accepted the trade in game.'))return;
+    drive(x.dataset.b,s,{trade:+x.dataset.t||undefined,msg})});
+  B.querySelectorAll('[data-here]').forEach(x=>x.onchange=()=>{const id=x.dataset.here;if(x.checked)ADM.here.add(id);else ADM.here.delete(id);saveHere();drive(id,x.checked?'online':'offline')});
+  const s=$('#admSnd');if(s)s.onchange=()=>{ADM.sound=s.checked;try{localStorage.setItem('lw_adm_snd',s.checked?'1':'0')}catch(e){}if(s.checked)ding()};
+  B.querySelectorAll('.admp [data-at]').forEach(a=>a.onclick=e=>{e.preventDefault();ADM.tab=a.dataset.at;drawAdmin();admLoad(ADM.tab)})}
+
+/* test lab: a real order through the real system, marked as a test, nobody charged */
+function testItems(big){const pool=ITEMS.filter(i=>i.g==='mm2'&&i.cmp&&i.cmp.q&&i.cmp.q.p).sort((a,b)=>(popScore?popScore(b)-popScore(a):0)).slice(0,40);
+  const pick=pool.slice(0,big?6:1);return pick.map((i,n)=>({k:i.k,n:i.n,q:big&&n===0?2:1,p:i.cmp.q.p}))}
+function admTest(){const t=ADM.test,d=ADM.d,o=t&&d&&d.orders.find(x=>x.id===t.id);
+  return `<div class="lab"><div class="lab-l">
+    <h2>Run a test delivery</h2><p class="mute">This sends a real order through the real system — claim page, queue, bot, trades, stock — marked <span class="st w">test</span>. Nobody is charged and nothing is traded in Roblox. Use two windows: the buyer view and the Delivery desk.</p>
+    <div class="meth" style="margin:12px 0"><button type="button" data-big="0" aria-pressed="${!ADM.big}"><b>Small order</b><span>1 item, one trade</span></button><button type="button" data-big="1" aria-pressed="${!!ADM.big}"><b>Big order</b><span>6 items → 2 trades (MM2 fits 4 per trade)</span></button></div>
+    ${d&&d.bots.some(b=>b.test)?'':`<label class="clf" style="margin-bottom:10px"><span style="font-weight:600;font-size:14px">Roblox account to show as the test bot <span class="hint">(any real username, for its name and avatar)</span></span><input id="tbUser" value="Roblox" maxlength="20" style="height:38px;border:1px solid var(--line);border-radius:6px;padding:0 10px;background:var(--card);color:var(--ink);font:inherit"></label>`}
+    <button class="btn" id="tGo" ${ADM.busy?'disabled':''}>Start test delivery</button>
+    ${t?`<div class="box" style="padding:14px;margin-top:14px"><b>Test order ${esc(t.id)}</b> · ${o?`<span class="st ${stCls(o.status)}">${stName(o.status)}</span>`:''}
+      <ol class="lab-steps"><li class="${o&&o.status!=='paid'?'done':''}"><button class="mini p" id="tBuyer">Open buyer view ↗</button> — it opens with this order filled in. Type a Roblox username (yours) and press <i>Send my items</i>.</li>
+      <li class="${o&&['connecting','trading','delivered'].includes(o.status)?'done':''}">Come back here and open the <a href="#admin" data-at="desk">Delivery desk</a>. The test bot picks the order up; press <i>Buyer is here</i>.</li>
+      <li class="${o&&o.status==='delivered'?'done':''}">Press <i>Sent trade</i>, then <i>Accepted</i>. Watch the buyer view change within 4 seconds.</li></ol></div>`:''}
+    <p style="margin-top:18px"><button class="mini" id="tClean">Delete all test orders and test bots</button></p></div>
+    <div class="lab-r"><h2>What a bot PC shows</h2><p class="mute">Each delivery account’s PC runs the bot program from the <code>bot</code> folder (or you use the Delivery desk instead). This is its screen during a 2-trade order:</p>
+    <pre class="term">Keys: J joined · T trade sent · D delivered · F failed · P pause
+Connected as Bot01. Waiting for orders…
+<span>────────────────────────────────────────</span>
+NEW ORDER LW-6064-E768
+  to:   NotIbaddie  (roblox.com/users/1589932206/profile)
+  how:  they join your private server
+  trade 1: Harvester ×2, Icepiercer ×1, Corrupt ×1, Bat ×1
+  trade 2: Elderwood Blade ×1, Gingerscope ×1
+<span>────────────────────────────────────────</span>
+→ Trade 1 of 2: Harvester ×2, Icepiercer ×1, …
+  → connecting: NotIbaddie is with the bot
+  → trading: Trade sent — check the items and accept
+  → trade_done
+→ Trade 2 of 2: Elderwood Blade ×1, Gingerscope ×1
+  → trading: Trade sent — check the items and accept
+  → delivered
+Done. Waiting for the next order…</pre></div></div>`}
+function bindTest(){const B=$('#admBody');
+  B.querySelectorAll('[data-big]').forEach(b=>b.onclick=()=>{ADM.big=b.dataset.big==='1';drawAdmin()});
+  B.querySelectorAll('.admp [data-at]').forEach(a=>a.onclick=e=>{e.preventDefault();ADM.tab=a.dataset.at;drawAdmin();admLoad(ADM.tab)});
+  $('#tGo').onclick=async()=>{ADM.busy=true;drawAdmin();try{const r=await api('/api/admin/test',{items:testItems(ADM.big),botUser:($('#tbUser')||{}).value});ADM.test=r;
+      try{localStorage.setItem('lw_claim',JSON.stringify({id:r.id,email:r.email}))}catch(e){}CL.id=r.id;CL.email=r.email;CL.order=null;toast('Test order '+r.id+' is paid and ready to claim')}catch(e){toast(e.message)}ADM.busy=false;admLoad('test')};
+  const bv=$('#tBuyer');if(bv)bv.onclick=()=>{try{localStorage.setItem('lw_claim',JSON.stringify({id:ADM.test.id,email:ADM.test.email}))}catch(e){}window.open('/claim/','lwbuyer')};
+  $('#tClean').onclick=async()=>{if(!confirm('Delete every test order and test bot?'))return;try{const r=await api('/api/admin/test',{action:'cleanup'});ADM.test=null;toast(`Deleted ${r.orders} test orders and ${r.bots} test bot${r.bots===1?'':'s'}`)}catch(e){toast(e.message)}admLoad('test')}}
+
+/* sellers */
+function admSellers(){const a=ADM.apps;if(!a)return'<p class="mute">Loading…</p>';if(!a.length)return'<div class="box" style="padding:16px;margin-top:12px">No seller applications yet. They arrive from the <a href="#sell">Sell</a> page.</div>';
+  return `<div class="box dvwrap" style="margin-top:12px"><table class="dvt"><thead><tr><th>Shop</th><th>Account</th><th>Games</th><th>Experience</th><th>Status</th><th></th></tr></thead><tbody>${a.map(x=>{let g=[];try{g=JSON.parse(x.games)}catch(e){}return `<tr><td><b>${esc(x.shop_name)}</b><div class="mute">${esc(x.country||'')}</div></td><td>${esc(x.name)}<div class="mute">${esc(x.email)}</div></td><td>${g.map(esc).join(', ')}</td>
+    <td style="max-width:280px">${esc(x.experience||'–')}${x.other_sites?`<div class="mute">Sells on: ${esc(x.other_sites)}</div>`:''}</td><td><span class="st ${x.status==='approved'?'g':x.status==='rejected'?'w':'b'}">${esc(x.status)}</span>${x.note?`<div class="mute">${esc(x.note)}</div>`:''}</td>
+    <td style="white-space:nowrap">${x.status!=='approved'?`<button class="mini p" data-sa="approved" data-u="${x.user_id}">Approve</button> `:''}${x.status!=='rejected'?`<button class="mini" data-sa="rejected" data-u="${x.user_id}">Reject</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`}
+function bindSellers(){$('#admBody').querySelectorAll('[data-sa]').forEach(x=>x.onclick=async()=>{const st=x.dataset.sa;let note='';if(st==='rejected'){note=prompt('Reason (the applicant sees this):','');if(note===null)return}
+  try{await api('/api/admin/seller',{user:x.dataset.u,status:st,note});toast(st==='approved'?'Approved — they can sell now':'Rejected')}catch(e){toast(e.message)}admLoad('sellers')})}
+
+/* users */
+function admUsers(){const u=ADM.users;if(!u)return'<p class="mute">Loading…</p>';
+  return `<p class="mute" style="margin:12px 0">${u.length} account${u.length===1?'':'s'}. Change a role to make someone an admin or seller, or suspend them (signs them out).</p><div class="box dvwrap"><table class="dvt"><thead><tr><th>User</th><th>Role</th><th>Orders</th><th>Joined</th><th>Last sign-in</th></tr></thead><tbody>${u.map(x=>`<tr><td><b>${esc(x.name)}</b><div class="mute">${esc(x.email)}</div></td>
+    <td><select class="mini" data-role="${x.id}" ${x.id===ME.id?'disabled':''}>${['buyer','seller','admin','banned'].map(r=>`<option value="${r}" ${x.role===r?'selected':''}>${r==='banned'?'suspended':r}</option>`).join('')}</select></td><td>${x.orders}</td><td>${new Date(x.created).toLocaleDateString()}</td><td>${x.last?dvAgo(x.last):'–'}</td></tr>`).join('')}</tbody></table></div>`}
+function bindUsers(){$('#admBody').querySelectorAll('[data-role]').forEach(x=>x.onchange=async()=>{if(x.value==='admin'&&!confirm('Give this account full admin access?')){admLoad('users');return}try{await api('/api/admin/user',{id:x.dataset.role,role:x.value});toast('Role saved')}catch(e){toast(e.message)}admLoad('users')})}
+
+/* site settings: announcement banner + House pricing rules for everyone */
+function admSite(){const b=ADM.set.banner||{on:false,text:'',tone:'info',link:''},p=Object.assign({},PRDEF,ADM.set.pricing||{});
+  const f=(id,l,v,h,max)=>`<label>${l}<input id="${id}" type="number" min="0" max="${max||500}" step="0.5" value="${v}"><span class="hint">${h}</span></label>`;
+  return `<div class="lab" style="margin-top:12px"><div class="lab-l"><h2>Announcement bar</h2><p class="mute">A strip across the top of every page. Good for launches, sales or delivery delays.</p>
+    <div class="clf"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="bnOn" ${b.on?'checked':''} style="height:auto"> Show it</label>
+    <label>Text<input id="bnText" maxlength="200" value="${esc(b.text)}" placeholder="e.g. Launch week: every House item 5% cheaper"></label>
+    <label>Style<select id="bnTone" style="height:42px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);padding:0 10px;font:inherit">${[['info','Purple (news)'],['sale','Green (sale)'],['warn','Orange (warning)']].map(([v,n])=>`<option value="${v}" ${b.tone===v?'selected':''}>${n}</option>`).join('')}</select></label>
+    <label>Link <span class="hint">optional, e.g. /mm2/ or #claim</span><input id="bnLink" maxlength="200" value="${esc(b.link||'')}"></label>
+    <div><div class="hint" style="margin-bottom:6px">Preview</div><div id="bnPrev"></div></div><button class="btn" id="bnSave">Save announcement</button></div></div>
+    <div class="lab-r"><h2>House pricing rules</h2><p class="mute">These set every House price on the site and at checkout, for everyone. The <a href="#pricing">price table</a> shows the effect item by item.</p>
+    <div class="clf prules">${f('pr1','Minimum markup %',p.minMarkup,'Never sell below BHOPP cost + this.')}${f('pr2','Good-profit line %',p.goodMarkup,'Beat extra rivals only while the markup stays above this.')}${f('pr5','Buyer share %',p.share,'Share of the room between our cost and a rival’s price given to the buyer.',90)}${f('pr3','Minimum undercut %',p.undercut,'At least this much under the rival we beat.')}${f('pr4','Markup with no rivals %',p.defMarkup,'Used when no other site sells the item.')}
+    <div style="display:flex;gap:8px"><button class="btn" id="prSave">Save for everyone</button><button class="btn sec" id="prReset" type="button">Defaults</button></div>
+    ${ADM.set.pricing?'':'<div class="hint">Using the default rules.</div>'}</div></div></div>`}
+function bannerHTML(b,prev){if(!b||!(b.on||prev)||!b.text)return'';const t=esc(b.text);return `<div class="lwban ${b.tone||'info'}">${b.link?`<a href="${esc(b.link)}">${t} →</a>`:t}</div>`}
+function bindSite(){const prev=()=>{$('#bnPrev').innerHTML=bannerHTML({on:true,text:$('#bnText').value||'Your announcement',tone:$('#bnTone').value,link:$('#bnLink').value},1)};prev();
+  ['#bnText','#bnTone','#bnLink'].forEach(q=>$(q).oninput=prev);
+  $('#bnSave').onclick=async()=>{try{const r=await api('/api/admin/settings',{key:'banner',value:{on:$('#bnOn').checked,text:$('#bnText').value,tone:$('#bnTone').value,link:$('#bnLink').value}});ADM.set.banner=r.value;drawBanner(r.value);toast('Announcement saved — live for everyone')}catch(e){toast(e.message)}};
+  $('#prReset').onclick=()=>{[['pr1','minMarkup'],['pr2','goodMarkup'],['pr3','undercut'],['pr4','defMarkup'],['pr5','share']].forEach(([i,k])=>$('#'+i).value=PRDEF[k])};
+  $('#prSave').onclick=async()=>{const v={minMarkup:+$('#pr1').value,goodMarkup:+$('#pr2').value,undercut:+$('#pr3').value,defMarkup:+$('#pr4').value,share:+$('#pr5').value};
+    if(v.minMarkup<3&&!confirm('A minimum markup under 3% leaves almost no profit after fees. Save anyway?'))return;
+    try{const r=await api('/api/admin/settings',{key:'pricing',value:v});ADM.set.pricing=r.value;PR=Object.assign({},PRDEF,r.value);try{store.set('lw_price_rules2','{}')}catch(e){}applyPrices(PFEED);toast('Pricing saved — every House price is updated')}catch(e){toast(e.message)}}}
+function drawBanner(b){let el=$('#lwBanner');if(!el){el=document.createElement('div');el.id='lwBanner';document.querySelector('header').after(el)}el.innerHTML=bannerHTML(b)}
+// everyone: the announcement bar + the House rules saved by an admin
+if(PATHMODE)fetch('/api/settings').then(r=>r.ok?r.json():{}).then(s=>{ADM.set=s||{};drawBanner(ADM.set.banner);if(ADM.set.pricing){PR=Object.assign({},PRDEF,ADM.set.pricing);if(PFEED){applyPrices(PFEED);if(/^(p-|g-|home|pricing)/.test(curRoute()))route()}}}).catch(()=>{});
 /* ---------- addresses: real paths on the live site (/mm2/harvester/), #routes inside the Claude preview ---------- */
 const slugify=n=>String(n).toLowerCase().replace(/['’.]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'item';
 let SLUG={},BYSLUG={};
 function buildSlugs(){SLUG={};BYSLUG={};const given=window.LW_SLUGS||{};
   ITEMS.forEach(it=>{let s=given[it.k];if(!s){const base=slugify(it.n);s=base;if(BYSLUG[it.g+'/'+s])s=base+'-'+slugify(it.rar||it.sub||'item');let i=2;while(BYSLUG[it.g+'/'+s])s=base+'-'+i++}SLUG[it.k]=s;BYSLUG[it.g+'/'+s]=it.k})}
-const FIXED={home:'/',messages:'/messages/',terms:'/terms/',privacy:'/privacy/',refunds:'/refunds/',cookies:'/cookies/',orders:'/orders/',cart:'/cart/',sell:'/sell/',support:'/support/',request:'/request-a-game/',wallet:'/wallet/',images:'/admin/images/',pricing:'/admin/pricing/',claim:'/claim/',delivery:'/admin/delivery/'};
+const FIXED={home:'/',messages:'/messages/',terms:'/terms/',privacy:'/privacy/',refunds:'/refunds/',cookies:'/cookies/',orders:'/orders/',cart:'/cart/',sell:'/sell/',support:'/support/',request:'/request-a-game/',wallet:'/wallet/',images:'/admin/images/',pricing:'/admin/pricing/',claim:'/claim/',delivery:'/admin/delivery/',admin:'/admin/'};
 function R2P(r){r=String(r).replace(/^#/,'');if(FIXED[r])return FIXED[r];let m;
   if(m=r.match(/^g-([a-z0-9]+)-([a-z]+)$/))return G[m[1]]&&m[2]!==G[m[1]].cats[0]?`/${m[1]}/${m[2]}/`:`/${m[1]}/`;
   if(m=r.match(/^p-(.+)$/)){const it=ITEMS.find(i=>i.k===m[1]);if(it){if(!SLUG[it.k])buildSlugs();return `/${it.g}/${SLUG[it.k]}/`}}
@@ -1462,13 +1626,13 @@ function metaFor(h){let m;const usd=n=>'$'+(+n).toFixed(2);
   if(m=h.match(/^g-([a-z0-9]+)-([a-z]+)$/)){const g=G[m[1]];if(g){const what={items:'Items',accounts:'Accounts',currency:'Money',giftcards:'Gift Cards'}[m[2]]||'';
     return [`Buy ${g.n} ${what} – Cheaper than Eldorado, Live Prices | Lootwyn`,`Buy ${g.n} ${what.toLowerCase()} at live prices checked against Eldorado, G2G and other shops every 15 minutes. Instant trade delivery and money-back protection.`,null]}}
   const fixed={home:['Lootwyn – Buy MM2, Adopt Me & Roblox Items Cheaper','Lootwyn is a game item marketplace with live prices checked against Eldorado, G2G and StarPets. Buy MM2 godlys, Adopt Me pets, Roblox limiteds and accounts with protection.'],
-    cart:['Cart | Lootwyn','Your cart.'],claim:['Claim Your Order – Live Delivery Tracking | Lootwyn','Claim your Lootwyn order and watch our delivery bot trade your items in Murder Mystery 2, live.'],delivery:['Deliveries | Lootwyn','Staff only.'],sell:['Sell Game Items & Accounts – Low Fees | Lootwyn','Sell on Lootwyn with fees from 2.5% and payouts after delivery.'],support:['Support – Help From a Real Person | Lootwyn','Get help with an order from a real person, any time.'],
+    cart:['Cart | Lootwyn','Your cart.'],claim:['Claim Your Order – Live Delivery Tracking | Lootwyn','Claim your Lootwyn order and watch our delivery bot trade your items in Murder Mystery 2, live.'],delivery:['Deliveries | Lootwyn','Staff only.'],admin:['Admin | Lootwyn','Staff only.'],sell:['Sell Game Items & Accounts – Low Fees | Lootwyn','Sell on Lootwyn with fees from 2.5% and payouts after delivery.'],support:['Support – Help From a Real Person | Lootwyn','Get help with an order from a real person, any time.'],
     request:['Request a Game | Lootwyn','Ask us to add a game.'],messages:['Messages | Lootwyn','Your conversations with buyers and sellers.'],terms:['Terms of Service | Lootwyn','How buying and selling on Lootwyn works.'],privacy:['Privacy Policy | Lootwyn','What data Lootwyn collects and why.'],refunds:['Refunds and Buyer Protection | Lootwyn','When and how you get your money back on Lootwyn.'],cookies:['Cookies | Lootwyn','The one cookie Lootwyn uses.'],orders:['Your Orders | Lootwyn','Your purchases and sales.'],wallet:['Wallet | Lootwyn','Your balance and payouts.']};
   const f=fixed[h]||['Lootwyn','Lootwyn game item marketplace.'];return [f[0],f[1],h==='home'?{'@context':'https://schema.org','@type':'WebSite',name:'Lootwyn',url:SITE_URL+'/'}:null]}
 window.__LW={routes:()=>['home','terms','privacy','refunds','cookies',...Object.keys(G).flatMap(g=>G[g].cats.map(c=>`g-${g}-${c}`)),...ITEMS.map(i=>'p-'+i.k),...L.map(l=>'o-'+l.id),'sell','support','request','claim'],path:R2P,nav,ready:()=>!!PFEED};
 function route(){
   const h=curRoute();{const [t,d,ld]=metaFor(h);setMeta(t,d,ld);
-   const rb=document.head.querySelector('meta[name="robots"]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'robots'}));rb.content=/^(cart|orders|messages|msg-|wallet|images|pricing|ord-|missing|claim|delivery)/.test(h)?'noindex,follow':'index,follow'}$('#sug').style.display='none';
+   const rb=document.head.querySelector('meta[name="robots"]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'robots'}));rb.content=/^(cart|orders|messages|msg-|wallet|images|pricing|ord-|missing|claim|delivery|admin)/.test(h)?'noindex,follow':'index,follow'}$('#sug').style.display='none';
   if(h!=='game')$$('#gbar a').forEach(a=>a.classList.remove('on'));
   let m;
   if(m=h.match(/^g-([a-z0-9]+)-([a-z]+)$/)){if(!G[m[1]])return show('home');const key=m[1]+m[2];if(key!==lastGame){F.q='';F.acc.clear();F.attr={};F.rar=new Set();F.sort='rec';lastGame=key}show('game');renderGame(m[1],G[m[1]].cats.includes(m[2])?m[2]:G[m[1]].cats[0]);return}
@@ -1477,7 +1641,7 @@ function route(){
   if(m=h.match(/^ord-(.+)$/)){show('order');renderOrder(m[1]);return}
   if(h==='messages'||(m=h.match(/^msg-(.+)$/))){show('messages');renderMessages(m&&m[1]);return}
   if(h==='missing'){show('offer');notFound();return}
-  const map={terms:()=>{},privacy:()=>{},refunds:()=>{},cookies:()=>{},orders:renderOrders,cart:renderCart,sell:()=>{calc();renderBecome()},request:renderReq,images:renderImages,pricing:renderPricing,claim:renderClaim,delivery:renderDelivery,support:()=>{},wallet:()=>{},home:renderHome};
+  const map={terms:()=>{},privacy:()=>{},refunds:()=>{},cookies:()=>{},orders:renderOrders,cart:renderCart,sell:()=>{calc();renderBecome()},request:renderReq,images:renderImages,pricing:renderPricing,claim:renderClaim,delivery:renderDelivery,admin:renderAdmin,support:()=>{},wallet:()=>{},home:renderHome};
   const v=map[h]?h:'home';show(v);map[v]();
 }
 if(!PATHMODE)addEventListener('hashchange',()=>{route();scrollTo(0,0)});
