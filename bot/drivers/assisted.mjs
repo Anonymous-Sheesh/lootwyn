@@ -3,7 +3,8 @@
 //
 //   J  buyer is in the server / friend request accepted   → buyer sees "meeting"
 //   T  trade request sent                                  → buyer sees "accept the trade"
-//   D  trade completed                                     → delivered, stock goes down
+//   D  trade accepted — on a big order (more than 4 different items) this moves to the next trade;
+//      after the last one the order is delivered and stock goes down
 //   F  failed (buyer didn't show, declined…)               → back to the queue / another bot
 //   P  pause / resume taking new orders
 import readline from 'node:readline';
@@ -25,16 +26,22 @@ export async function createDriver({ cfg, onPause }) {
   return {
     async deliver(order, report) {
       ding();
-      const line = '─'.repeat(56);
-      console.log(`\n${line}\nNEW ORDER ${order.id}\n  give: ${order.items.map(i => `${i.n} ×${i.q}`).join(', ')}\n  to:   ${order.robloxUser}` +
-        `${order.robloxId ? `  (roblox.com/users/${order.robloxId}/profile)` : ''}\n  how:  ${order.method === 'friend' ? 'they send YOU a friend request, then join you' : 'they join your private server'}\n${line}`);
-      console.log('Double-check the username in the trade window matches exactly before sending.');
+      const line = '─'.repeat(56), trades = order.trades && order.trades.length ? order.trades : [order.items];
+      let k = Math.min(order.tradesDone || 0, trades.length - 1);
+      console.log(`\n${line}\nNEW ORDER ${order.id}\n  to:   ${order.robloxUser}` +
+        `${order.robloxId ? `  (roblox.com/users/${order.robloxId}/profile)` : ''}\n  how:  ${order.method === 'friend' ? 'they send YOU a friend request, then join you' : 'they join your private server'}`);
+      trades.forEach((t, n) => console.log(`  trade ${n + 1}${n < k ? ' (done)' : ''}: ${t.map(i => `${i.n} ×${i.q}`).join(', ')}`));
+      console.log(`${line}\nDouble-check the username in the trade window matches exactly before sending.`);
+      const show = () => trades.length > 1 && console.log(`\n→ Trade ${k + 1} of ${trades.length}: ${trades[k].map(i => `${i.n} ×${i.q}`).join(', ')}  (T sent · D accepted)`);
+      show();
       for (;;) {
-        const k = await next();
-        if (k === 'j') await report('connecting', `${order.robloxUser} is with the bot`);
-        else if (k === 't') await report('trading', 'Trade sent — check the items and accept');
-        else if (k === 'd') { await report('delivered'); console.log('Done. Waiting for the next order…'); return; }
-        else if (k === 'f') {
+        const key = await next();
+        if (key === 'j') await report('connecting', `${order.robloxUser} is with the bot`);
+        else if (key === 't') await report('trading', 'Trade sent — check the items and accept', { trade: k + 1 });
+        else if (key === 'd') {
+          if (k < trades.length - 1) { await report('trade_done', '', { trade: k + 1 }); k++; show(); continue; }
+          await report('delivered'); console.log('Done. Waiting for the next order…'); return;
+        } else if (key === 'f') {
           const why = await ask('Why did it fail? (Enter for "Buyer didn’t join") ');
           await report('failed', why || 'Buyer didn’t join in time'); return;
         }

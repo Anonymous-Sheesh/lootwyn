@@ -32,6 +32,11 @@ async function setStatus(env, id, status, who, msg, extra = {}) {
   await env.DB.prepare(`UPDATE orders SET ${sets.join(',')} WHERE id=?`).bind(...vals, id).run();
   await event(env, id, status, who, msg);
 }
+// take traded items off a bot's stock: the trades from index `from` (already-done trades were taken off as they finished)
+async function takeStock(env, botId, o, from = 0, to = Infinity) {
+  for (const t of tradesFor(items(o)).slice(from, to)) for (const w of t)
+    await env.DB.prepare('UPDATE bot_stock SET qty=MAX(0,qty-?) WHERE bot_id=? AND item=?').bind(w.q, botId, w.k).run();
+}
 async function botLog(env, bot, kind, msg) {
   await env.DB.prepare('INSERT INTO bot_log(bot_id,t,kind,msg) VALUES(?,?,?,?)').bind(bot, now(), kind, msg).run();
 }
@@ -50,11 +55,22 @@ async function robloxUser(name) {
 }
 
 const items = o => JSON.parse(o.items || '[]');
+const noteOf = o => { try { return JSON.parse(o.note || '{}') || {}; } catch (e) { return {}; } };
+// MM2's trade window holds 4 different items per side (any number of copies each), so a big order is
+// split into several trades, all from the same bot: [[{k,n,q}…up to 4], …]
+export const TRADE_SLOTS = 4;
+export function tradesFor(list) {
+  const m = new Map();
+  for (const w of list) { const x = m.get(w.k); if (x) x.q += w.q; else m.set(w.k, { k: w.k, n: w.n, q: w.q }); }
+  const all = [...m.values()], out = [];
+  for (let i = 0; i < all.length; i += TRADE_SLOTS) out.push(all.slice(i, i + TRADE_SLOTS));
+  return out;
+}
 const newId = () => 'LW-' + tok(4).toUpperCase().replace(/(.{4})/, '$1-');
 
 // the bot (online, enabled, free) that holds every item of the order, least busy first
 async function pickBot(env, order) {
-  const want = items(order);
+  const want = tradesFor(items(order)).slice(noteOf(order).td || 0).flat();
   const bots = (await env.DB.prepare(`SELECT * FROM bots WHERE enabled=1 AND state='online' AND current_order IS NULL AND last_seen>? ORDER BY delivered ASC`).bind(now() - BOT_OFFLINE_MS).all()).results;
   for (const b of bots) {
     const st = (await env.DB.prepare('SELECT item,qty FROM bot_stock WHERE bot_id=?').bind(b.id).all()).results;
@@ -100,7 +116,8 @@ async function publicOrder(env, o) {
     if (b) bot = { user: b.roblox_user, id: b.roblox_id, link: o.method === 'server' ? b.server_link : null, online: now() - (b.last_seen || 0) < BOT_OFFLINE_MS };
   }
   const ahead = o.status === 'queued' ? (await env.DB.prepare(`SELECT COUNT(*) n FROM orders WHERE status='queued' AND created<?`).bind(o.created).first()).n : 0;
-  return { id: o.id, status: o.status, items: items(o), total: o.total, robloxUser: o.roblox_user, method: o.method, created: o.created, updated: o.updated, attempts: o.attempts, ahead, bot, events: ev };
+  const tr = tradesFor(items(o)), n = noteOf(o);
+  return { id: o.id, status: o.status, items: items(o), trades: tr, tradesDone: o.status === 'delivered' ? tr.length : Math.min(n.td || 0, tr.length), total: o.total, robloxUser: o.roblox_user, method: o.method, created: o.created, updated: o.updated, attempts: o.attempts, ahead, bot, events: ev };
 }
 
 async function findOrder(env, id, email) {
@@ -138,16 +155,26 @@ export async function delivery(req, env, url, ctx, me, limited) {
       }
       ctx.waitUntil(dispatch(env));
       const o = bot.current_order ? await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(bot.current_order).first() : null;
-      return json({ ok: true, bot: { id: bot.id, user: bot.roblox_user }, order: o ? { id: o.id, status: o.status, items: items(o), robloxUser: o.roblox_user, robloxId: o.note && JSON.parse(o.note).rid || null, method: o.method } : null });
+      return json({ ok: true, bot: { id: bot.id, user: bot.roblox_user }, order: o ? { id: o.id, status: o.status, items: items(o), trades: tradesFor(items(o)), tradesDone: noteOf(o).td || 0, robloxUser: o.roblox_user, robloxId: noteOf(o).rid || null, method: o.method } : null });
     }
     if (path === '/api/bot/progress') {
       const id = String(body.order || ''), st = String(body.status || ''), msg = String(body.msg || '').slice(0, 300);
       if (id !== bot.current_order) return json({ error: 'That order is not assigned to this bot' }, 409);
       if (st === 'connecting') { await setStatus(env, id, 'connecting', 'bot:' + bot.id, msg || `${bot.roblox_user} is waiting for you in game`); await botLog(env, bot.id, 'connecting', id); }
-      else if (st === 'trading') { await setStatus(env, id, 'trading', 'bot:' + bot.id, msg || 'Trade sent — check the item and accept'); await botLog(env, bot.id, 'trading', id); }
+      else if (st === 'trading' || st === 'trade_done') {
+        const o = await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(id).first(), n = noteOf(o), total = tradesFor(items(o)).length;
+        const k = Math.max(1, Math.min(total, Math.floor(+body.trade) || (n.td || 0) + 1)), of = total > 1 ? ` (trade ${k} of ${total})` : '';
+        if (st === 'trading') { await setStatus(env, id, 'trading', 'bot:' + bot.id, (msg || 'Trade sent — check the items and accept') + of); await botLog(env, bot.id, 'trading', id + of); }
+        else {
+          if (k > (n.td || 0)) await takeStock(env, bot.id, o, n.td || 0, k);
+          n.td = Math.max(n.td || 0, k);
+          await setStatus(env, id, 'trading', 'bot:' + bot.id, `Trade ${k} of ${total} accepted${k < total ? ' — next trade coming' : ''}`, { note: JSON.stringify(n) });
+          await botLog(env, bot.id, 'trade_done', `${id} ${k}/${total}`);
+        }
+      }
       else if (st === 'delivered') {
         const o = await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(id).first();
-        for (const w of items(o)) await env.DB.prepare('UPDATE bot_stock SET qty=MAX(0,qty-?) WHERE bot_id=? AND item=?').bind(w.q, bot.id, w.k).run();
+        await takeStock(env, bot.id, o, noteOf(o).td || 0);
         await env.DB.prepare(`UPDATE bots SET current_order=NULL,state='online',delivered=delivered+1 WHERE id=?`).bind(bot.id).run();
         await setStatus(env, id, 'delivered', 'bot:' + bot.id, msg || 'Trade completed — items delivered');
         await botLog(env, bot.id, 'delivered', id);
@@ -239,7 +266,7 @@ export async function delivery(req, env, url, ctx, me, limited) {
         if (!await assign(env, { ...o, status: 'queued' }, b, who)) return json({ error: 'Couldn’t assign it, try again' }, 409);
       } else if (a === 'delivered') {
         if (o.bot_id) {
-          for (const w of items(o)) await env.DB.prepare('UPDATE bot_stock SET qty=MAX(0,qty-?) WHERE bot_id=? AND item=?').bind(w.q, o.bot_id, w.k).run();
+          await takeStock(env, o.bot_id, o, noteOf(o).td || 0);
           await env.DB.prepare(`UPDATE bots SET delivered=delivered+1 WHERE id=?`).bind(o.bot_id).run();
         }
         await freeBot(); await setStatus(env, o.id, 'delivered', who, body.msg ? String(body.msg).slice(0, 300) : 'Items delivered');

@@ -29,7 +29,12 @@ If this program stops or the PC goes offline, Lootwyn notices within ~3 minutes 
    Deliveries page at any time; the old one stops working.)
 5. Run `node bot.mjs` in a terminal. Leave it open.
 
-Keys while it runs: **J** buyer is with you · **T** trade sent · **D** delivered · **F** failed · **P** pause.
+Keys while it runs: **J** buyer is with you · **T** trade sent · **D** trade accepted · **F** failed · **P** pause.
+
+Big orders: MM2's trade window holds 4 different items (any number of copies each), so an order with more
+than 4 different items is split into several trades, all from the same bot. The program shows one trade at
+a time; **D** moves to the next, and after the last one the order is delivered. The buyer's page shows
+"1 of 3 trades accepted". If it fails halfway, only the trades not yet done are retried.
 
 ## Stock
 

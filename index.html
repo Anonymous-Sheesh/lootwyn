@@ -314,6 +314,19 @@ table.stack thead{display:none}table.stack tr{display:grid;padding:8px 0;border-
 .dvform{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.dvform input,.dvform select{height:34px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);padding:0 9px;font:inherit;font-size:13.5px}
 .tokbox{font-family:ui-monospace,monospace;font-size:12.5px;word-break:break-all;background:var(--soft);padding:10px;border-radius:6px;border:1px dashed var(--blue)}
 .on-d{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mute);margin-right:6px}.on-d.y{background:var(--save)}
+
+.pwf{position:relative;display:block}.pwf input{padding-right:44px}
+.pweye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;background:none;color:var(--mute);border-radius:6px;cursor:pointer;display:grid;place-items:center}
+.pweye:hover{color:var(--ink);background:var(--soft)}.pweye:focus-visible{outline:2px solid var(--blue)}
+.pweye .slash{opacity:0}.pweye[aria-pressed="true"] .slash{opacity:1}
+.pwhint{font-weight:400;font-size:12.5px;color:var(--mute)}
+.pw2{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .25s ease,opacity .2s ease;margin-top:-12px}
+.pw2>div{overflow:hidden;min-height:0}.pw2>div>label{padding-top:12px}
+.pw2.on{grid-template-rows:1fr;opacity:1;margin-top:0}.pw2.on>div>label{padding-top:0}
+@media(prefers-reduced-motion:reduce){.pw2{transition:none}}
+.pwok{position:absolute;right:44px;top:50%;transform:translateY(-50%);font-size:12.5px;font-weight:600;pointer-events:none}
+.pwok.y{color:var(--save)}.pwok.n{color:var(--warn)}
+.autherr a{color:inherit;font-weight:700}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("lw_theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 </head>
@@ -474,7 +487,8 @@ table.stack thead{display:none}table.stack tr{display:grid;padding:8px 0;border-
   <form class="form" id="authF" novalidate>
     <label id="authNameL" hidden>Username<input id="authName" autocomplete="username" maxlength="32" placeholder="How buyers and sellers see you"></label>
     <label>Email<input id="authEmail" type="email" autocomplete="email" required></label>
-    <label>Password<input id="authPw" type="password" autocomplete="current-password" minlength="8" required></label>
+    <label>Password<span class="pwf"><input id="authPw" type="password" autocomplete="current-password" minlength="8" required><button type="button" class="pweye" id="authEye" aria-label="Show password" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></span><span class="pwhint" id="authPwHint" hidden></span></label>
+    <div class="pw2" id="authPw2W" aria-hidden="true"><div><label>Type it again<span class="pwf"><input id="authPw2" type="password" autocomplete="new-password" tabindex="-1"><span class="pwok" id="authPwOk" aria-live="polite"></span></span></label></div></div>
     <p class="autherr" id="authErr" role="alert" hidden></p>
     <p class="mute sm" id="authLegal" hidden style="margin:0">By creating an account you agree to the <a href="#terms" target="_blank">Terms</a> and confirm you've read the <a href="#privacy" target="_blank">Privacy policy</a>.</p>
     <button class="btn big" id="authGo">Sign in</button></form>
@@ -1232,18 +1246,25 @@ document.addEventListener('keydown',e=>{const t=e.target,typing=/^(INPUT|TEXTARE
 $('#q').placeholder='Search games and items   ( / )';
 /* accounts: the live site keeps them on Cloudflare (email + password now; Discord and Google next) */
 let ME=null,AUTHMODE='in';
-const api=(path,body)=>fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Something went wrong');return d});
+const api=(path,body)=>fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.error||'Something went wrong'),{code:d.code});return d});
 function drawMe(){const b=$('#signin');if(!b)return;if(ME){b.textContent=ME.name;b.classList.add('sec');b.title='Signed in as '+ME.email+' · click to sign out'}else{b.textContent='Sign in';b.classList.remove('sec');b.title=''}if(curRoute()==='sell')renderBecome()}
 function openAuth(mode){if(!PATHMODE){toast('Accounts open on the live site (lootwyn.ibaddie.workers.dev).');return}AUTHMODE=mode||'in';const up=AUTHMODE==='up';
   $('#authT').textContent=up?'Create your account':'Welcome back';$('#authS').textContent=up?'Free, takes 20 seconds. You can buy right away and apply to sell.':'Sign in to buy, chat with sellers and track orders.';
   $('#authNameL').hidden=!up;$('#authLegal').hidden=!up;$('#authGo').textContent=up?'Create account':'Sign in';$('#authPw').autocomplete=up?'new-password':'current-password';
   $('#authSw').innerHTML=up?'Already have an account? <a href="#" id="authToggle">Sign in</a>':'New to Lootwyn? <a href="#" id="authToggle">Create an account</a>';
-  $('#authToggle').onclick=e=>{e.preventDefault();openAuth(up?'in':'up')};$('#authErr').hidden=true;$('#auth').hidden=false;setTimeout(()=>(up?$('#authName'):$('#authEmail')).focus(),30)}
+  $('#authToggle').onclick=e=>{e.preventDefault();openAuth(up?'in':'up')};$('#authErr').hidden=true;$('#auth').hidden=false;$('#authPw2').value='';pwSync();setTimeout(()=>(up?$('#authName'):$('#authEmail')).focus(),30)}
 const closeAuth=()=>{$('#auth').hidden=true};
+function pwSync(){const up=AUTHMODE==='up',a=$('#authPw').value,b=$('#authPw2').value,show=up&&a.length>=1,w=$('#authPw2W');
+  w.classList.toggle('on',show);w.setAttribute('aria-hidden',show?'false':'true');$('#authPw2').tabIndex=show?0:-1;
+  const h=$('#authPwHint');h.hidden=!up||!a||a.length>=8;h.textContent=a.length<8?`${8-a.length} more character${8-a.length>1?'s':''}`:'';
+  const ok=$('#authPwOk');ok.className='pwok'+(b?(a===b?' y':b.length>=a.length||!a.startsWith(b)?' n':''):'');ok.textContent=!b?'':a===b?'✓ Matches':b.length>=a.length||!a.startsWith(b)?'Doesn’t match':''}
+$('#authPw').addEventListener('input',pwSync);$('#authPw2').addEventListener('input',pwSync);
+$('#authEye').onclick=()=>{const on=$('#authEye').getAttribute('aria-pressed')!=='true';$('#authEye').setAttribute('aria-pressed',on);$('#authEye').setAttribute('aria-label',on?'Hide password':'Show password');['#authPw','#authPw2'].forEach(q=>$(q).type=on?'text':'password');$('#authPw').focus()};
 $('#authX').onclick=closeAuth;$('#auth').onclick=e=>{if(e.target.id==='auth')closeAuth()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#auth').hidden)closeAuth()});
-$('#authF').onsubmit=async e=>{e.preventDefault();const up=AUTHMODE==='up',btn=$('#authGo');btn.disabled=true;$('#authErr').hidden=true;
+$('#authF').onsubmit=async e=>{e.preventDefault();const up=AUTHMODE==='up',btn=$('#authGo');$('#authErr').hidden=true;
+  if(up&&$('#authPw').value!==$('#authPw2').value){$('#authErr').textContent=$('#authPw2').value?'The two passwords don’t match.':'Type your password a second time to make sure it’s right.';$('#authErr').hidden=false;$('#authPw2').focus();return}btn.disabled=true;
   try{const d=await api(up?'/api/auth/signup':'/api/auth/login',{email:$('#authEmail').value,password:$('#authPw').value,name:$('#authName').value});ME=d.user;closeAuth();drawMe();if(curRoute()==='delivery')renderDelivery();toast(up?`Welcome to Lootwyn, ${ME.name}!`:`Signed in as ${ME.name}`)}
-  catch(er){$('#authErr').textContent=er.message;$('#authErr').hidden=false}finally{btn.disabled=false}};
+  catch(er){const E=$('#authErr');if(!up&&er.code==='no_account'){E.innerHTML=`There’s no Lootwyn account with that email yet. <a href="#" id="authMake">Create it now</a>`;E.hidden=false;$('#authMake').onclick=ev=>{ev.preventDefault();openAuth('up');pwSync();$('#authPw2').focus()}}else{E.textContent=er.message;E.hidden=false}}finally{btn.disabled=false}};
 $('#signin').onclick=async()=>{if(!ME)return openAuth('in');if(confirmOut()){await api('/api/auth/logout',{}).catch(()=>{});ME=null;drawMe();toast('Signed out')}};
 function confirmOut(){const b=$('#signin');if(b.dataset.sure){delete b.dataset.sure;return true}b.dataset.sure='1';b.textContent='Sign out?';setTimeout(()=>{delete b.dataset.sure;drawMe()},2500);return false}
 if(PATHMODE)api('/api/me').then(d=>{ME=d.user;drawMe();if(curRoute()==='delivery')renderDelivery()}).catch(()=>{});
@@ -1309,7 +1330,7 @@ function drawClaim(quiet){const o=CL.order,B=$('#clBody');if(!B)return;
     <button class="btn" ${CL.busy?'disabled':''}>${CL.busy?'Looking…':'Find my order'}</button></form>
     <p class="proto">Your order number is in your receipt email. We never ask for your Roblox password.</p></div>`;$('#clF').onsubmit=claimFind;return}
   const head=`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h1>Order ${esc(o.id)}</h1><a href="#claim" id="clOther" class="mute" style="font-size:14px">Another order</a></div>
-    <div class="box" style="padding:14px;margin:10px 0 16px"><div class="clitems">${o.items.map(itemRow).join('')}</div><div class="mute" style="font-size:13.5px">Total ${money(o.total)}${o.robloxUser?` · to <b style="color:var(--ink)">${esc(o.robloxUser)}</b>`:''}</div></div>`;
+    <div class="box" style="padding:14px;margin:10px 0 16px">${(o.trades||[]).length>1?o.trades.map((t,n)=>`<div class="mute" style="font-size:12.5px;font-weight:700;margin:${n?10:0}px 0 6px">Trade ${n+1}${n<o.tradesDone?' · done ✓':''}</div><div class="clitems" style="margin:0">${t.map(itemRow).join('')}</div>`).join('')+'<div style="height:12px"></div>':`<div class="clitems">${o.items.map(itemRow).join('')}</div>`}<div class="mute" style="font-size:13.5px">Total ${money(o.total)}${o.robloxUser?` · to <b style="color:var(--ink)">${esc(o.robloxUser)}</b>`:''}</div></div>`;
   let main='';
   if(o.status==='payment_pending')main=`<div class="err">This order is waiting for payment. Once it’s paid you can claim it here.</div>`;
   else if(o.status==='paid'||(o.status==='retry_required'&&!o.robloxUser)){
@@ -1318,14 +1339,14 @@ function drawClaim(quiet){const o=CL.order,B=$('#clBody');if(!B)return;
       <button type="button" data-m="server" aria-pressed="${CL.method==='server'}"><b>Join its private server</b><span>Fastest. You get a link that opens MM2 in the bot’s server.</span></button>
       <button type="button" data-m="friend" aria-pressed="${CL.method==='friend'}"><b>Add the bot as a friend</b><span>Send a friend request, then join it in game.</span></button></div></div>
       ${CL.err?`<div class="err" role="alert">${esc(CL.err)}</div>`:''}<button class="btn" ${CL.busy?'disabled':''}>${CL.busy?'Checking your username…':'Send my items'}</button></form>`}
-  else{const i=stepIdx(o.status),bad=o.status==='retry_required'||o.status==='cancelled'||o.status==='refunded';
+  else{const nt=(o.trades||[]).length,multi=nt>1?`MM2 trades hold 4 different items, so you’ll get <b>${nt} trades</b> from the same bot. Accept each one only if it matches its list above.`:'Accept the trade only if it shows exactly the items above.';const i=stepIdx(o.status),bad=o.status==='retry_required'||o.status==='cancelled'||o.status==='refunded';
     const meet=o.bot&&['bot_assigned','connecting','trading'].includes(o.status)?`<div class="meet"><div class="who">${avatar(o.bot.id)}<div><b>${esc(o.bot.user)}</b><div class="mute" style="font-size:13px">${o.bot.online?'Online now':'Reconnecting…'} · our delivery bot</div></div></div>
-      ${o.method==='server'&&o.bot.link?`<ol><li>Open the private server: <a class="btn" style="height:34px;margin-top:4px" href="${esc(o.bot.link)}" target="_blank" rel="noopener">Join ${esc(o.bot.user)}’s server</a></li><li>Wait for a trade request from <b>${esc(o.bot.user)}</b>.</li><li>Accept only if it shows exactly the items above.</li></ol>`
-        :`<ol><li>Send a friend request to <a href="https://www.roblox.com/users/${encodeURIComponent(o.bot.id||'')}/profile" target="_blank" rel="noopener"><b>${esc(o.bot.user)}</b></a>.</li><li>When it accepts, join it in Murder Mystery 2.</li><li>Accept the trade only if it shows exactly the items above.</li></ol>`}
+      ${o.method==='server'&&o.bot.link?`<ol><li>Open the private server: <a class="btn" style="height:34px;margin-top:4px" href="${esc(o.bot.link)}" target="_blank" rel="noopener">Join ${esc(o.bot.user)}’s server</a></li><li>Wait for a trade request from <b>${esc(o.bot.user)}</b>.</li><li>${multi}</li></ol>`
+        :`<ol><li>Send a friend request to <a href="https://www.roblox.com/users/${encodeURIComponent(o.bot.id||'')}/profile" target="_blank" rel="noopener"><b>${esc(o.bot.user)}</b></a>.</li><li>When it accepts, join it in Murder Mystery 2.</li><li>${multi}</li></ol>`}
       <div class="safe">The only real bot for this order is <b>${esc(o.bot.user)}</b>. We never ask for your password, cookies or items in return.</div></div>`:'';
     main=`${bad?`<div class="err" role="status">${esc(o.status==='retry_required'?'Your delivery needs a person. We’ve been alerted and will finish it — you don’t need to do anything else. Reply in Messages if you’ll be offline.':o.status==='refunded'?'This order was refunded.':'This order was cancelled.')}</div>`:''}
       ${o.status==='queued'?`<p style="margin:0 0 12px">${o.ahead?`${o.ahead} order${o.ahead>1?'s':''} ahead of you.`:'You’re next.'} Keep this page open — it updates by itself.</p>`:''}${meet}
-      <ol class="steps">${STEPS.map((s,n)=>`<li class="${n<i||o.status==='delivered'?'done':n===i&&!bad?'now':''}"><span class="dot">${n<i||o.status==='delivered'?'✓':n+1}</span><div><b>${s[1]}</b><span>${s[2]}</span></div></li>`).join('')}</ol>
+      <ol class="steps">${STEPS.map((s,n)=>`<li class="${n<i||o.status==='delivered'?'done':n===i&&!bad?'now':''}"><span class="dot">${n<i||o.status==='delivered'?'✓':n+1}</span><div><b>${s[1]}</b><span>${s[0]==='trading'&&(o.trades||[]).length>1?`${o.tradesDone} of ${o.trades.length} trades accepted`:s[2]}</span></div></li>`).join('')}</ol>
       <details><summary class="mute" style="font-size:13px;cursor:pointer">Activity</summary><div class="clog">${o.events.slice().reverse().map(e=>`<div>${new Date(e.t).toLocaleString([], {dateStyle:'short',timeStyle:'short'})} — ${esc(e.msg||e.status)}</div>`).join('')}</div></details>`}
   if(quiet&&B.querySelector('#clUser'))return;           // don't wipe what they're typing
   B.innerHTML=`<div class="cl">${head}${main}</div>`;

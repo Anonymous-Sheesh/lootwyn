@@ -39,7 +39,7 @@ const { createDriver } = await import(`./drivers/${driverName.replace(/[^a-z0-9-
 let paused = false, working = null, first = true;
 const driver = await createDriver({ cfg: CFG, onPause: v => { paused = v; beat(); } });
 
-const report = (order, status, msg) => call('/api/bot/progress', { order: order.id, status, msg })
+const report = (order, status, msg, extra) => call('/api/bot/progress', { order: order.id, status, msg, ...extra })
   .then(() => console.log(`  → ${status}${msg ? ': ' + msg : ''}`))
   .catch(e => console.log(`  ! couldn't report ${status}: ${e.message}`));
 
@@ -51,7 +51,7 @@ async function beat() {
     if (first) { console.log(`Connected as ${d.bot.user}. ${paused ? 'Paused.' : 'Waiting for orders…'}`); first = false; }
     if (d.order && !working) {
       working = d.order.id;
-      driver.deliver(d.order, (status, msg) => report(d.order, status, msg))
+      driver.deliver(d.order, (status, msg, extra) => report(d.order, status, msg, extra))
         .catch(e => report(d.order, 'failed', e.message))
         .finally(() => { working = null; setTimeout(beat, 500); });
     }

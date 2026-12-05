@@ -163,7 +163,8 @@ async function api(req, env, url) {
     const email = String(body.email || '').trim().toLowerCase(), pw = String(body.password || '');
     if (await limited(env, 'login:' + ip, 20, 900e3) || await limited(env, 'login:' + email, 8, 900e3)) return json({ error: 'Too many tries. Wait 15 minutes and try again.' }, 429);
     const u = await env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();
-    if (!u || !u.pass_hash || !safeEq(await hashPass(pw, u.pass_salt), u.pass_hash)) return json({ error: 'Email or password is wrong.' }, 401);
+    if (!u) return json({ error: 'There’s no account with that email yet.', code: 'no_account' }, 404);
+    if (!u.pass_hash || !safeEq(await hashPass(pw, u.pass_salt), u.pass_hash)) return json({ error: 'That password is wrong. Check caps lock, or use the eye to see what you typed.' }, 401);
     const app = await env.DB.prepare('SELECT status,shop_name,note FROM seller_apps WHERE user_id=?').bind(u.id).first();
     return json({ user: publicUser(u, app) }, 200, { 'set-cookie': await newSession(env, u.id) });
   }
