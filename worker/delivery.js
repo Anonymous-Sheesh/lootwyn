@@ -115,7 +115,7 @@ async function progress(env, ctx, bot, body, who) {
   else if (st === 'trading' || st === 'trade_done') {
     const o = await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(id).first(), n = noteOf(o), total = tradesFor(items(o)).length;
     const k = Math.max(1, Math.min(total, Math.floor(+body.trade) || (n.td || 0) + 1)), of = total > 1 ? ` (trade ${k} of ${total})` : '';
-    if (st === 'trading') { await setStatus(env, id, 'trading', who, (msg || 'Trade sent — check the items and accept') + of); await botLog(env, bot.id, 'trading', id + of); }
+    if (st === 'trading') { n.ts = k; await setStatus(env, id, 'trading', who, (msg || 'Trade sent — check the items and accept') + of, { note: JSON.stringify(n) }); await botLog(env, bot.id, 'trading', id + of); }
     else {
       if (k > (n.td || 0)) await takeStock(env, bot.id, o, n.td || 0, k);
       n.td = Math.max(n.td || 0, k);
@@ -145,10 +145,12 @@ async function publicOrder(env, o) {
   }
   const ahead = o.status === 'queued' ? (await env.DB.prepare(`SELECT COUNT(*) n FROM orders WHERE status='queued' AND created<?`).bind(o.created).first()).n : 0;
   const tr = tradesFor(items(o)), n = noteOf(o);
-  return { id: o.id, status: o.status, items: items(o), trades: tr, tradesDone: o.status === 'delivered' ? tr.length : Math.min(n.td || 0, tr.length), total: o.total, robloxUser: o.roblox_user, method: o.method, created: o.created, updated: o.updated, attempts: o.attempts, ahead, bot, events: ev };
+  return { id: o.id, status: o.status, items: items(o), trades: tr, tradesDone: o.status === 'delivered' ? tr.length : Math.min(n.td || 0, tr.length), tradeSent: n.ts || 0, total: o.total, robloxUser: o.roblox_user, method: o.method, created: o.created, updated: o.updated, attempts: o.attempts, ahead, bot, events: ev };
 }
 
-async function findOrder(env, id, email) {
+async function findOrder(env, id, email, c) {
+  c = String(c || '');
+  if (/^[a-f0-9]{32}$/.test(c)) return env.DB.prepare('SELECT * FROM orders WHERE claim_token=?').bind(c).first();   // the one-click claim link
   id = String(id || '').trim().toUpperCase(); email = String(email || '').trim().toLowerCase();
   if (!/^LW-[0-9A-F]{4}-[0-9A-F]{4}$/.test(id) || !email) return null;
   const o = await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(id).first();
@@ -192,13 +194,13 @@ export async function delivery(req, env, url, ctx, me, limited) {
   // ---------- buyers ----------
   if (path === '/api/order' && req.method === 'GET') {
     if (await limited(env, 'order:' + ip, 120, 600e3)) return json({ error: 'Too many lookups. Wait a few minutes.' }, 429);
-    const o = await findOrder(env, url.searchParams.get('id'), url.searchParams.get('email'));
+    const o = await findOrder(env, url.searchParams.get('id'), url.searchParams.get('email'), url.searchParams.get('c'));
     if (!o) return json({ error: 'We couldn’t find an order with that number and email.' }, 404);
     return json({ order: await publicOrder(env, o) });
   }
   if (path === '/api/claim' && req.method === 'POST') {
     if (await limited(env, 'claim:' + ip, 20, 600e3)) return json({ error: 'Too many tries. Wait 10 minutes.' }, 429);
-    const o = await findOrder(env, body.id, body.email);
+    const o = await findOrder(env, body.id, body.email, body.c);
     if (!o) return json({ error: 'We couldn’t find an order with that number and email.' }, 404);
     if (o.status === 'payment_pending') return json({ error: 'This order hasn’t been paid yet.' }, 409);
     if (!['paid', 'queued', 'retry_required'].includes(o.status)) return json({ order: await publicOrder(env, o) });   // already under way
@@ -254,13 +256,18 @@ export async function delivery(req, env, url, ctx, me, limited) {
         if (!its.length) return json({ error: 'Add at least one item.' }, 400);
         const id = newId(), total = Math.round(its.reduce((s, i) => s + i.p * i.q, 0) * 100) / 100, st = body.paid ? 'paid' : 'payment_pending';
         const buyer = await env.DB.prepare('SELECT id FROM users WHERE email=?').bind(email).first();
-        await env.DB.prepare('INSERT INTO orders(id,user_id,email,items,total,status,attempts,created,updated) VALUES(?,?,?,?,?,?,0,?,?)').bind(id, buyer ? buyer.id : null, email, JSON.stringify(its), total, st, now(), now()).run();
+        await env.DB.prepare('INSERT INTO orders(id,user_id,email,items,total,status,attempts,created,updated,claim_token) VALUES(?,?,?,?,?,?,0,?,?,?)').bind(id, buyer ? buyer.id : null, email, JSON.stringify(its), total, st, now(), now(), tok(16)).run();
         await event(env, id, st, who, st === 'paid' ? 'Payment received' : 'Order created, waiting for payment');
-        return json({ ok: true, id });
+        const ct = (await env.DB.prepare('SELECT claim_token FROM orders WHERE id=?').bind(id).first()).claim_token;
+        return json({ ok: true, id, claim: ct });
       }
       const o = await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(String(body.id || '')).first();
       if (!o) return json({ error: 'No such order' }, 404);
       const freeBot = async () => { if (o.bot_id) await env.DB.prepare(`UPDATE bots SET current_order=NULL,state=CASE WHEN state='busy' THEN 'online' ELSE state END WHERE id=? AND current_order=?`).bind(o.bot_id, o.id).run(); };
+      if (a === 'link') {
+        let ct = o.claim_token; if (!ct) { ct = tok(16); await env.DB.prepare('UPDATE orders SET claim_token=? WHERE id=?').bind(ct, o.id).run(); }
+        return json({ ok: true, claim: ct });
+      }
       if (a === 'paid') { if (o.status !== 'payment_pending') return json({ error: 'Already paid' }, 409); await setStatus(env, o.id, 'paid', who, 'Payment received'); }
       else if (a === 'requeue') {
         if (!o.roblox_user) return json({ error: 'The buyer hasn’t claimed it yet (no Roblox username).' }, 409);
@@ -344,9 +351,10 @@ export async function delivery(req, env, url, ctx, me, limited) {
       for (const w of its) await env.DB.prepare('INSERT INTO bot_stock(bot_id,item,name,qty) VALUES(?,?,?,?) ON CONFLICT(bot_id,item) DO UPDATE SET qty=MAX(qty,excluded.qty)').bind(b.id, w.k, w.n, w.q + 5).run();
       await env.DB.prepare('UPDATE bots SET last_seen=?,enabled=1 WHERE id=?').bind(now(), b.id).run();
       const id = newId(), total = Math.round(its.reduce((s, i) => s + i.p * i.q, 0) * 100) / 100;
-      await env.DB.prepare(`INSERT INTO orders(id,user_id,email,items,total,status,attempts,created,updated,test) VALUES(?,?,?,?,?,'paid',0,?,?,1)`).bind(id, u.id, u.email, JSON.stringify(its), total, now(), now()).run();
+      const ct = tok(16);
+      await env.DB.prepare(`INSERT INTO orders(id,user_id,email,items,total,status,attempts,created,updated,test,claim_token) VALUES(?,?,?,?,?,'paid',0,?,?,1,?)`).bind(id, u.id, u.email, JSON.stringify(its), total, now(), now(), ct).run();
       await event(env, id, 'paid', who, 'Payment received (test order — nobody was charged)');
-      return json({ ok: true, id, email: u.email, bot: b.id });
+      return json({ ok: true, id, email: u.email, bot: b.id, claim: ct });
     }
     if (path === '/api/admin/users') {
       const r = (await env.DB.prepare(`SELECT u.id,u.email,u.name,u.role,u.created,(SELECT COUNT(*) FROM orders o WHERE o.user_id=u.id OR o.email=u.email) orders,(SELECT MAX(created) FROM sessions s WHERE s.user_id=u.id) last FROM users u ORDER BY u.created DESC LIMIT 500`).all()).results;

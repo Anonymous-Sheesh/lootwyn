@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, user_id TEXT NOT NU
 CREATE INDEX IF NOT EXISTS sessions_user ON sessions(user_id);
 CREATE TABLE IF NOT EXISTS seller_apps (user_id TEXT PRIMARY KEY, shop_name TEXT NOT NULL, games TEXT NOT NULL, experience TEXT, other_sites TEXT, country TEXT, status TEXT NOT NULL DEFAULT 'pending', note TEXT, created INTEGER NOT NULL, updated INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS login_attempts (key TEXT PRIMARY KEY, n INTEGER NOT NULL, reset INTEGER NOT NULL);
-CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, user_id TEXT, email TEXT NOT NULL, items TEXT NOT NULL, total REAL NOT NULL, status TEXT NOT NULL, roblox_user TEXT, method TEXT, bot_id TEXT, attempts INTEGER NOT NULL DEFAULT 0, note TEXT, created INTEGER NOT NULL, updated INTEGER NOT NULL, test INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, user_id TEXT, email TEXT NOT NULL, items TEXT NOT NULL, total REAL NOT NULL, status TEXT NOT NULL, roblox_user TEXT, method TEXT, bot_id TEXT, attempts INTEGER NOT NULL DEFAULT 0, note TEXT, created INTEGER NOT NULL, updated INTEGER NOT NULL, test INTEGER NOT NULL DEFAULT 0, claim_token TEXT UNIQUE);
 CREATE INDEX IF NOT EXISTS orders_status ON orders(status, created);
 CREATE TABLE IF NOT EXISTS order_events (id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT NOT NULL, t INTEGER NOT NULL, status TEXT, who TEXT, msg TEXT);
 CREATE INDEX IF NOT EXISTS order_events_o ON order_events(order_id, t);

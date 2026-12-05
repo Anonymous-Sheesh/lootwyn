@@ -354,6 +354,26 @@ table.stack thead{display:none}table.stack tr{display:grid;padding:8px 0;border-
 #admBtn[hidden]{display:none}
 #signin.sec,#admBtn{padding:0 14px}
 #signin{white-space:nowrap;height:40px;max-width:160px;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center}
+
+/* simple deliver screen */
+.okbig{display:grid;gap:4px;background:color-mix(in srgb,var(--save) 12%,var(--card));border:1.5px solid var(--save);border-radius:12px;padding:16px 18px;margin:0 0 16px}.okbig b{font-size:22px;color:var(--save)}.okbig span{font-size:15px}
+.dk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin:16px 0;max-width:720px}
+.dk-top{display:flex;gap:12px;align-items:center}.dk-top img{width:56px;height:56px;border-radius:50%;background:var(--soft)}.dk-top>div{flex:1}.dk-who{font-size:20px;font-weight:700}
+.dk-dots{list-style:none;display:flex;gap:6px;margin:0;padding:0}.dk-dots li{width:28px;height:6px;border-radius:9px;background:var(--line)}.dk-dots li.done{background:var(--save)}.dk-dots li.now{background:var(--blue)}
+.admp .dk-h,.dk-h{font-size:24px;line-height:1.25;margin:18px 0 8px}.dk-b p{font-size:16px;margin:0 0 12px}
+.dk-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0 0 16px}.dk-items.dim{opacity:.7}
+.dk-it{border:1.5px solid var(--line);border-radius:10px;padding:10px;display:grid;justify-items:center;gap:6px;text-align:center}
+.dk-it img,.dk-it span{width:72px;height:72px;object-fit:contain;border-radius:8px;background:var(--soft)}.dk-it b{font-size:15px}.dk-it em{font-style:normal;font-weight:800;font-size:18px;color:var(--blue)}
+.dk-go{width:100%;height:56px!important;font-size:18px!important;border-radius:10px}.dk-open{width:100%;height:48px;margin:0 0 12px;font-size:16px}
+.dk-prob{margin-top:14px;font-size:14px}.dk-prob summary{cursor:pointer;color:var(--mute)}.dk-prob>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.dk-empty{text-align:center}.dk-empty .dk-big{font-size:44px}.dk-empty .btn{margin-top:8px}
+.dk-wait{max-width:720px;background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600}
+.dk-bots{max-width:720px;display:grid;gap:10px;margin-top:20px;font-size:14px}
+.dk-sw{display:flex;gap:12px;align-items:center;cursor:pointer;padding:8px 0;border-top:1px solid var(--line)}.dk-sw input{position:absolute;opacity:0;width:1px;height:1px}
+.dk-sw .sw{width:44px;height:26px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .15s}
+.dk-sw .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.3);transition:left .15s}
+.dk-sw input:checked+.sw{background:var(--save)}.dk-sw input:checked+.sw::after{left:21px}.dk-sw input:focus-visible+.sw{outline:2px solid var(--blue);outline-offset:2px}.dk-sw input:disabled+.sw{opacity:.6}
+.dk-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}@media(max-width:560px){.dk-two{grid-template-columns:1fr}}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("lw_theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 </head>
@@ -1337,20 +1357,21 @@ function renderPricing(){
   draw();
 }
 /* ---------- claim an order + live delivery tracker ---------- */
-const CL={id:'',email:'',order:null,err:'',busy:false,method:'server',user:'',t:null};
-try{const s=JSON.parse(localStorage.getItem('lw_claim')||'null');if(s){CL.id=s.id||'';CL.email=s.email||''}}catch(e){}
+const CL={id:'',email:'',c:'',order:null,err:'',busy:false,method:'server',user:'',t:null,alt:false};
+const clQ=()=>CL.c?`c=${encodeURIComponent(CL.c)}`:`id=${encodeURIComponent(CL.id)}&email=${encodeURIComponent(CL.email)}`;
+try{const s=JSON.parse(localStorage.getItem('lw_claim')||'null');if(s){CL.id=s.id||'';CL.email=s.email||'';CL.c=s.c||''}}catch(e){}
 const DONE=['delivered','cancelled','refunded'];
 const avatar=id=>id?`<img src="/api/rbx-avatar?id=${encodeURIComponent(id)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:'<img alt="">';
 const itemRow=w=>{const it=ITEMS.find(i=>i.k===w.k),src=it&&IMG(it.k);return `<div class="cli">${src?`<img src="${src}" alt="">`:'<span class="ph"></span>'}<b>${esc(w.n||(it&&it.n)||w.k)}</b><span class="q">× ${w.q}</span></div>`};
 const STEPS=[['paid','Paid','Payment received'],['queued','In the queue','A delivery bot picks up your order'],['bot_assigned','Bot ready','Meet the bot in Murder Mystery 2'],['trading','Trade','Accept the trade when the items match'],['delivered','Delivered','The items are in your inventory']];
 const stepIdx=st=>({payment_pending:-1,paid:0,queued:1,retry_required:1,bot_assigned:2,connecting:2,trading:3,delivered:4}[st]??-1);
 function claimPoll(){clearTimeout(CL.t);if(!CL.order||DONE.includes(CL.order.status)||curRoute()!=='claim')return;
-  CL.t=setTimeout(async()=>{if(document.hidden){claimPoll();return}try{const d=await api(`/api/order?id=${encodeURIComponent(CL.id)}&email=${encodeURIComponent(CL.email)}`);const was=CL.order.status;CL.order=d.order;if(was!==d.order.status){drawClaim();if(d.order.status==='delivered')toast('Delivered — enjoy your items!')}else drawClaim(true)}catch(e){}claimPoll()},4000)}
-async function claimFind(e){e&&e.preventDefault();CL.id=$('#clId').value.trim().toUpperCase();CL.email=$('#clEmail').value.trim();CL.err='';
-  if(!CL.id||!CL.email){CL.err='Enter your order number and the email you paid with.';return drawClaim()}
-  CL.busy=true;drawClaim();try{const d=await api(`/api/order?id=${encodeURIComponent(CL.id)}&email=${encodeURIComponent(CL.email)}`);CL.order=d.order;try{localStorage.setItem('lw_claim',JSON.stringify({id:CL.id,email:CL.email}))}catch(e){}}catch(x){CL.err=x.message}CL.busy=false;drawClaim();claimPoll()}
+  CL.t=setTimeout(async()=>{if(document.hidden){claimPoll();return}try{const d=await api(`/api/order?${clQ()}`);const was=CL.order.status;CL.order=d.order;if(was!==d.order.status){drawClaim();if(d.order.status==='delivered')toast('Delivered — enjoy your items!')}else drawClaim(true)}catch(e){}claimPoll()},4000)}
+async function claimFind(e){e&&e.preventDefault();if(e||!CL.c){CL.c='';CL.id=$('#clId').value.trim().toUpperCase();CL.email=$('#clEmail').value.trim()}CL.err='';
+  if(!CL.c&&(!CL.id||!CL.email)){CL.err='Enter your order number and the email you paid with.';return drawClaim()}
+  CL.busy=true;drawClaim();try{const d=await api(`/api/order?${clQ()}`);CL.order=d.order;try{localStorage.setItem('lw_claim',JSON.stringify({id:CL.id,email:CL.email,c:CL.c}))}catch(e){}}catch(x){CL.err=x.message}CL.busy=false;drawClaim();claimPoll()}
 async function claimSend(e){e.preventDefault();CL.user=$('#clUser').value.trim();CL.err='';CL.busy=true;drawClaim();
-  try{const d=await api('/api/claim',{id:CL.id,email:CL.email,robloxUser:CL.user,method:CL.method});CL.order=d.order}catch(x){CL.err=x.message}CL.busy=false;drawClaim();claimPoll()}
+  try{const d=await api('/api/claim',{id:CL.id,email:CL.email,c:CL.c,robloxUser:CL.user,method:CL.method});CL.order=d.order}catch(x){CL.err=x.message}CL.busy=false;drawClaim();claimPoll()}
 function drawClaim(quiet){const o=CL.order,B=$('#clBody');if(!B)return;
   if(!o){B.innerHTML=`<div class="cl"><h1>Get your items</h1><p class="lead">Enter your order number and the email you paid with. You’ll pick how to meet our delivery bot in Murder Mystery 2.</p>
     <form class="clf box" id="clF" style="padding:18px"><label>Order number<input id="clId" value="${esc(CL.id)}" placeholder="LW-1A2B-3C4D" autocomplete="off" spellcheck="false"></label>
@@ -1362,25 +1383,24 @@ function drawClaim(quiet){const o=CL.order,B=$('#clBody');if(!B)return;
   let main='';
   if(o.status==='payment_pending')main=`<div class="err">This order is waiting for payment. Once it’s paid you can claim it here.</div>`;
   else if(o.status==='paid'||(o.status==='retry_required'&&!o.robloxUser)){
-    main=`<form class="clf" id="clC"><label>Your Roblox username <span class="hint">The name you log in with, not your display name.</span><input id="clUser" value="${esc(CL.user)}" autocomplete="off" spellcheck="false" placeholder="e.g. Builderman" maxlength="20"></label>
-      <div><div style="font-weight:600;font-size:14px;margin-bottom:6px">How do you want to meet the bot?</div><div class="meth" role="group">
-      <button type="button" data-m="server" aria-pressed="${CL.method==='server'}"><b>Join its private server</b><span>Fastest. You get a link that opens MM2 in the bot’s server.</span></button>
-      <button type="button" data-m="friend" aria-pressed="${CL.method==='friend'}"><b>Add the bot as a friend</b><span>Send a friend request, then join it in game.</span></button></div></div>
-      ${CL.err?`<div class="err" role="alert">${esc(CL.err)}</div>`:''}<button class="btn" ${CL.busy?'disabled':''}>${CL.busy?'Checking your username…':'Send my items'}</button></form>`}
+    main=`<form class="clf" id="clC"><label style="font-size:16px">What’s your Roblox username?<input id="clUser" value="${esc(CL.user)}" autocomplete="off" spellcheck="false" placeholder="e.g. Builderman" maxlength="20" style="height:50px;font-size:17px"><span class="hint">The name you log in with — not your display name.</span></label>
+      ${CL.err?`<div class="err" role="alert">${esc(CL.err)}</div>`:''}<button class="btn" style="height:50px;font-size:16px" ${CL.busy?'disabled':''}>${CL.busy?'Checking…':'Send me my items'}</button>
+      <p class="mute" style="margin:0;font-size:13.5px">${CL.method==='friend'?'You’ll add our bot as a friend and join it. <a href="#" id="clAlt">Join its private server instead</a>':'You’ll get one button that opens Roblox right next to our bot. <a href="#" id="clAlt">Can’t join private servers?</a>'}</p></form>`}
   else{const nt=(o.trades||[]).length,multi=nt>1?`MM2 trades hold 4 different items, so you’ll get <b>${nt} trades</b> from the same bot. Accept each one only if it matches its list above.`:'Accept the trade only if it shows exactly the items above.';const i=stepIdx(o.status),bad=o.status==='retry_required'||o.status==='cancelled'||o.status==='refunded';
     const meet=o.bot&&['bot_assigned','connecting','trading'].includes(o.status)?`<div class="meet"><div class="who">${avatar(o.bot.id)}<div><b>${esc(o.bot.user)}</b><div class="mute" style="font-size:13px">${o.bot.online?'Online now':'Reconnecting…'} · our delivery bot</div></div></div>
-      ${o.method==='server'&&o.bot.link?`<ol><li>Open the private server: <a class="btn" style="height:34px;margin-top:4px" href="${esc(o.bot.link)}" target="_blank" rel="noopener">Join ${esc(o.bot.user)}’s server</a></li><li>Wait for a trade request from <b>${esc(o.bot.user)}</b>.</li><li>${multi}</li></ol>`
+      ${o.method==='server'&&o.bot.link?`${o.status==='bot_assigned'?`<a class="btn dk-go" href="${esc(o.bot.link)}" target="_blank" rel="noopener">▶ Join ${esc(o.bot.user)} in Roblox</a>`:''}<p style="margin:0;font-size:15px">${o.status==='trading'?`<b>${esc(o.bot.user)} sent you a trade.</b> `:o.status==='bot_assigned'?'Tap the button, then wait — ':''}Accept the trade from <b>${esc(o.bot.user)}</b> when it shows your items. ${(o.trades||[]).length>1?`There will be <b>${o.trades.length} trades</b> (MM2 fits 4 items per trade).`:''}</p>`
         :`<ol><li>Send a friend request to <a href="https://www.roblox.com/users/${encodeURIComponent(o.bot.id||'')}/profile" target="_blank" rel="noopener"><b>${esc(o.bot.user)}</b></a>.</li><li>When it accepts, join it in Murder Mystery 2.</li><li>${multi}</li></ol>`}
       <div class="safe">The only real bot for this order is <b>${esc(o.bot.user)}</b>. We never ask for your password, cookies or items in return.</div></div>`:'';
     main=`${bad?`<div class="err" role="status">${esc(o.status==='retry_required'?'Your delivery needs a person. We’ve been alerted and will finish it — you don’t need to do anything else. Reply in Messages if you’ll be offline.':o.status==='refunded'?'This order was refunded.':'This order was cancelled.')}</div>`:''}
+      ${o.status==='delivered'?`<div class="okbig"><b>✓ Delivered</b><span>Your items are in your Murder Mystery 2 inventory. Enjoy!</span></div>`:''}
       ${o.status==='queued'?`<p style="margin:0 0 12px">${o.ahead?`${o.ahead} order${o.ahead>1?'s':''} ahead of you.`:'You’re next.'} Keep this page open — it updates by itself.</p>`:''}${meet}
       <ol class="trk">${STEPS.map((s,n)=>`<li class="${n<i||o.status==='delivered'?'done':n===i&&!bad?'now':''}"><span class="dot">${n<i||o.status==='delivered'?'✓':n+1}</span><div><b>${s[1]}</b><span>${s[0]==='trading'&&(o.trades||[]).length>1?`${o.tradesDone} of ${o.trades.length} trades accepted`:s[2]}</span></div></li>`).join('')}</ol>
       <details><summary class="mute" style="font-size:13px;cursor:pointer">Activity</summary><div class="clog">${o.events.slice().reverse().map(e=>`<div>${new Date(e.t).toLocaleString([], {dateStyle:'short',timeStyle:'short'})} — ${esc(e.msg||e.status)}</div>`).join('')}</div></details>`}
   if(quiet&&B.querySelector('#clUser'))return;           // don't wipe what they're typing
   B.innerHTML=`<div class="cl">${head}${main}</div>`;
-  $('#clOther').onclick=e=>{e.preventDefault();clearTimeout(CL.t);CL.order=null;CL.err='';drawClaim()};
-  const f=$('#clC');if(f){f.onsubmit=claimSend;f.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{CL.user=$('#clUser').value;CL.method=b.dataset.m;drawClaim()})}}
-function renderClaim(){if(!PATHMODE&&!CL.order){drawClaim();return}if(CL.id&&CL.email&&!CL.order){drawClaim();claimFind()}else{drawClaim();claimPoll()}}
+  $('#clOther').onclick=e=>{e.preventDefault();clearTimeout(CL.t);CL.order=null;CL.c='';CL.err='';try{localStorage.removeItem('lw_claim')}catch(x){}drawClaim()};
+  const f=$('#clC');if(f){f.onsubmit=claimSend;$('#clAlt').onclick=e=>{e.preventDefault();CL.user=$('#clUser').value;CL.method=CL.method==='friend'?'server':'friend';drawClaim()}}}
+function renderClaim(){const c=(new URLSearchParams(location.search).get('c')||'').toLowerCase();if(/^[a-f0-9]{32}$/.test(c)&&c!==CL.c){CL.c=c;CL.order=null;CL.err=''}if(!PATHMODE&&!CL.order){drawClaim();return}if((CL.c||(CL.id&&CL.email))&&!CL.order){drawClaim();claimFind()}else{drawClaim();claimPoll()}}
 
 /* ---------- admin: deliveries, bots, stock ---------- */
 const DV={d:null,t:null,err:'',tok:null};
@@ -1428,7 +1448,7 @@ function drawDelivery(){const B=$('#dvBody');if(!B)return;
   <h2>Log</h2><div class="box" style="padding:12px;max-height:260px;overflow:auto;font-size:13px">${d.log.map(l=>`<div><span class="mute">${new Date(l.t).toLocaleString([], {dateStyle:'short',timeStyle:'medium'})}</span> · ${esc((d.bots.find(b=>b.id===l.bot_id)||{}).label||l.bot_id)} · <b>${esc(l.kind)}</b> ${esc(l.msg||'')}</div>`).join('')||'<span class="mute">Nothing yet.</span>'}</div></div>`;
   B.querySelectorAll('[data-o]').forEach(x=>x.onclick=()=>{const a=x.dataset.o;if((a==='cancel'||a==='delivered')&&!confirmAct(a==='cancel'?'Cancel this order?':'Mark this order delivered? Only do this after the trade went through.'))return;dvDo('/api/admin/order',{action:a,id:x.dataset.id},'Done')});
   B.querySelectorAll('[data-assign]').forEach(x=>x.onchange=()=>x.value&&dvDo('/api/admin/order',{action:'assign',id:x.dataset.assign,bot:x.value},'Assigned'));
-  B.querySelectorAll('[data-copy]').forEach(x=>x.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(`${location.origin}/claim/  ·  Order ${x.dataset.copy}`);toast('Copied — send it to the buyer')});
+  B.querySelectorAll('[data-copy]').forEach(x=>x.onclick=async()=>{try{const r=await api('/api/admin/order',{action:'link',id:x.dataset.copy});await navigator.clipboard.writeText(`${location.origin}/claim/?c=${r.claim}`);toast('Link copied — send it to the buyer. They only type their Roblox name.')}catch(e){toast(e.message)}});
   B.querySelectorAll('[data-b]').forEach(x=>x.onclick=async()=>{const a=x.dataset.b,id=x.dataset.id;
     if(a==='remove'&&!confirmAct('Remove this bot? Its stock list is deleted too.'))return;
     if(a==='link'){const l=prompt('Paste the bot’s private server share link (roblox.com/share?code=…&type=Server). Leave empty to clear.');if(l===null)return;return dvDo('/api/admin/bot',{action:'link',id,link:l.trim()},'Saved')}
@@ -1438,7 +1458,7 @@ function drawDelivery(){const B=$('#dvBody');if(!B)return;
   $('#dvStock').onsubmit=e=>{e.preventDefault();const it=byName($('#sItem').value);if(!it)return toast('Pick an item from the list');dvDo('/api/admin/stock',{bot:$('#sBot').value,k:it.k,n:it.n,q:+$('#sQty').value},'Stock saved')};
   $('#nItem').oninput=()=>{const it=byName($('#nItem').value),q=it&&it.cmp&&it.cmp.q;if(q&&q.p)$('#nPrice').value=q.p};
   $('#dvNew').onsubmit=async e=>{e.preventDefault();const it=byName($('#nItem').value);if(!it)return toast('Pick an item from the list');
-    const r=await dvDo('/api/admin/order',{action:'create',email:$('#nEmail').value,paid:$('#nPaid').checked,items:[{k:it.k,n:it.n,q:+$('#nQty').value,p:+$('#nPrice').value||0}]});if(r&&r.id)toast('Order '+r.id+' created')};
+    const r=await dvDo('/api/admin/order',{action:'create',email:$('#nEmail').value,paid:$('#nPaid').checked,items:[{k:it.k,n:it.n,q:+$('#nQty').value,p:+$('#nPrice').value||0}]});if(r&&r.id){try{await navigator.clipboard.writeText(`${location.origin}/claim/?c=${r.claim}`);toast('Order '+r.id+' created — claim link copied, send it to the buyer')}catch(e){toast('Order '+r.id+' created')}}};
 }
 const confirmAct=m=>window.confirm(m);
 function renderDelivery(){drawDelivery();if(PATHMODE&&ME&&ME.role==='admin')dvLoad()}
@@ -1446,7 +1466,7 @@ function renderDelivery(){drawDelivery();if(PATHMODE&&ME&&ME.role==='admin')dvLo
 const ADM={tab:'desk',d:null,users:null,apps:null,set:{},t:null,beat:null,here:new Set(),seen:new Set(),sound:true,test:null,busy:false};
 try{const h=JSON.parse(localStorage.getItem('lw_adm_here')||'[]');h.forEach(x=>ADM.here.add(x));ADM.sound=localStorage.getItem('lw_adm_snd')!=='0'}catch(e){}
 const saveHere=()=>{try{localStorage.setItem('lw_adm_here',JSON.stringify([...ADM.here]))}catch(e){}};
-const ADM_TABS=[['desk','Delivery desk'],['test','Test lab'],['sellers','Sellers'],['users','Users'],['site','Site & prices']];
+const ADM_TABS=[['desk','Deliver'],['test','Test it'],['sellers','Sellers'],['users','Users'],['site','Site & prices']];
 const isAdmin=()=>!!(ME&&ME.role==='admin');
 function ding(){if(!ADM.sound)return;try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.25,c.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.5);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.5);setTimeout(()=>c.close(),800)}catch(e){}}
 const ridOf=o=>{try{return JSON.parse(o.note||'{}').rid||null}catch(e){return null}};
@@ -1467,80 +1487,56 @@ function renderAdmin(){if(!PATHMODE){$('#admBody').innerHTML='<h1>Admin</h1><p c
 function drawAdmin(){const B=$('#admBody');if(!B)return;
   if(!isAdmin()){B.innerHTML=`<h1>Admin</h1><p class="mute">${ME?'This account isn’t an admin.':'Sign in with the admin account to see this.'}</p>${ME?'':'<button class="btn" id="admIn">Sign in</button>'}`;const x=$('#admIn');if(x)x.onclick=()=>openAuth('in');return}
   const tabs=`<div class="admh"><h1>Admin</h1><span class="mute" style="font-size:13.5px">Signed in as ${esc(ME.name)}</span></div>
-    <nav class="tabs admtabs">${ADM_TABS.map(([k,n])=>`<a href="#admin" data-at="${k}" class="${ADM.tab===k?'on':''}">${n}</a>`).join('')}<a href="#delivery">Orders, bots & stock ↗</a><a href="#pricing">Price table ↗</a><a href="#images">Images ↗</a></nav>`;
+    <nav class="tabs admtabs">${ADM_TABS.map(([k,n])=>`<a href="#admin" data-at="${k}" class="${ADM.tab===k?'on':''}">${n}</a>`).join('')}<a href="#delivery">Orders, bots & stock</a><a href="#pricing">Prices</a><a href="#images">Images</a></nav>`;
   const body={desk:admDesk,test:admTest,sellers:admSellers,users:admUsers,site:admSite}[ADM.tab]();
   B.innerHTML=tabs+(ADM.err?`<div class="err" style="margin:12px 0">${esc(ADM.err)}</div>`:'')+`<div class="admp">${body}</div>`;
   B.querySelectorAll('[data-at]').forEach(a=>a.onclick=e=>{e.preventDefault();ADM.tab=a.dataset.at;drawAdmin();admLoad(ADM.tab)});
   ({desk:bindDesk,test:bindTest,sellers:bindSellers,users:bindUsers,site:bindSite})[ADM.tab]()}
 
-/* delivery desk: every bot on one screen, one button per step */
+/* delivery desk: one big instruction and one big button per bot — nothing to learn */
+const noteJ=o=>{try{return JSON.parse(o.note||'{}')||{}}catch(e){return {}}};
+const bigItem=w=>{const it=ITEMS.find(i=>i.k===w.k),src=it&&IMG(it.k);return `<div class="dk-it">${src?`<img src="${src}" alt="">`:'<span></span>'}<b>${esc(w.n)}</b><em>×${w.q}</em></div>`};
+function deskStep(b,o){const tr=tradesOf(o.items),n=noteJ(o),td=Math.min(n.td||0,tr.length-1),k=td,last=k===tr.length-1,who=esc(o.roblox_user||''),st=o.status,sent=st==='trading'&&(n.ts||0)===k+1;
+  const of=tr.length>1?` · trade ${k+1} of ${tr.length}`:'';
+  if(st==='bot_assigned')return {n:1,title:`Get ${who} into the game with you`,body:`<p>Open Roblox on <b>${esc(b.roblox_user)}</b>${o.method==='friend'?` and accept the friend request from <b>${who}</b>, then wait in Murder Mystery 2.`:` in its private server. ${who} is getting the same link.`}</p>
+      ${b.server_link?`<a class="btn sec dk-open" href="${esc(b.server_link)}" target="_blank" rel="noopener">▶ Open ${esc(b.roblox_user)}’s server in Roblox</a>`:''}`,go:['connecting',`${who} is here`]};
+  if(!sent)return {n:2,title:`Send ${who} a trade${of}`,body:`<p>In MM2, trade <b>${who}</b> and put in exactly:</p><div class="dk-items">${tr[k].map(bigItem).join('')}</div>`,go:['trading','I sent the trade'],t:k+1};
+  return {n:3,title:`Did ${who} accept${of}?`,body:`<p>Wait for them to accept, then accept on your side.</p><div class="dk-items dim">${tr[k].map(bigItem).join('')}</div>`,go:[last?'delivered':'trade_done',last?'Yes — done ✓':'Yes — next trade'],t:k+1}}
 function admDesk(){const d=ADM.d;if(!d)return'<p class="mute">Loading…</p>';
-  const bots=d.bots.filter(b=>b.enabled),waiting=d.orders.filter(o=>o.status==='queued'||o.status==='retry_required'),unclaimed=d.orders.filter(o=>o.status==='paid');
-  const card=b=>{const o=b.current_order&&d.orders.find(x=>x.id===b.current_order),here=ADM.here.has(b.id)||b.test;
-    let inner='<div class="desk-idle">Waiting for an order…</div>';
-    if(o){const tr=tradesOf(o.items),td=tdOf(o),k=Math.min(td,tr.length-1),last=k===tr.length-1,st=o.status,rid=ridOf(o);
-      inner=`<div class="desk-o"><div class="desk-buyer">${avatar(rid)}<div><b>${esc(o.roblox_user||'')}</b><div class="mute">${o.method==='friend'?'Will send you a friend request':'Joining your private server'} · ${esc(o.id)}${o.test?' · <span class="st w">test</span>':''}</div></div>
-        ${rid?`<a class="mini" href="https://www.roblox.com/users/${encodeURIComponent(rid)}/profile" target="_blank" rel="noopener">Profile ↗</a>`:''}</div>
-        <ol class="desk-tr">${tr.map((t,n)=>`<li class="${n<td?'done':n===k?'now':''}"><span>${n<td?'✓':n+1}</span><div>${tr.length>1?`<b>Trade ${n+1}</b> `:''}${t.map(w=>`${esc(w.n)} <b>×${w.q}</b>`).join(' · ')}</div></li>`).join('')}</ol>
-        <div class="desk-act">${st==='bot_assigned'?`<button class="btn" data-dv="connecting" data-b="${b.id}">Buyer is here</button>`:''}
-          ${st==='connecting'||st==='trading'?`<button class="btn ${st==='trading'?'sec':''}" data-dv="trading" data-t="${k+1}" data-b="${b.id}">Sent trade ${tr.length>1?k+1:''}</button><button class="btn" data-dv="${last?'delivered':'trade_done'}" data-t="${k+1}" data-b="${b.id}">${last?'Accepted · delivered ✓':`Trade ${k+1} accepted → next`}</button>`:''}
-          <button class="mini" data-dv="failed" data-b="${b.id}">Failed…</button></div>
-        <div class="mute desk-tip">Check the name in the trade window is exactly <b>${esc(o.roblox_user||'')}</b> before sending.</div></div>`}
-    return `<div class="desk-c ${o?'busy':''}"><div class="desk-h"><span class="on-d ${b.online?'y':''}"></span><b>${esc(b.label)}</b><span class="mute">${esc(b.roblox_user)}</span>${b.test?'<span class="st w">test bot</span>':''}
-      <span style="flex:1"></span>${b.test?'':`<label class="desk-here"><input type="checkbox" data-here="${b.id}" ${here?'checked':''}> online from this browser</label>`}</div>${inner}</div>`};
-  return `<div class="desk-top"><p class="mute" style="margin:0;flex:1">Every bot on one screen. When an order lands you hear a ding; press the buttons as the trade happens and the buyer’s page updates live. Bots ticked <i>online from this browser</i> take orders while this page is open — no bot program needed.</p>
-    <label class="desk-here"><input type="checkbox" id="admSnd" ${ADM.sound?'checked':''}> sound</label></div>
-    <div class="dvk" style="margin:12px 0"><div><b>${bots.filter(b=>b.online).length}/${bots.length}</b><span>bots online</span></div><div><b>${bots.filter(b=>b.current_order).length}</b><span>delivering now</span></div><div><b>${waiting.length}</b><span>waiting for a bot</span></div><div><b>${unclaimed.length}</b><span>paid, not claimed yet</span></div></div>
-    ${bots.length?`<div class="desk-g">${bots.map(card).join('')}</div>`:`<div class="box" style="padding:16px">No bots yet. Add one in <a href="#delivery">Orders, bots & stock</a>, or run a test in the <a href="#admin" data-at="test">Test lab</a> — it makes a test bot for you.</div>`}
-    ${waiting.length?`<h2 style="font-size:16px;margin:20px 0 8px">Waiting for a bot</h2><div class="box" style="padding:10px 14px;font-size:14px">${waiting.map(o=>`<div style="padding:4px 0">${esc(o.id)} · ${o.items.map(w=>esc(w.n)+' ×'+w.q).join(', ')} → <b>${esc(o.roblox_user||'')}</b> <span class="mute">${o.status==='retry_required'?'· needs a person':'· no online bot has all the items'}</span></div>`).join('')}</div>`:''}`}
+  const bots=d.bots.filter(b=>b.enabled),busy=bots.filter(b=>b.current_order),idle=bots.filter(b=>!b.current_order);
+  const waiting=d.orders.filter(o=>o.status==='queued'||o.status==='retry_required');
+  const job=b=>{const o=d.orders.find(x=>x.id===b.current_order);if(!o)return'';const s=deskStep(b,o);
+    return `<div class="dk"><div class="dk-top">${avatar(ridOf(o))}<div><div class="dk-who">${esc(o.roblox_user||'')}</div><div class="mute">${esc(o.id)} · bot ${esc(b.label)}${o.test?' · <span class="st w">test</span>':''}</div></div><ol class="dk-dots">${[1,2,3].map(i=>`<li class="${i<s.n?'done':i===s.n?'now':''}"></li>`).join('')}</ol></div>
+      <h2 class="dk-h">${s.title}</h2><div class="dk-b">${s.body}</div>
+      <button class="btn dk-go" data-dv="${s.go[0]}" data-t="${s.t||''}" data-b="${b.id}" ${ADM.busy?'disabled':''}>${s.go[1]}</button>
+      <details class="dk-prob"><summary>Something went wrong</summary><div>${[['They never came','Buyer didn’t join in time'],['They declined the trade','Buyer declined the trade'],['Roblox crashed / disconnected','The bot disconnected']].map(([l,m])=>`<button class="mini" data-fail="${esc(m)}" data-b="${b.id}">${l}</button>`).join('')}<span class="mute">The order goes back in line and is tried again.</span></div></details></div>`};
+  return `${busy.length?busy.map(job).join(''):`<div class="dk dk-empty"><div class="dk-big">☕</div><h2 class="dk-h">Nothing to deliver right now</h2><p class="mute">Keep this page open — it dings when an order comes in.${bots.some(b=>b.online)?'':' No bot is online yet: switch one on below.'}</p>${d.orders.length?'':'<button class="btn sec" data-at="test">Try a test order first</button>'}</div>`}
+    ${waiting.length?`<div class="dk-wait">⏳ ${waiting.length} order${waiting.length>1?'s are':' is'} waiting for a bot that has the items. <a href="#delivery">See stock</a></div>`:''}
+    <div class="dk-bots"><b>Your bots</b>${bots.length?bots.map(b=>`<label class="dk-sw"><input type="checkbox" data-here="${b.id}" ${ADM.here.has(b.id)||b.test?'checked':''} ${b.test?'disabled':''}><span class="sw"></span><span><b>${esc(b.label)}</b> <span class="mute">${esc(b.roblox_user)}</span><br><span class="mute sm">${b.current_order?'delivering':b.online?'ready for orders':'off'}${b.test?' · test bot':''}</span></span></label>`).join(''):'<span class="mute">None yet — <a href="#delivery">add a bot</a>.</span>'}
+      <label class="dk-sw"><input type="checkbox" id="admSnd" ${ADM.sound?'checked':''}><span class="sw"></span><span>Ding on new orders</span></label></div>`}
 function bindDesk(){const B=$('#admBody');
-  B.querySelectorAll('[data-dv]').forEach(x=>x.onclick=async()=>{const s=x.dataset.dv;let msg='';
-    if(s==='failed'){msg=prompt('What went wrong? The order goes back to the queue (after 3 tries it waits for a person).','Buyer didn’t join in time');if(msg===null)return}
-    if(s==='delivered'&&!confirm('Mark delivered? Only after the buyer accepted the trade in game.'))return;
-    drive(x.dataset.b,s,{trade:+x.dataset.t||undefined,msg})});
+  B.querySelectorAll('[data-dv]').forEach(x=>x.onclick=()=>drive(x.dataset.b,x.dataset.dv,{trade:+x.dataset.t||undefined}));
+  B.querySelectorAll('[data-fail]').forEach(x=>x.onclick=()=>drive(x.dataset.b,'failed',{msg:x.dataset.fail}));
   B.querySelectorAll('[data-here]').forEach(x=>x.onchange=()=>{const id=x.dataset.here;if(x.checked)ADM.here.add(id);else ADM.here.delete(id);saveHere();drive(id,x.checked?'online':'offline')});
   const s=$('#admSnd');if(s)s.onchange=()=>{ADM.sound=s.checked;try{localStorage.setItem('lw_adm_snd',s.checked?'1':'0')}catch(e){}if(s.checked)ding()};
   B.querySelectorAll('.admp [data-at]').forEach(a=>a.onclick=e=>{e.preventDefault();ADM.tab=a.dataset.at;drawAdmin();admLoad(ADM.tab)})}
 
-/* test lab: a real order through the real system, marked as a test, nobody charged */
-function testItems(big){const pool=ITEMS.filter(i=>i.g==='mm2'&&i.cmp&&i.cmp.q&&i.cmp.q.p).sort((a,b)=>(popScore?popScore(b)-popScore(a):0)).slice(0,40);
-  const pick=pool.slice(0,big?6:1);return pick.map((i,n)=>({k:i.k,n:i.n,q:big&&n===0?2:1,p:i.cmp.q.p}))}
+/* test: one button, then two */
+function testItems(big){const pool=ITEMS.filter(i=>i.g==='mm2'&&i.cmp&&i.cmp.q&&i.cmp.q.p).sort((a,b)=>popScore(b)-popScore(a)).slice(0,40);
+  return pool.slice(0,big?6:1).map((i,n)=>({k:i.k,n:i.n,q:big&&n===0?2:1,p:i.cmp.q.p}))}
 function admTest(){const t=ADM.test,d=ADM.d,o=t&&d&&d.orders.find(x=>x.id===t.id);
-  return `<div class="lab"><div class="lab-l">
-    <h2>Run a test delivery</h2><p class="mute">This sends a real order through the real system — claim page, queue, bot, trades, stock — marked <span class="st w">test</span>. Nobody is charged and nothing is traded in Roblox. Use two windows: the buyer view and the Delivery desk.</p>
-    <div class="meth" style="margin:12px 0"><button type="button" data-big="0" aria-pressed="${!ADM.big}"><b>Small order</b><span>1 item, one trade</span></button><button type="button" data-big="1" aria-pressed="${!!ADM.big}"><b>Big order</b><span>6 items → 2 trades (MM2 fits 4 per trade)</span></button></div>
-    ${d&&d.bots.some(b=>b.test)?'':`<label class="clf" style="margin-bottom:10px"><span style="font-weight:600;font-size:14px">Roblox account to show as the test bot <span class="hint">(any real username, for its name and avatar)</span></span><input id="tbUser" value="Roblox" maxlength="20" style="height:38px;border:1px solid var(--line);border-radius:6px;padding:0 10px;background:var(--card);color:var(--ink);font:inherit"></label>`}
-    <button class="btn" id="tGo" ${ADM.busy?'disabled':''}>Start test delivery</button>
-    ${t?`<div class="box" style="padding:14px;margin-top:14px"><b>Test order ${esc(t.id)}</b> · ${o?`<span class="st ${stCls(o.status)}">${stName(o.status)}</span>`:''}
-      <ol class="lab-steps"><li class="${o&&o.status!=='paid'?'done':''}"><button class="mini p" id="tBuyer">Open buyer view ↗</button> — it opens with this order filled in. Type a Roblox username (yours) and press <i>Send my items</i>.</li>
-      <li class="${o&&['connecting','trading','delivered'].includes(o.status)?'done':''}">Come back here and open the <a href="#admin" data-at="desk">Delivery desk</a>. The test bot picks the order up; press <i>Buyer is here</i>.</li>
-      <li class="${o&&o.status==='delivered'?'done':''}">Press <i>Sent trade</i>, then <i>Accepted</i>. Watch the buyer view change within 4 seconds.</li></ol></div>`:''}
-    <p style="margin-top:18px"><button class="mini" id="tClean">Delete all test orders and test bots</button></p></div>
-    <div class="lab-r"><h2>What a bot PC shows</h2><p class="mute">Each delivery account’s PC runs the bot program from the <code>bot</code> folder (or you use the Delivery desk instead). This is its screen during a 2-trade order:</p>
-    <pre class="term">Keys: J joined · T trade sent · D delivered · F failed · P pause
-Connected as Bot01. Waiting for orders…
-<span>────────────────────────────────────────</span>
-NEW ORDER LW-6064-E768
-  to:   NotIbaddie  (roblox.com/users/1589932206/profile)
-  how:  they join your private server
-  trade 1: Harvester ×2, Icepiercer ×1, Corrupt ×1, Bat ×1
-  trade 2: Elderwood Blade ×1, Gingerscope ×1
-<span>────────────────────────────────────────</span>
-→ Trade 1 of 2: Harvester ×2, Icepiercer ×1, …
-  → connecting: NotIbaddie is with the bot
-  → trading: Trade sent — check the items and accept
-  → trade_done
-→ Trade 2 of 2: Elderwood Blade ×1, Gingerscope ×1
-  → trading: Trade sent — check the items and accept
-  → delivered
-Done. Waiting for the next order…</pre></div></div>`}
+  return `<div class="dk" style="max-width:640px"><h2 class="dk-h">Try the whole thing yourself</h2><p class="mute">Makes a pretend paid order (nobody is charged, nothing moves in Roblox) so you can be the buyer and the deliverer at the same time.</p>
+    <div class="meth" style="margin:14px 0"><button type="button" data-big="0" aria-pressed="${!ADM.big}"><b>1 item</b><span>One trade</span></button><button type="button" data-big="1" aria-pressed="${!!ADM.big}"><b>6 items</b><span>Two trades (MM2 fits 4 per trade)</span></button></div>
+    <button class="btn dk-go" id="tGo" ${ADM.busy?'disabled':''}>Make a test order</button>
+    ${t?`<div class="dk-two"><button class="btn sec dk-go" id="tBuyer">1 · Open it as the buyer ↗</button><button class="btn dk-go" data-at="desk">2 · Deliver it</button></div>
+      <p class="mute" style="margin:8px 0 0">Order ${esc(t.id)} · ${o?stName(o.status):''}. As the buyer, type any Roblox username. Then press <b>Deliver it</b> and follow the big button.</p>`:''}
+    <p style="margin:22px 0 0"><button class="mini" id="tClean">Delete all test orders</button></p></div>`}
 function bindTest(){const B=$('#admBody');
   B.querySelectorAll('[data-big]').forEach(b=>b.onclick=()=>{ADM.big=b.dataset.big==='1';drawAdmin()});
   B.querySelectorAll('.admp [data-at]').forEach(a=>a.onclick=e=>{e.preventDefault();ADM.tab=a.dataset.at;drawAdmin();admLoad(ADM.tab)});
-  $('#tGo').onclick=async()=>{ADM.busy=true;drawAdmin();try{const r=await api('/api/admin/test',{items:testItems(ADM.big),botUser:($('#tbUser')||{}).value});ADM.test=r;
-      try{localStorage.setItem('lw_claim',JSON.stringify({id:r.id,email:r.email}))}catch(e){}CL.id=r.id;CL.email=r.email;CL.order=null;toast('Test order '+r.id+' is paid and ready to claim')}catch(e){toast(e.message)}ADM.busy=false;admLoad('test')};
-  const bv=$('#tBuyer');if(bv)bv.onclick=()=>{try{localStorage.setItem('lw_claim',JSON.stringify({id:ADM.test.id,email:ADM.test.email}))}catch(e){}window.open('/claim/','lwbuyer')};
-  $('#tClean').onclick=async()=>{if(!confirm('Delete every test order and test bot?'))return;try{const r=await api('/api/admin/test',{action:'cleanup'});ADM.test=null;toast(`Deleted ${r.orders} test orders and ${r.bots} test bot${r.bots===1?'':'s'}`)}catch(e){toast(e.message)}admLoad('test')}}
+  $('#tGo').onclick=async()=>{ADM.busy=true;drawAdmin();try{const r=await api('/api/admin/test',{items:testItems(ADM.big),botUser:'Roblox'});ADM.test=r;toast('Test order ready')}catch(e){toast(e.message)}ADM.busy=false;admLoad('test')};
+  const bv=$('#tBuyer');if(bv)bv.onclick=()=>window.open('/claim/?c='+ADM.test.claim,'lwbuyer');
+  $('#tClean').onclick=async()=>{if(!confirm('Delete every test order and the test bot?'))return;try{const r=await api('/api/admin/test',{action:'cleanup'});ADM.test=null;toast(`Deleted ${r.orders} test order${r.orders===1?'':'s'}`)}catch(e){toast(e.message)}admLoad('test')}}
 
 /* sellers */
 function admSellers(){const a=ADM.apps;if(!a)return'<p class="mute">Loading…</p>';if(!a.length)return'<div class="box" style="padding:16px;margin-top:12px">No seller applications yet. They arrive from the <a href="#sell">Sell</a> page.</div>';
