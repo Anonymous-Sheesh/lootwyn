@@ -1292,7 +1292,7 @@ const CL={id:'',email:'',order:null,err:'',busy:false,method:'server',user:'',t:
 try{const s=JSON.parse(localStorage.getItem('lw_claim')||'null');if(s){CL.id=s.id||'';CL.email=s.email||''}}catch(e){}
 const DONE=['delivered','cancelled','refunded'];
 const avatar=id=>id?`<img src="/api/rbx-avatar?id=${encodeURIComponent(id)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:'<img alt="">';
-const itemRow=w=>{const it=ITEMS.find(i=>i.k===w.k),src=it&&bhImg(it.k);return `<div class="cli">${src?`<img src="${src}" alt="">`:'<span class="ph"></span>'}<b>${esc(w.n||(it&&it.n)||w.k)}</b><span class="q">× ${w.q}</span></div>`};
+const itemRow=w=>{const it=ITEMS.find(i=>i.k===w.k),src=it&&IMG(it.k);return `<div class="cli">${src?`<img src="${src}" alt="">`:'<span class="ph"></span>'}<b>${esc(w.n||(it&&it.n)||w.k)}</b><span class="q">× ${w.q}</span></div>`};
 const STEPS=[['paid','Paid','Payment received'],['queued','In the queue','A delivery bot picks up your order'],['bot_assigned','Bot ready','Meet the bot in Murder Mystery 2'],['trading','Trade','Accept the trade when the items match'],['delivered','Delivered','The items are in your inventory']];
 const stepIdx=st=>({payment_pending:-1,paid:0,queued:1,retry_required:1,bot_assigned:2,connecting:2,trading:3,delivered:4}[st]??-1);
 function claimPoll(){clearTimeout(CL.t);if(!CL.order||DONE.includes(CL.order.status)||curRoute()!=='claim')return;
