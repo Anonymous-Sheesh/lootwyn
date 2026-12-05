@@ -288,15 +288,15 @@ table.stack thead{display:none}table.stack tr{display:grid;padding:8px 0;border-
 .rbx{display:flex;align-items:center;gap:10px;font-size:14px;min-height:40px}.rbx img{width:40px;height:40px;border-radius:50%;background:var(--soft)}
 .clitems{display:grid;gap:8px;margin:0 0 14px}.cli{display:flex;align-items:center;gap:10px}.cli img,.cli .ph{width:40px;height:40px;border-radius:6px;background:var(--soft);object-fit:contain}
 .cli b{flex:1;font-weight:600}.cli .q{color:var(--mute)}
-.steps{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:0}
-.steps li{display:grid;grid-template-columns:26px 1fr;gap:10px;padding:0 0 16px;position:relative}
-.steps li:not(:last-child)::before{content:"";position:absolute;left:12px;top:26px;bottom:0;width:2px;background:var(--line)}
-.steps .dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--mute)}
-.steps .done .dot{background:var(--save);border-color:var(--save);color:#fff}
-.steps .now .dot{border-color:var(--blue);color:var(--blue)}
-.steps .now .dot::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--blue);animation:lwp 1.4s ease-in-out infinite}
-@keyframes lwp{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){.steps .now .dot::after{animation:none}}
-.steps b{display:block;font-size:15px}.steps span{color:var(--mute);font-size:13.5px}
+.trk{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:0}
+.trk li{display:grid;grid-template-columns:26px 1fr;gap:10px;padding:0 0 16px;position:relative}
+.trk li:not(:last-child)::before{content:"";position:absolute;left:12px;top:26px;bottom:0;width:2px;background:var(--line)}
+.trk .dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--mute)}
+.trk .done .dot{background:var(--save);border-color:var(--save);color:#fff}
+.trk .now .dot{border-color:var(--blue);color:var(--blue)}
+.trk .now .dot::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--blue);animation:lwp 1.4s ease-in-out infinite}
+@keyframes lwp{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){.trk .now .dot::after{animation:none}}
+.trk b{display:block;font-size:15px}.trk span{color:var(--mute);font-size:13.5px}
 .meet{border:1.5px solid var(--blue);border-radius:8px;padding:14px;display:grid;gap:10px;margin:4px 0 16px}
 .meet .who{display:flex;align-items:center;gap:10px}.meet .who img{width:48px;height:48px;border-radius:50%;background:var(--soft)}
 .meet ol{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px}
@@ -333,7 +333,7 @@ table.stack thead{display:none}table.stack tr{display:grid;padding:8px 0;border-
 .admp h2{font-size:17px;margin:0 0 6px}
 .desk-top{display:flex;gap:16px;align-items:flex-start;margin-top:14px}
 .desk-here{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);white-space:nowrap;cursor:pointer}.desk-here input{height:auto}
-.desk-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.desk-g{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
 .desk-c{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:10px;align-content:start}
 .desk-c.busy{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
 .desk-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
@@ -352,6 +352,8 @@ table.stack thead{display:none}table.stack tr{display:grid;padding:8px 0;border-
 .lwban{text-align:center;padding:8px 14px;font-size:14px;font-weight:600;color:#fff;background:#5b2fb3}.lwban a{color:inherit}
 .lwban.sale{background:#0b7a3e}.lwban.warn{background:#b45309}
 #admBtn[hidden]{display:none}
+#signin.sec,#admBtn{padding:0 14px}
+#signin{white-space:nowrap;height:40px;max-width:160px;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("lw_theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 </head>
@@ -1372,7 +1374,7 @@ function drawClaim(quiet){const o=CL.order,B=$('#clBody');if(!B)return;
       <div class="safe">The only real bot for this order is <b>${esc(o.bot.user)}</b>. We never ask for your password, cookies or items in return.</div></div>`:'';
     main=`${bad?`<div class="err" role="status">${esc(o.status==='retry_required'?'Your delivery needs a person. We’ve been alerted and will finish it — you don’t need to do anything else. Reply in Messages if you’ll be offline.':o.status==='refunded'?'This order was refunded.':'This order was cancelled.')}</div>`:''}
       ${o.status==='queued'?`<p style="margin:0 0 12px">${o.ahead?`${o.ahead} order${o.ahead>1?'s':''} ahead of you.`:'You’re next.'} Keep this page open — it updates by itself.</p>`:''}${meet}
-      <ol class="steps">${STEPS.map((s,n)=>`<li class="${n<i||o.status==='delivered'?'done':n===i&&!bad?'now':''}"><span class="dot">${n<i||o.status==='delivered'?'✓':n+1}</span><div><b>${s[1]}</b><span>${s[0]==='trading'&&(o.trades||[]).length>1?`${o.tradesDone} of ${o.trades.length} trades accepted`:s[2]}</span></div></li>`).join('')}</ol>
+      <ol class="trk">${STEPS.map((s,n)=>`<li class="${n<i||o.status==='delivered'?'done':n===i&&!bad?'now':''}"><span class="dot">${n<i||o.status==='delivered'?'✓':n+1}</span><div><b>${s[1]}</b><span>${s[0]==='trading'&&(o.trades||[]).length>1?`${o.tradesDone} of ${o.trades.length} trades accepted`:s[2]}</span></div></li>`).join('')}</ol>
       <details><summary class="mute" style="font-size:13px;cursor:pointer">Activity</summary><div class="clog">${o.events.slice().reverse().map(e=>`<div>${new Date(e.t).toLocaleString([], {dateStyle:'short',timeStyle:'short'})} — ${esc(e.msg||e.status)}</div>`).join('')}</div></details>`}
   if(quiet&&B.querySelector('#clUser'))return;           // don't wipe what they're typing
   B.innerHTML=`<div class="cl">${head}${main}</div>`;
