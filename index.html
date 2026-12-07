@@ -392,6 +392,13 @@ body.adm #admBtn{display:none}
 .admp{max-width:1100px;margin:0 auto}
 .admp>.dk,.admp>.dk-wait,.admp>.dk-bots{margin-left:auto;margin-right:auto}
 .admp .lab{margin-top:0}
+
+/* staff-only cost */
+.iccost{display:block;margin-top:6px;font-size:12px;color:var(--mute);background:var(--soft);border-radius:6px;padding:3px 7px;line-height:1.4}
+.iccost b{color:var(--save);font-weight:700}.iccost b.neg,.staffbox .neg{color:var(--warn)}.iccost.out{color:var(--warn)}
+.staffbox{border:1.5px dashed var(--blue);border-radius:10px;padding:12px 14px;margin:14px 0;display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:color-mix(in srgb,var(--blue) 5%,var(--card));font-size:14px}
+.sb-l{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--blue);flex-basis:100%}
+.sb-g{display:flex;gap:26px;flex-wrap:wrap;flex:1}.sb-g div{display:grid;gap:2px}.sb-g span{font-size:12.5px;color:var(--mute)}.sb-g b{font-size:18px}.staffbox .pos{color:var(--save)}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("lw_theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 </head>
@@ -813,8 +820,13 @@ const protTxt=p=>p==='term'?'Whole subscription term':p+' days after delivery';
 // Card = what a buyer scans in a grid: picture, name, price. The saving shows only when it is real and worth noticing,
 // as a short "Save $X" (the full comparison with the rival site's name is on the item page).
 const dispName=n=>String(n).replace(/^C\. /,'Chroma ');
+// staff only: what the House pays BHOPP for an item, and the profit at our price (never rendered for buyers)
+const staff=()=>document.body.classList.contains('staff');
+function costInfo(it){const c=it.cmp;if(!c||!(c.cost>0))return null;const p=c.q&&c.q.p;return {cost:c.cost,p,profit:p!=null?r2(p-c.cost):null,pct:p!=null?Math.round((p-c.cost)/c.cost*100):null,bu:c.bu}}
+function costChip(it){if(!staff())return'';const c=costInfo(it);if(!c)return it.g==='mm2'?'<span class="iccost out">BHOPP: sold out</span>':'';
+  return `<span class="iccost" title="Staff only: BHOPP cost and your profit at the House price">BHOPP ${$f(c.cost)}${c.profit!=null?` · <b class="${c.profit<0?'neg':''}">${c.profit>=0?'+':''}${$f(c.profit)}</b> (${c.pct}%)`:''}</span>`}
 function itemCard(it){const sv=it.save&&it.min?it.save:null,show=sv&&sv.amt>=0.5&&sv.amt/(it.min+sv.amt)>=0.02;
-  return `<a class="ic" href="#p-${it.k}">${im('p:'+it.k,dispName(it.n))}<span class="icn">${esc(dispName(it.n))}</span><span class="icr">${it.isNew?'<span class="at new">New</span> ':''}${esc(it.sub)}</span><div class="pr">${it.of.length?`<span class="price num">${$f(it.min)}</span>${show?`<span class="icsave" title="${esc(sv.site)} sells it for ${$f(it.min+sv.amt)}">Save ${$f(sv.amt)}</span>`:''}`:'<span class="from">Out of stock</span>'}</div></a>`}
+  return `<a class="ic" href="#p-${it.k}">${im('p:'+it.k,dispName(it.n))}<span class="icn">${esc(dispName(it.n))}</span><span class="icr">${it.isNew?'<span class="at new">New</span> ':''}${esc(it.sub)}</span><div class="pr">${it.of.length?`<span class="price num">${$f(it.min)}</span>${show?`<span class="icsave" title="${esc(sv.site)} sells it for ${$f(it.min+sv.amt)}">Save ${$f(sv.amt)}</span>`:''}`:'<span class="from">Out of stock</span>'}</div>${costChip(it)}</a>`}
 function accCard(x){return `<a class="ac" href="#o-${x.id}">${im('l:'+x.id,x.t)}<div class="b"><span class="t">${esc(x.t)}</span><div class="attrs">${accAttr(x.acc)}${Object.values(x.f).map(v=>`<span class="at">${esc(v)}</span>`).join('')}${x.house?'<span class="at house">Sold by Lootwyn</span>':''}</div><div class="sel"><b>${esc(x.s)}</b> ${stars(x.r,x.c)}</div><div class="row"><span class="price num">${$f(ALL(x.p))}</span><span class="dl">${esc(x.d)}</span></div></div></a>`}
 
 /* header */
@@ -1053,6 +1065,10 @@ async function checkNow(it,btn){
   if(d&&d.c)toast(`Prices checked just now.`+(cur.min!=null&&before!=null&&Math.abs(cur.min-before)>=0.01?` Our price moved to ${$f(cur.min)}.`:'')+(beat?` Cheaper here than ${beat} other site${beat===1?'':'s'}.`:''));
   else toast(`Showing the newest automatic check (${agoIso(PFEED.updated)}). Instant checks switch on when the site goes live.`);
 }
+function staffBox(it){if(!staff())return'';const c=costInfo(it);
+  if(!c)return it.g==='mm2'?`<div class="staffbox"><span class="sb-l">Staff only</span><b>BHOPP has none in stock</b> — the House can’t sell this right now.</div>`:'';
+  return `<div class="staffbox"><span class="sb-l">Staff only</span><div class="sb-g"><div><span>You buy it on BHOPP for</span><b>${$f(c.cost)}</b></div><div><span>Lootwyn sells it for</span><b>${c.p!=null?$f(c.p):'—'}</b></div><div><span>Your profit</span><b class="${c.profit<0?'neg':'pos'}">${c.profit!=null?`${c.profit>=0?'+':''}${$f(c.profit)} · ${c.pct}%`:'—'}</b></div></div>
+    <a class="mini" href="https://bhopp.com${esc(c.bu||'/mm2/market')}" target="_blank" rel="noopener">Open on BHOPP ↗</a></div>`}
 function renderProduct(k){
   const it=ITEMS.find(i=>i.k===k);if(!it)return notFound();
   const offers=[...it.of].sort((a,b)=>PAY(a)-PAY(b));let sel=offers[0];
@@ -1062,6 +1078,7 @@ function renderProduct(k){
    <div class="op"><div class="main">
      <div class="box pad ptop" style="display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:18px;align-items:start">${im('p:'+it.k,it.n)}<div><h1>${esc(it.n)}</h1><div class="mute">${esc(G[it.g].n)} · ${esc(it.sub)}</div>${tagsHTML(it)}
       <dl class="spec" style="margin-top:14px"><dt>Seller</dt><dd><b>${esc(sel.s)}</b> ${sel.house?'<span class="at house">Sold by Lootwyn</span>':''}${sel.beat?' <span class="at beat">Beats Lootwyn price</span>':''}</dd><dt>Rating</dt><dd>${stars(sel.r,sel.c)}</dd><dt>Delivery</dt><dd>Usually within ${esc(sel.d)}, by in-game trade</dd>${svLine(it)}<dt>We need</dt><dd>Your username only</dd><dt>Protection</dt><dd>3 days after delivery</dd></dl></div></div>
+     ${staffBox(it)}
      ${cmpHTML(it,offers)}
      ${it.bs||it.svk?'<div id="hist" class="hist box"></div>':''}
      <h2 style="margin-top:22px">Sellers (${offers.length})</h2>
@@ -1314,7 +1331,7 @@ $('#q').placeholder='Search games and items   ( / )';
 /* accounts: the live site keeps them on Cloudflare (email + password now; Discord and Google next) */
 let ME=null,AUTHMODE='in';
 const api=(path,body)=>fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.error||'Something went wrong'),{code:d.code});return d});
-function drawMe(){const b=$('#signin');if(!b)return;const ab=$('#admBtn');if(ab)ab.hidden=!(ME&&ME.role==='admin');if(curRoute()==='admin')renderAdmin();drawAdmBar();if(ME){b.textContent=ME.name;b.classList.add('sec');b.title='Signed in as '+ME.email+' · click to sign out'}else{b.textContent='Sign in';b.classList.remove('sec');b.title=''}if(curRoute()==='sell')renderBecome()}
+function drawMe(){const b=$('#signin');if(!b)return;{const was=document.body.classList.contains('staff'),now=!!(ME&&ME.role==='admin');document.body.classList.toggle('staff',now);if(was!==now&&curRoute()!=='admin')setTimeout(route,0)}const ab=$('#admBtn');if(ab)ab.hidden=!(ME&&ME.role==='admin');if(curRoute()==='admin')renderAdmin();drawAdmBar();if(ME){b.textContent=ME.name;b.classList.add('sec');b.title='Signed in as '+ME.email+' · click to sign out'}else{b.textContent='Sign in';b.classList.remove('sec');b.title=''}if(curRoute()==='sell')renderBecome()}
 function openAuth(mode){if(!PATHMODE){toast('Accounts open on the live site (lootwyn.ibaddie.workers.dev).');return}AUTHMODE=mode||'in';const up=AUTHMODE==='up';
   $('#authT').textContent=up?'Create your account':'Welcome back';$('#authS').textContent=up?'Free, takes 20 seconds. You can buy right away and apply to sell.':'Sign in to buy, chat with sellers and track orders.';
   $('#authNameL').hidden=!up;$('#authLegal').hidden=!up;$('#authGo').textContent=up?'Create account':'Sign in';$('#authPw').autocomplete=up?'new-password':'current-password';
