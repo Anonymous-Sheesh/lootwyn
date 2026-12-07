@@ -135,6 +135,65 @@ async function newSession(env, uid) {
   await env.DB.prepare('INSERT INTO sessions(token,user_id,expires,created) VALUES(?,?,?,?)').bind(tok, uid, now + days * 864e5, now).run();
   return cookie(tok, days * 86400);
 }
+// ---- Sign in with Google / Discord (OAuth). Keys are Worker secrets: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
+// DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET. Until a pair is set, that button stays "Soon".
+const OAUTH = {
+  google: { auth: 'https://accounts.google.com/o/oauth2/v2/auth', token: 'https://oauth2.googleapis.com/token', scope: 'openid email profile', extra: { prompt: 'select_account' } },
+  discord: { auth: 'https://discord.com/oauth2/authorize', token: 'https://discord.com/api/oauth2/token', scope: 'identify email', extra: { prompt: 'none' } },
+};
+const oKeys = (env, p) => p === 'google' ? [env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET] : [env.DISCORD_CLIENT_ID, env.DISCORD_CLIENT_SECRET];
+const safeBack = b => (typeof b === 'string' && /^\/(?!\/)[A-Za-z0-9\-._~\/]*$/.test(b) && b.length < 200 ? b : '/');
+async function oauth(req, env, url, p, step) {
+  const [id, secret] = oKeys(env, p), ip = req.headers.get('cf-connecting-ip') || 'x';
+  const go = (to, extraHeaders = {}) => new Response(null, { status: 302, headers: { location: to, 'cache-control': 'no-store', ...extraHeaders } });
+  const redirect = `${url.origin}/api/auth/oauth/${p}/callback`;
+  if (!id || !secret || !env.DB) return go('/?signin_error=' + encodeURIComponent('That sign-in option isn’t switched on yet.'));
+  if (step === 'start') {
+    if (await limited(env, 'oauth:' + ip, 30, 600e3)) return go('/?signin_error=' + encodeURIComponent('Too many tries. Wait a few minutes.'));
+    const state = rand(24), back = safeBack(url.searchParams.get('back'));
+    const q = new URLSearchParams({ client_id: id, redirect_uri: redirect, response_type: 'code', scope: OAUTH[p].scope, state, ...OAUTH[p].extra });
+    return go(`${OAUTH[p].auth}?${q}`, { 'set-cookie': `lw_o=${state}.${p}.${encodeURIComponent(back)}; Path=/api/auth/oauth; HttpOnly; Secure; SameSite=Lax; Max-Age=600` });
+  }
+  // callback
+  const ck = ((req.headers.get('cookie') || '').match(/(?:^|;\s*)lw_o=([A-Za-z0-9_-]+)\.(google|discord)\.([^;]*)/) || []);
+  const back = safeBack(decodeURIComponent(ck[3] || '%2F')), sep = back.includes('?') ? '&' : '?';
+  const fail = m => go(`${back}${sep}signin_error=${encodeURIComponent(m)}`, { 'set-cookie': 'lw_o=x; Path=/api/auth/oauth; Max-Age=0' });
+  if (url.searchParams.get('error')) return fail('Sign-in was cancelled.');
+  if (!ck[1] || ck[2] !== p || !safeEq(ck[1], url.searchParams.get('state') || '')) return fail('That sign-in link expired. Please try again.');
+  let prof;
+  try {
+    const t = await fetch(OAUTH[p].token, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' },
+      body: new URLSearchParams({ client_id: id, client_secret: secret, grant_type: 'authorization_code', code: url.searchParams.get('code') || '', redirect_uri: redirect }) }).then(r => r.json());
+    if (!t.access_token) return fail('Couldn’t finish signing in. Please try again.');
+    const u = await fetch(p === 'google' ? 'https://openidconnect.googleapis.com/v1/userinfo' : 'https://discord.com/api/users/@me', { headers: { authorization: 'Bearer ' + t.access_token } }).then(r => r.json());
+    prof = p === 'google' ? { pid: u.sub, email: u.email, ok: u.email_verified === true || u.email_verified === 'true', name: u.given_name || u.name }
+                          : { pid: u.id, email: u.email, ok: u.verified === true, name: u.global_name || u.username };
+  } catch (e) { return fail('Couldn’t reach ' + (p === 'google' ? 'Google' : 'Discord') + '. Please try again.'); }
+  if (!prof.pid) return fail('Couldn’t finish signing in. Please try again.');
+  if (!prof.email || !prof.ok) return fail(`Your ${p === 'google' ? 'Google' : 'Discord'} account needs a verified email first.`);
+  const email = String(prof.email).toLowerCase(), col = p === 'google' ? 'google_id' : 'discord_id';
+  let u = await env.DB.prepare(`SELECT * FROM users WHERE ${col}=?`).bind(String(prof.pid)).first(), fresh = false;
+  if (!u) {
+    u = await env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();
+    if (u) {
+      // first time this account uses this provider: the provider has proved the email is theirs. If someone else had
+      // signed up with that email and a password first, that password stops working (only staff accounts keep theirs).
+      await env.DB.prepare(`UPDATE users SET ${col}=?${u.role === 'admin' ? '' : ',pass_hash=NULL,pass_salt=NULL'} WHERE id=?`).bind(String(prof.pid), u.id).run();
+      if (u.pass_hash && u.role !== 'admin') await env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(u.id).run();
+    } else {
+      let name = String(prof.name || email.split('@')[0]).replace(/[^A-Za-z0-9_. -]/g, '').trim().slice(0, 32);
+      if (name.length < 3) name = 'Player' + rand(2).replace(/[^0-9a-z]/gi, '').slice(0, 4);
+      const nid = 'u_' + rand(9);
+      await env.DB.prepare(`INSERT INTO users(id,email,name,role,created,${col}) VALUES(?,?,?,?,?,?)`).bind(nid, email, name, 'buyer', Date.now(), String(prof.pid)).run();
+      u = { id: nid, role: 'buyer' }; fresh = true;
+    }
+  }
+  if (u.role === 'banned') return fail('This account is suspended. Email lootwyn@gmail.com.');
+  const c = await newSession(env, u.id);
+  const h = new Headers({ location: `${back}${sep}signin=${fresh ? 'new' : 'ok'}`, 'cache-control': 'no-store' });
+  h.append('set-cookie', c); h.append('set-cookie', 'lw_o=x; Path=/api/auth/oauth; Max-Age=0');
+  return new Response(null, { status: 302, headers: h });
+}
 const publicUser = (u, app) => ({ id: u.id, email: u.email, name: u.name, role: u.role, seller: app ? { status: app.status, shop: app.shop_name, note: app.note || null } : null });
 
 async function api(req, env, url) {
@@ -145,6 +204,9 @@ async function api(req, env, url) {
     const app = await env.DB.prepare('SELECT status,shop_name,note FROM seller_apps WHERE user_id=?').bind(u.id).first();
     return json({ user: publicUser(u, app) });
   }
+  if (path === '/api/auth/providers') return json({ google: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET), discord: !!(env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET) });
+  const om = path.match(/^\/api\/auth\/oauth\/(google|discord)\/(start|callback)$/);
+  if (om && req.method === 'GET') return oauth(req, env, url, om[1], om[2]);
   if (req.method !== 'POST') return json({ error: 'Use POST' }, 405);
   const origin = req.headers.get('origin'); if (origin && new URL(origin).host !== url.host) return json({ error: 'Bad origin' }, 403);   // only our own pages may sign in or apply
   if (path === '/api/auth/signup') {

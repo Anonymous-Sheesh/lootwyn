@@ -399,6 +399,10 @@ body.adm #admBtn{display:none}
 .staffbox{border:1.5px dashed var(--blue);border-radius:10px;padding:12px 14px;margin:14px 0;display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:color-mix(in srgb,var(--blue) 5%,var(--card));font-size:14px}
 .sb-l{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--blue);flex-basis:100%}
 .sb-g{display:flex;gap:26px;flex-wrap:wrap;flex:1}.sb-g div{display:grid;gap:2px}.sb-g span{font-size:12.5px;color:var(--mute)}.sb-g b{font-size:18px}.staffbox .pos{color:var(--save)}
+
+#gbar a.ghid{opacity:.55}#gbar a.ghid::after{content:"hidden";font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-left:5px;color:var(--warn)}
+
+#auth [hidden],.authsoc small[hidden]{display:none!important}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("lw_theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 </head>
@@ -427,15 +431,15 @@ body.adm #admBtn{display:none}
 <div id="admBar" class="admbar" hidden><div class="wrap admbar-in"></div></div>
 <div class="view" id="v-home">
   <div class="homehead"><div class="wrap">
-    <h1>Buy and sell game items, accounts and currency</h1>
-    <div class="mute">The price on the card is the price you pay. Your money is held until your order arrives.</div>
-    <form class="bigsearch" id="hsearch"><input id="hq" type="search" placeholder="Try “Harvester”, “MVP+”, “Nitro” or “DonutSMP”" aria-label="Search the store"><button class="btn" style="height:48px">Search</button></form>
+    <h1 id="homeH1">Buy MM2 items for less</h1>
+    <div class="mute" id="homeSub">Godlys, ancients, chromas and sets, priced under Eldorado and delivered in game by our own bots. Your money is held until the trade arrives.</div>
+    <form class="bigsearch" id="hsearch"><input id="hq" type="search" placeholder="Try “Harvester”, “Gingerscope” or “Chroma”" aria-label="Search the store"><button class="btn" style="height:48px">Search</button></form>
     <div class="quick" id="quick"></div>
   </div></div>
   <div class="wrap">
-    <div class="sec"><h2>Games</h2><div class="ggrid" id="games"></div></div>
-    <div class="sec" style="padding-top:0"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Popular items</h2><a href="#g-mm2-items">All 894 MM2 items</a></div><div class="igrid" id="popItems"></div></div>
-    <div class="sec" style="padding-top:0"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Popular accounts</h2><a href="#g-minecraft-accounts">All Minecraft accounts</a></div><div class="agrid" id="popAcc"></div><p class="proto">Prototype: prices, sellers and ratings are sample data.</p></div>
+    <div class="sec" id="gamesSec"><h2>Games</h2><div class="ggrid" id="games"></div></div>
+    <div class="sec" style="padding-top:0"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Popular items</h2><a href="#g-mm2-items">All MM2 items</a></div><div class="igrid" id="popItems"></div></div>
+    <div class="sec" id="popAccSec" style="padding-top:0"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Popular accounts</h2><a href="#g-minecraft-accounts">All Minecraft accounts</a></div><div class="agrid" id="popAcc"></div><p class="proto">Prototype: prices, sellers and ratings are sample data.</p></div>
     <div class="sec" style="padding-top:0"><h2>How buying works</h2>
       <div class="steps">
         <div class="box"><span class="dot">1</span><b>Pick an offer</b><p>Compare sellers by price, rating and delivery time. Every price already includes the payment fee.</p></div>
@@ -555,8 +559,8 @@ body.adm #admBtn{display:none}
 <div class="auth" id="auth" hidden><div class="authbox" role="dialog" aria-modal="true" aria-labelledby="authT">
   <button class="authx" id="authX" type="button" aria-label="Close">×</button>
   <h2 id="authT">Welcome back</h2><p class="mute sm" id="authS">Sign in to buy, chat with sellers and track orders.</p>
-  <div class="authsoc"><button type="button" class="btn sec big" disabled title="Coming soon"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#5865F2" d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.3 18.3 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9 .1 13.6.4 18.1a19.9 19.9 0 0 0 6 3l1.3-2a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2a19.8 19.8 0 0 0 6-3c.4-5.2-.7-9.8-3.9-13.7zM8.5 15.4c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm7 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>Continue with Discord<small>Soon</small></button>
-    <button type="button" class="btn sec big" disabled title="Coming soon"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9l3.7-2.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>Continue with Google<small>Soon</small></button></div>
+  <div class="authsoc"><button type="button" class="btn sec big" data-oauth="discord" disabled title="Coming soon"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#5865F2" d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.3 18.3 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9 .1 13.6.4 18.1a19.9 19.9 0 0 0 6 3l1.3-2a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2a19.8 19.8 0 0 0 6-3c.4-5.2-.7-9.8-3.9-13.7zM8.5 15.4c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm7 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>Continue with Discord<small class="soon">Soon</small></button>
+    <button type="button" class="btn sec big" data-oauth="google" disabled title="Coming soon"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9l3.7-2.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>Continue with Google<small class="soon">Soon</small></button></div>
   <div class="author"><span>or with email</span></div>
   <form class="form" id="authF" novalidate>
     <label id="authNameL" hidden>Username<input id="authName" autocomplete="username" maxlength="32" placeholder="How buyers and sellers see you"></label>
@@ -641,7 +645,7 @@ body.adm #admBtn{display:none}
 
 <footer><div class="wrap cols">
   <div><b>Lootwyn</b>Prices are compared with other sites every 15 minutes and re-checked live before you buy.<br>Buying game accounts or items can break a game's terms of service. Each listing shows the risk before you pay.</div>
-  <div><b>Buy</b><a href="#g-mm2-items">MM2 items</a><a href="#g-minecraft-accounts">Minecraft accounts</a><a href="#g-donutsmp-currency">DonutSMP money</a></div>
+  <div id="footBuy"><b>Buy</b><a href="#g-mm2-items" data-g="mm2">MM2 items</a><a href="#g-minecraft-accounts" data-g="minecraft">Minecraft accounts</a><a href="#g-donutsmp-currency" data-g="donutsmp">DonutSMP money</a><a href="#claim">Claim an order</a></div>
   <div><b>Sell</b><a href="#sell">Fees and ranks</a><a href="#wallet">Wallet</a><a href="#request">Request a game</a></div>
   <div><b>Help</b><a href="#claim">Claim an order</a><a href="#support">Support</a><a href="#refunds">Refunds and protection</a><a href="#messages">Messages</a></div>
   <div><b>Legal</b><a href="#terms">Terms of service</a><a href="#privacy">Privacy policy</a><a href="#cookies">Cookies</a></div>
@@ -790,6 +794,17 @@ if(PATHMODE){ITEMS.forEach(i=>{i.of=i.of.filter(o=>o.house);i.min=i.of.length?Ma
   for(let i=L.length-1;i>=0;i--)if(!L[i].house)L.splice(i,1);for(let i=CUR.length-1;i>=0;i--)if(!CUR[i].house)CUR.splice(i,1);
   [...ITEMS.flatMap(i=>i.of),...L,...CUR].forEach(o=>{o.r=0;o.c=0})}
 const curHouse=CUR.find(c=>c.house);CUR.forEach(c=>{if(!c.house&&c.ppm<curHouse.ppm)c.beat=1});
+/* Which games buyers can see. A game goes in this list once it is fully set up (stock, prices, delivery);
+   until then it stays hidden from buyers and search engines. Admins see every game, marked "hidden". */
+const LIVE_GAMES=['mm2'];
+const LIVE=new Set(LIVE_GAMES);
+let STAFF_VIEW=false;try{STAFF_VIEW=localStorage.getItem('lw_staff')==='1'}catch(e){}
+if(!STAFF_VIEW){for(const k of Object.keys(G))if(!LIVE.has(k))delete G[k];
+  for(let i=ITEMS.length-1;i>=0;i--)if(!LIVE.has(ITEMS[i].g))ITEMS.splice(i,1);
+  for(let i=L.length-1;i>=0;i--)if(!LIVE.has(L[i].g))L.splice(i,1)}
+$$('#footBuy [data-g]').forEach(a=>{if(!G[a.dataset.g])a.remove()});
+const liveNames=()=>LIVE_GAMES.filter(k=>G[k]).map(k=>G[k].s);
+const andList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' & '+a[a.length-1];
 
 /* images */
 const IMGC=new Map(),STATIC=new Map(),BHS=new Map();let IDB=null;
@@ -830,12 +845,17 @@ function itemCard(it){const sv=it.save&&it.min?it.save:null,show=sv&&sv.amt>=0.5
 function accCard(x){return `<a class="ac" href="#o-${x.id}">${im('l:'+x.id,x.t)}<div class="b"><span class="t">${esc(x.t)}</span><div class="attrs">${accAttr(x.acc)}${Object.values(x.f).map(v=>`<span class="at">${esc(v)}</span>`).join('')}${x.house?'<span class="at house">Sold by Lootwyn</span>':''}</div><div class="sel"><b>${esc(x.s)}</b> ${stars(x.r,x.c)}</div><div class="row"><span class="price num">${$f(ALL(x.p))}</span><span class="dl">${esc(x.d)}</span></div></div></a>`}
 
 /* header */
-$('#gbar').innerHTML=Object.entries(G).map(([k,g])=>`<a href="#g-${k}-${g.cats[0]}" data-g="${k}">${gIco(k)}${esc(g.s)}</a>`).join('');
-$('#quick').innerHTML=[['MM2 items','#g-mm2-items'],['Minecraft accounts','#g-minecraft-accounts'],['Adopt Me pets','#g-adoptme-items'],['Roblox limiteds','#g-roblox-items'],['DonutSMP money','#g-donutsmp-currency'],['Discord Nitro','#g-discord-giftcards']].map(([t,h])=>`<a href="${h}">${t}</a>`).join('');
+$('#gbar').innerHTML=Object.entries(G).map(([k,g])=>`<a href="#g-${k}-${g.cats[0]}" data-g="${k}" class="${LIVE.has(k)?'':'ghid'}" ${LIVE.has(k)?'':'title="Hidden from buyers — only admins see this game"'}>${gIco(k)}${esc(g.s)}</a>`).join('');
+$('#quick').innerHTML=[['Godlys','#g-mm2-items','mm2'],['Ancients','#g-mm2-items','mm2'],['Chromas','#g-mm2-items','mm2'],['Sets','#g-mm2-items','mm2'],['Minecraft accounts','#g-minecraft-accounts','minecraft'],['Adopt Me pets','#g-adoptme-items','adoptme'],['Roblox limiteds','#g-roblox-items','roblox'],['DonutSMP money','#g-donutsmp-currency','donutsmp'],['Discord Nitro','#g-discord-giftcards','discord']].filter(x=>G[x[2]]).map(([t,h,g])=>`<a href="${h}"${g==='mm2'&&t!=='MM2 items'?` data-q="${t}"`:''}>${t}</a>`).join('');
+$$('#quick [data-q]').forEach(a=>a.onclick=()=>{const r={Godlys:'Godly',Ancients:'Ancient',Chromas:'Chroma',Sets:'Set'}[a.dataset.q];if(r)setTimeout(()=>{if(typeof F!=='undefined'&&F.rar){F.rar=new Set([r]);route()}},0)});
 function renderHome(){
   $('#games').innerHTML=Object.entries(G).map(([k,g])=>{const n=ITEMS.filter(i=>i.g===k).reduce((t,i)=>t+i.of.length,0)+L.filter(l=>l.g===k).length+(k==='donutsmp'?CUR.length:0);return `<a class="gt" href="#g-${k}-${g.cats[0]}">${im('g:'+k,g.n)}<div class="t"><b>${esc(g.n)}</b><span>${g.cats.map(c=>CATN[c]).join(', ')} · ${n} offers</span></div></a>`}).join('');
-  $('#popItems').innerHTML=['mm2-ancients-gingerscope','mm2-ancients-harvester','mm2-godlies-chromaluger','am-mega-frost-dragon','rb-valkyrie','mm2-godlies-candy','am-frost-dragon'].map(k=>itemCard(ITEMS.find(i=>i.k===k))).join('');
-  $('#popAcc').innerHTML=[1,2,7,11,17].map(i=>accCard(L[i-1])).join('');
+  const pop=ITEMS.filter(i=>i.of.length).sort((a,b)=>popScore(b)-popScore(a)).slice(0,12);
+  $('#popItems').innerHTML=pop.map(itemCard).join('');
+  const acc=L.filter(l=>LIVE.has(l.g)||STAFF_VIEW).slice(0,5);$('#popAccSec').hidden=!acc.length;$('#popAcc').innerHTML=acc.map(accCard).join('');
+  const names=liveNames();$('#homeH1').textContent=names.length===1&&names[0]==='MM2'?'Buy MM2 items for less':`Buy ${andList(names)} items for less`;
+  $('#homeSub').textContent=names.length===1&&names[0]==='MM2'?'Godlys, ancients, chromas and sets, priced under Eldorado and delivered in game by our own bots. Your money is held until the trade arrives.':'The price on the card is the price you pay. Your money is held until your order arrives.';
+  $('#gamesSec').hidden=Object.keys(G).length<2;
 }
 
 /* search */
@@ -1152,7 +1172,7 @@ function renderImages(){const q=imgQ.toLowerCase(),miss=$('#imgMiss')&&$('#imgMi
   $('#imgStat').textContent=`${have} of ${IMGLIST.length} have an image · showing ${Math.min(r.length,imgShown)} of ${r.length}`;
   $('#imgRows').innerHTML=r.slice(0,imgShown).map(([k,n,t])=>`<tr><td>${im(k,n).replace('class="im "','class="im" style="width:52px;height:52px;border-radius:6px"')}</td><td>${esc(n)}</td><td class="mute">${esc(t)}</td><td><input type="file" accept="image/png,image/jpeg,image/webp" data-k="${esc(k)}"></td></tr>`).join('');
   $('#imgMore').style.display=r.length>imgShown?'':'none'}
-const refreshBar=()=>{$('#gbar').innerHTML=Object.entries(G).map(([gk,g])=>`<a href="#g-${gk}-${g.cats[0]}" data-g="${gk}">${gIco(gk)}${esc(g.s)}</a>`).join('')};
+const refreshBar=()=>{$('#gbar').innerHTML=Object.entries(G).map(([gk,g])=>`<a href="#g-${gk}-${g.cats[0]}" data-g="${gk}" class="${LIVE.has(gk)?'':'ghid'}">${gIco(gk)}${esc(g.s)}</a>`).join('')};
 function shrink(file){return new Promise(res=>{if(file.size<=400*1024)return res(file);const u=URL.createObjectURL(file),img=new Image();img.onload=()=>{const sc=Math.min(1,400/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b||file),'image/png')};img.onerror=()=>{URL.revokeObjectURL(u);res(null)};img.src=u})}
 async function saveImg(k,file){const b=await shrink(file);if(!b)return false;if(await idbPut(k,b))return true;
   return await new Promise(res=>{const r=new FileReader();r.onload=()=>res(store.set('lw_img_'+k,r.result));r.onerror=()=>res(false);r.readAsDataURL(b)})}
@@ -1329,9 +1349,9 @@ document.addEventListener('keydown',e=>{const t=e.target,typing=/^(INPUT|TEXTARE
   if(((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')||(e.key==='/'&&!typing)){e.preventDefault();const q=$('#q');q.focus();q.select()}});
 $('#q').placeholder='Search games and items   ( / )';
 /* accounts: the live site keeps them on Cloudflare (email + password now; Discord and Google next) */
-let ME=null,AUTHMODE='in';
+let ME=null,AUTHMODE='in',ME_KNOWN=false;
 const api=(path,body)=>fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.error||'Something went wrong'),{code:d.code});return d});
-function drawMe(){const b=$('#signin');if(!b)return;{const was=document.body.classList.contains('staff'),now=!!(ME&&ME.role==='admin');document.body.classList.toggle('staff',now);if(was!==now&&curRoute()!=='admin')setTimeout(route,0)}const ab=$('#admBtn');if(ab)ab.hidden=!(ME&&ME.role==='admin');if(curRoute()==='admin')renderAdmin();drawAdmBar();if(ME){b.textContent=ME.name;b.classList.add('sec');b.title='Signed in as '+ME.email+' · click to sign out'}else{b.textContent='Sign in';b.classList.remove('sec');b.title=''}if(curRoute()==='sell')renderBecome()}
+function drawMe(){const b=$('#signin');if(!b)return;if(ME_KNOWN&&PATHMODE){const want=!!(ME&&ME.role==='admin');if(want!==STAFF_VIEW){let ok=false;try{if(want)localStorage.setItem('lw_staff','1');else localStorage.removeItem('lw_staff');ok=(localStorage.getItem('lw_staff')==='1')===want}catch(e){}if(ok){location.reload();return}}}{const was=document.body.classList.contains('staff'),now=!!(ME&&ME.role==='admin');document.body.classList.toggle('staff',now);if(was!==now&&curRoute()!=='admin')setTimeout(route,0)}const ab=$('#admBtn');if(ab)ab.hidden=!(ME&&ME.role==='admin');if(curRoute()==='admin')renderAdmin();drawAdmBar();if(ME){b.textContent=ME.name;b.classList.add('sec');b.title='Signed in as '+ME.email+' · click to sign out'}else{b.textContent='Sign in';b.classList.remove('sec');b.title=''}if(curRoute()==='sell')renderBecome()}
 function openAuth(mode){if(!PATHMODE){toast('Accounts open on the live site (lootwyn.ibaddie.workers.dev).');return}AUTHMODE=mode||'in';const up=AUTHMODE==='up';
   $('#authT').textContent=up?'Create your account':'Welcome back';$('#authS').textContent=up?'Free, takes 20 seconds. You can buy right away and apply to sell.':'Sign in to buy, chat with sellers and track orders.';
   $('#authNameL').hidden=!up;$('#authLegal').hidden=!up;$('#authGo').textContent=up?'Create account':'Sign in';$('#authPw').autocomplete=up?'new-password':'current-password';
@@ -1351,7 +1371,12 @@ $('#authF').onsubmit=async e=>{e.preventDefault();const up=AUTHMODE==='up',btn=$
   catch(er){const E=$('#authErr');if(!up&&er.code==='no_account'){E.innerHTML=`There’s no Lootwyn account with that email yet. <a href="#" id="authMake">Create it now</a>`;E.hidden=false;$('#authMake').onclick=ev=>{ev.preventDefault();openAuth('up');pwSync();$('#authPw2').focus()}}else{E.textContent=er.message;E.hidden=false}}finally{btn.disabled=false}};
 $('#signin').onclick=async()=>{if(!ME)return openAuth('in');if(confirmOut()){await api('/api/auth/logout',{}).catch(()=>{});ME=null;drawMe();toast('Signed out')}};
 function confirmOut(){const b=$('#signin');if(b.dataset.sure){delete b.dataset.sure;return true}b.dataset.sure='1';b.textContent='Sign out?';setTimeout(()=>{delete b.dataset.sure;drawMe()},2500);return false}
-if(PATHMODE)api('/api/me').then(d=>{ME=d.user;drawMe();if(curRoute()==='delivery')renderDelivery()}).catch(()=>{});
+// Google / Discord sign-in: buttons switch on once the keys are set on the server
+if(PATHMODE){fetch('/api/auth/providers').then(r=>r.ok?r.json():{}).then(pv=>{$$('[data-oauth]').forEach(b=>{const on=!!pv[b.dataset.oauth];b.disabled=!on;b.title=on?'':'Coming soon';const sm=b.querySelector('.soon');if(sm)sm.hidden=on;
+    b.onclick=()=>{b.disabled=true;location.href=`/api/auth/oauth/${b.dataset.oauth}/start?back=${encodeURIComponent(location.pathname)}`}})}).catch(()=>{});
+  const sp=new URLSearchParams(location.search),ok=sp.get('signin'),er=sp.get('signin_error');
+  if(ok||er){sp.delete('signin');sp.delete('signin_error');history.replaceState({},'',location.pathname+(sp.toString()?'?'+sp:''));setTimeout(()=>toast(ok?(ok==='new'?'Welcome to Lootwyn! Your account is ready.':'Signed in. Welcome back!'):er),600)}}
+if(PATHMODE)api('/api/me').then(d=>{ME=d.user;ME_KNOWN=true;drawMe();if(curRoute()==='delivery')renderDelivery()}).catch(()=>{});
 /* become a seller (Sell page) */
 function renderBecome(){const el=$('#becomeSeller');if(!el)return;
   const games=Object.entries(G).map(([k,g])=>`<label class="chk2"><input type="checkbox" value="${k}"> ${esc(g.n)}</label>`).join('');
@@ -1667,7 +1692,7 @@ function metaFor(h){let m;const usd=n=>'$'+(+n).toFixed(2);
     return [title,desc,ld]}}
   if(m=h.match(/^g-([a-z0-9]+)-([a-z]+)$/)){const g=G[m[1]];if(g){const what={items:'Items',accounts:'Accounts',currency:'Money',giftcards:'Gift Cards'}[m[2]]||'';
     return [`Buy ${g.n} ${what} – Cheaper than Eldorado, Live Prices | Lootwyn`,`Buy ${g.n} ${what.toLowerCase()} at live prices checked against Eldorado, G2G and other shops every 15 minutes. Instant trade delivery and money-back protection.`,null]}}
-  const fixed={home:['Lootwyn – Buy MM2, Adopt Me & Roblox Items Cheaper','Lootwyn is a game item marketplace with live prices checked against Eldorado, G2G and StarPets. Buy MM2 godlys, Adopt Me pets, Roblox limiteds and accounts with protection.'],
+  const fixed={home:['Lootwyn – Buy MM2 Items Cheaper Than Eldorado','Buy Murder Mystery 2 godlys, ancients, chromas and sets for less. Prices checked live against Eldorado, G2G and StarPets; delivered in game by our own bots.'],
     cart:['Cart | Lootwyn','Your cart.'],claim:['Claim Your Order – Live Delivery Tracking | Lootwyn','Claim your Lootwyn order and watch our delivery bot trade your items in Murder Mystery 2, live.'],delivery:['Deliveries | Lootwyn','Staff only.'],admin:['Admin | Lootwyn','Staff only.'],sell:['Sell Game Items & Accounts – Low Fees | Lootwyn','Sell on Lootwyn with fees from 2.5% and payouts after delivery.'],support:['Support – Help From a Real Person | Lootwyn','Get help with an order from a real person, any time.'],
     request:['Request a Game | Lootwyn','Ask us to add a game.'],messages:['Messages | Lootwyn','Your conversations with buyers and sellers.'],terms:['Terms of Service | Lootwyn','How buying and selling on Lootwyn works.'],privacy:['Privacy Policy | Lootwyn','What data Lootwyn collects and why.'],refunds:['Refunds and Buyer Protection | Lootwyn','When and how you get your money back on Lootwyn.'],cookies:['Cookies | Lootwyn','The one cookie Lootwyn uses.'],orders:['Your Orders | Lootwyn','Your purchases and sales.'],wallet:['Wallet | Lootwyn','Your balance and payouts.']};
   const f=fixed[h]||['Lootwyn','Lootwyn game item marketplace.'];return [f[0],f[1],h==='home'?{'@context':'https://schema.org','@type':'WebSite',name:'Lootwyn',url:SITE_URL+'/'}:null]}

@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, name TEXT NOT NULL, pass_hash TEXT, pass_salt TEXT, role TEXT NOT NULL DEFAULT 'buyer', created INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, name TEXT NOT NULL, pass_hash TEXT, pass_salt TEXT, role TEXT NOT NULL DEFAULT 'buyer', created INTEGER NOT NULL, google_id TEXT UNIQUE, discord_id TEXT UNIQUE);
 CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, user_id TEXT NOT NULL, expires INTEGER NOT NULL, created INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS sessions_user ON sessions(user_id);
 CREATE TABLE IF NOT EXISTS seller_apps (user_id TEXT PRIMARY KEY, shop_name TEXT NOT NULL, games TEXT NOT NULL, experience TEXT, other_sites TEXT, country TEXT, status TEXT NOT NULL DEFAULT 'pending', note TEXT, created INTEGER NOT NULL, updated INTEGER NOT NULL);
