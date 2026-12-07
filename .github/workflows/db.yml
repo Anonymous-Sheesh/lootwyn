@@ -1,0 +1,25 @@
+name: Database change
+# Runs one SQL file from db/migrations against the live D1 database.
+# Use: Actions → "Database change" → Run workflow → file name (e.g. 2026-12-08-add-coupons.sql)
+on:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: "SQL file in db/migrations to run on the LIVE database"
+        required: true
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Check the file name
+        run: |
+          case "${{ inputs.file }}" in */*|*..*|"") echo "Give just a file name from db/migrations"; exit 1;; esac
+          test -f "db/migrations/${{ inputs.file }}"
+      - name: Run it on the live database
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --yes wrangler@4 d1 execute lootwyn --remote --yes --file "db/migrations/${{ inputs.file }}"
