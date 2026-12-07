@@ -403,6 +403,46 @@ body.adm #admBtn{display:none}
 #gbar a.ghid{opacity:.55}#gbar a.ghid::after{content:"hidden";font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-left:5px;color:var(--warn)}
 
 #auth [hidden],.authsoc small[hidden]{display:none!important}
+
+/* storefront: shaped around the games that are live */
+.gbar.one,#gbar.one{gap:2px;align-items:center}
+#gbar.one a{font-size:14.5px;font-weight:600;color:var(--mute);padding:11px 12px;border-bottom:2px solid transparent}
+#gbar.one a:hover{color:var(--ink)}#gbar.one a.on{color:var(--ink);border-bottom-color:var(--blue)}
+#gbar.one a.gname{color:var(--ink);padding-left:0}#gbar.one a.gname b{font-weight:800}
+#gbar.one .gsep{width:1px;height:20px;background:var(--line);margin:0 6px;flex:none}
+#gbar.one a.gclaim{color:var(--blue)}
+.hero{background:linear-gradient(180deg,color-mix(in srgb,var(--blue) 7%,var(--card)) 0%,var(--card) 100%);border-bottom:1px solid var(--line)}
+.hero-in{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px;align-items:center;padding-top:44px;padding-bottom:26px}
+.eyebrow{display:inline-block;font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent);padding:5px 10px;border-radius:99px;margin-bottom:14px}
+.hero h1{font-size:clamp(32px,4.4vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px}
+.hero-sub{font-size:17px;line-height:1.55;color:var(--mute);margin:0 0 22px;max-width:56ch}
+.hero .bigsearch input{height:52px;font-size:16px}
+.hero .quick{margin-top:14px}.hero .quick a{background:var(--card);font-weight:600;padding:7px 14px}
+.hero .quick a:hover{border-color:var(--blue);color:var(--blue);text-decoration:none}
+.hero-r{position:relative;height:330px}
+.hc{position:absolute;width:190px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 18px 40px -18px rgb(30 20 60/.35);display:grid;gap:8px;color:var(--ink);transition:transform .25s ease}
+.hc:hover{text-decoration:none;transform:translateY(-4px) rotate(0deg)!important}
+.hc img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:10px;background:var(--soft)}
+.hc span{display:flex;justify-content:space-between;align-items:baseline;gap:6px}.hc b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hc em{font-style:normal;font-weight:800;color:var(--blue)}
+.hc0{left:0;top:56px;transform:rotate(-6deg);z-index:1}.hc1{left:50%;margin-left:-110px;top:0;width:220px;transform:rotate(1deg);z-index:3}.hc2{right:0;top:64px;transform:rotate(6deg);z-index:2}
+.trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:8px 0 26px}
+.trust div{display:grid;gap:2px;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.trust b{font-size:15.5px}.trust span{font-size:13.5px;color:var(--mute)}
+.rowh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}.rowh h2{margin:0}.rowh a{font-weight:600;white-space:nowrap}
+.hrow{padding-top:10px}
+.igrid.six{grid-template-columns:repeat(6,minmax(0,1fr))}
+.gbig{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.gb{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--ink)}
+.gb:hover{border-color:var(--blue);text-decoration:none}.gb .im{width:72px;height:72px;border-radius:12px;flex:none}.gb b{display:block;font-size:18px}.gb span{color:var(--mute);font-size:14px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.hw{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.hw span{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--blue);color:var(--blueink);font-weight:800;margin-bottom:10px}
+.hw b{display:block;font-size:17px;margin-bottom:4px}.hw p{margin:0;color:var(--mute)}
+@media(max-width:1100px){.igrid.six{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:900px){.hero-in{grid-template-columns:1fr;padding-top:28px}.hero-r{display:none}.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.how{grid-template-columns:1fr}}
+@media(max-width:640px){.igrid.six{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-sub{font-size:15.5px}}
+
+#gTabs[hidden]{display:none}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("lw_theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 </head>
@@ -430,24 +470,23 @@ body.adm #admBtn{display:none}
 <main>
 <div id="admBar" class="admbar" hidden><div class="wrap admbar-in"></div></div>
 <div class="view" id="v-home">
-  <div class="homehead"><div class="wrap">
-    <h1 id="homeH1">Buy MM2 items for less</h1>
-    <div class="mute" id="homeSub">Godlys, ancients, chromas and sets, priced under Eldorado and delivered in game by our own bots. Your money is held until the trade arrives.</div>
-    <form class="bigsearch" id="hsearch"><input id="hq" type="search" placeholder="Try “Harvester”, “Gingerscope” or “Chroma”" aria-label="Search the store"><button class="btn" style="height:48px">Search</button></form>
-    <div class="quick" id="quick"></div>
-  </div></div>
-  <div class="wrap">
-    <div class="sec" id="gamesSec"><h2>Games</h2><div class="ggrid" id="games"></div></div>
-    <div class="sec" style="padding-top:0"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Popular items</h2><a href="#g-mm2-items">All MM2 items</a></div><div class="igrid" id="popItems"></div></div>
-    <div class="sec" id="popAccSec" style="padding-top:0"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Popular accounts</h2><a href="#g-minecraft-accounts">All Minecraft accounts</a></div><div class="agrid" id="popAcc"></div><p class="proto">Prototype: prices, sellers and ratings are sample data.</p></div>
-    <div class="sec" style="padding-top:0"><h2>How buying works</h2>
-      <div class="steps">
-        <div class="box"><span class="dot">1</span><b>Pick an offer</b><p>Compare sellers by price, rating and delivery time. Every price already includes the payment fee.</p></div>
-        <div class="box"><span class="dot">2</span><b>We hold your payment</b><p>The seller isn't paid until you confirm the order, or the protection period ends without a problem.</p></div>
-        <div class="box"><span class="dot">3</span><b>Something wrong? Get your money back</b><p>Open a dispute from the order page. Refunds go back to the card or wallet you paid with.</p></div>
-      </div>
+  <section class="hero"><div class="wrap hero-in">
+    <div class="hero-l">
+      <div class="eyebrow" id="homeEye">Murder Mystery 2 marketplace</div>
+      <h1 id="homeH1">Buy MM2 items for less</h1>
+      <p class="hero-sub" id="homeSub">Godlys, ancients, chromas and sets, priced under Eldorado and delivered in game by our own bots. Your money is held until the trade arrives.</p>
+      <form class="bigsearch" id="hsearch"><input id="hq" type="search" placeholder="Search Harvester, Gingerscope, Chroma…" aria-label="Search the store"><button class="btn" style="height:52px">Search</button></form>
+      <div class="quick" id="quick"></div>
     </div>
-    <div class="sec" style="padding-top:0"><h2>Questions</h2><div class="box pad">
+    <div class="hero-r" id="heroArt" aria-hidden="true"></div>
+  </div>
+  <div class="wrap"><div class="trust" id="trust"></div></div></section>
+  <div class="wrap">
+    <div class="sec" id="gamesSec"><h2>Shop by game</h2><div class="gbig" id="games"></div></div>
+    <div id="homeRows"></div>
+    <div class="sec" id="popAccSec" style="padding-top:0" hidden><div class="rowh"><h2>Popular accounts</h2></div><div class="agrid" id="popAcc"></div></div>
+    <div class="sec"><h2>How it works</h2><div class="how" id="how"></div></div>
+    <div class="sec" style="padding-top:0"><h2>Questions</h2><div class="box pad" id="faq">
       <details><summary>How long am I protected after delivery?</summary><p>3 days for items and currency, 4 days for gift cards and codes, 10 days for accounts, and 21 days for games where accounts are often recovered (Roblox, Fortnite, Valorant, GTA). Subscriptions are covered for their whole term.</p></details>
       <details><summary>What do Full Access, Play Only and Rented mean?</summary><p>Full Access: you get the login and the original email, so you can change everything. Play Only: you can log in and play, but you don't get the original email. Rented: time-limited access, and you don't own the account. The type is shown on every listing and you confirm it before paying.</p></details>
       <details><summary>Will I ever be asked for my password?</summary><p>No. For items and currency we only need your public username. Nobody from Lootwyn will ever ask for your password, cookies or 2FA codes.</p></details>
@@ -845,17 +884,45 @@ function itemCard(it){const sv=it.save&&it.min?it.save:null,show=sv&&sv.amt>=0.5
 function accCard(x){return `<a class="ac" href="#o-${x.id}">${im('l:'+x.id,x.t)}<div class="b"><span class="t">${esc(x.t)}</span><div class="attrs">${accAttr(x.acc)}${Object.values(x.f).map(v=>`<span class="at">${esc(v)}</span>`).join('')}${x.house?'<span class="at house">Sold by Lootwyn</span>':''}</div><div class="sel"><b>${esc(x.s)}</b> ${stars(x.r,x.c)}</div><div class="row"><span class="price num">${$f(ALL(x.p))}</span><span class="dl">${esc(x.d)}</span></div></div></a>`}
 
 /* header */
-$('#gbar').innerHTML=Object.entries(G).map(([k,g])=>`<a href="#g-${k}-${g.cats[0]}" data-g="${k}" class="${LIVE.has(k)?'':'ghid'}" ${LIVE.has(k)?'':'title="Hidden from buyers — only admins see this game"'}>${gIco(k)}${esc(g.s)}</a>`).join('');
-$('#quick').innerHTML=[['Godlys','#g-mm2-items','mm2'],['Ancients','#g-mm2-items','mm2'],['Chromas','#g-mm2-items','mm2'],['Sets','#g-mm2-items','mm2'],['Minecraft accounts','#g-minecraft-accounts','minecraft'],['Adopt Me pets','#g-adoptme-items','adoptme'],['Roblox limiteds','#g-roblox-items','roblox'],['DonutSMP money','#g-donutsmp-currency','donutsmp'],['Discord Nitro','#g-discord-giftcards','discord']].filter(x=>G[x[2]]).map(([t,h,g])=>`<a href="${h}"${g==='mm2'&&t!=='MM2 items'?` data-q="${t}"`:''}>${t}</a>`).join('');
-$$('#quick [data-q]').forEach(a=>a.onclick=()=>{const r={Godlys:'Godly',Ancients:'Ancient',Chromas:'Chroma',Sets:'Set'}[a.dataset.q];if(r)setTimeout(()=>{if(typeof F!=='undefined'&&F.rar){F.rar=new Set([r]);route()}},0)});
+function drawGbar(){const bar=$('#gbar'),games=Object.keys(G),one=games.length===1;bar.classList.toggle('one',one);
+  if(one){const g=games[0],h=curRoute(),onShop=h===`g-${g}-items`,sel=onShop&&F.rar&&F.rar.size===1?[...F.rar][0]:onShop&&F.rar&&!F.rar.size?'':null;
+    bar.innerHTML=`<a href="#g-${g}-items" class="gname" data-g="${g}">${gIco(g)}<b>${esc(G[g].n)}</b></a><span class="gsep"></span><a href="#g-${g}-items" data-r2="${g}|" class="${sel===''?'on':''}">All items</a>${rarsOf(g).slice(0,7).map(([r])=>`<a href="#g-${g}-items" data-r2="${g}|${r}" class="${sel===r?'on':''}">${RAR_PL[r]}</a>`).join('')}<span style="flex:1"></span><a href="#claim" class="gclaim">Claim an order</a>`;
+    $$('#gbar [data-r2]').forEach(a=>a.onclick=e=>{e.preventDefault();const [gg,r]=a.dataset.r2.split('|');shopRar(gg,r)});return}
+  bar.innerHTML=Object.entries(G).map(([k,g])=>`<a href="#g-${k}-${g.cats[0]}" data-g="${k}" class="${LIVE.has(k)?'':'ghid'}" ${LIVE.has(k)?'':'title="Hidden from buyers — only admins see this game"'}>${gIco(k)}${esc(g.s)}</a>`).join('')}
+function drawQuick(){const games=liveG();
+  $('#quick').innerHTML=games.length===1?rarsOf(games[0]).slice(0,5).map(([r])=>`<a href="#g-${games[0]}-items" data-r2="${games[0]}|${r}">${RAR_PL[r]}</a>`).join(''):games.map(k=>`<a href="#g-${k}-${G[k].cats[0]}">${esc(G[k].n)}</a>`).join('');
+  $$('#quick [data-r2]').forEach(a=>a.onclick=e=>{e.preventDefault();const [g,r]=a.dataset.r2.split('|');shopRar(g,r)})}
+const RAR_ORD=['Ancient','Vintage','Godly','Chroma','Set','Legendary','Unique','Rare','Uncommon','Common','Pet','Other'];
+const RAR_PL={Ancient:'Ancients',Vintage:'Vintages',Godly:'Godlys',Chroma:'Chromas',Set:'Sets',Legendary:'Legendaries',Unique:'Uniques',Rare:'Rares',Uncommon:'Uncommons',Common:'Commons',Pet:'Pets',Other:'Other'};
+const rarsOf=g=>{const c={};ITEMS.forEach(i=>{if(i.g===g&&i.of.length&&i.rar)c[i.rar]=(c[i.rar]||0)+1});return RAR_ORD.filter(r=>c[r]).map(r=>[r,c[r]])};
+// open a game's items with one rarity picked (or none)
+function shopRar(g,r){F.q='';F.sort='rec';F.acc.clear();F.attr={};F.rar=new Set(r?[r]:[]);lastGame=g+'items';nav(`g-${g}-items`)}
+const liveG=()=>Object.keys(G).filter(k=>STAFF_VIEW?LIVE.has(k):true);
 function renderHome(){
-  $('#games').innerHTML=Object.entries(G).map(([k,g])=>{const n=ITEMS.filter(i=>i.g===k).reduce((t,i)=>t+i.of.length,0)+L.filter(l=>l.g===k).length+(k==='donutsmp'?CUR.length:0);return `<a class="gt" href="#g-${k}-${g.cats[0]}">${im('g:'+k,g.n)}<div class="t"><b>${esc(g.n)}</b><span>${g.cats.map(c=>CATN[c]).join(', ')} · ${n} offers</span></div></a>`}).join('');
-  const pop=ITEMS.filter(i=>i.of.length).sort((a,b)=>popScore(b)-popScore(a)).slice(0,12);
-  $('#popItems').innerHTML=pop.map(itemCard).join('');
-  const acc=L.filter(l=>LIVE.has(l.g)||STAFF_VIEW).slice(0,5);$('#popAccSec').hidden=!acc.length;$('#popAcc').innerHTML=acc.map(accCard).join('');
-  const names=liveNames();$('#homeH1').textContent=names.length===1&&names[0]==='MM2'?'Buy MM2 items for less':`Buy ${andList(names)} items for less`;
-  $('#homeSub').textContent=names.length===1&&names[0]==='MM2'?'Godlys, ancients, chromas and sets, priced under Eldorado and delivered in game by our own bots. Your money is held until the trade arrives.':'The price on the card is the price you pay. Your money is held until your order arrives.';
-  $('#gamesSec').hidden=Object.keys(G).length<2;
+  drawQuick();const games=liveG(),one=games.length===1,g0=games[0],names=games.map(k=>G[k].s);
+  $('#homeEye').textContent=one?`${G[g0].n} marketplace`:`${andList(names)} marketplace`;
+  $('#homeH1').textContent=one&&g0==='mm2'?'Buy MM2 godlys & ancients for less':`Buy ${andList(names)} for less`;
+  $('#homeSub').textContent=one&&g0==='mm2'?'Every price is checked against Eldorado, G2G and StarPets every 15 minutes. Delivered in game by our own bots, and your money is held until the trade arrives.':'Every price is checked against the big marketplaces every 15 minutes. Your money is held until your order arrives.';
+  // hero art: the most popular items with pictures, as floating cards
+  const pop=ITEMS.filter(i=>i.of.length&&games.includes(i.g)).sort((a,b)=>popScore(b)-popScore(a));
+  const art=pop.filter(i=>IMG('p:'+i.k)).slice(0,3);
+  $('#heroArt').innerHTML=art.map((it,n)=>`<a class="hc hc${n}" href="#p-${it.k}" tabindex="-1"><img src="${IMG('p:'+it.k)}" alt=""><span><b>${esc(dispName(it.n))}</b><em>${$f(it.min)}</em></span></a>`).join('');
+  const beat=pop.filter(i=>i.save).length;
+  $('#trust').innerHTML=[[`${beat||'Most'} items`,'cheaper than Eldorado right now'],['Our own bots','deliver in game, usually in minutes'],['Money held','until the trade arrives'],['Your username only','never your password']].map(([b,t])=>`<div><b>${b}</b><span>${t}</span></div>`).join('');
+  $('#gamesSec').hidden=one;
+  $('#games').innerHTML=one?'':games.map(k=>{const g=G[k],n=ITEMS.filter(i=>i.g===k&&i.of.length).length+L.filter(l=>l.g===k).length;return `<a class="gb" href="#g-${k}-${g.cats[0]}">${im('g:'+k,g.n)}<div><b>${esc(g.n)}</b><span>${n} on sale</span></div></a>`}).join('');
+  // rows: one game → popular + a row per rarity; several games → a popular row per game
+  const row=(title,list,go,lbl)=>list.length?`<section class="sec hrow"><div class="rowh"><h2>${title}</h2>${go?`<a href="#" data-go="${go}">${lbl||'See all'} →</a>`:''}</div><div class="igrid six">${list.map(itemCard).join('')}</div></section>`:'';
+  let rows='';
+  if(one){rows+=row('Popular right now',pop.slice(0,12),g0+'|','All items');
+    rarsOf(g0).filter(([r])=>['Ancient','Chroma','Set','Vintage'].includes(r)).forEach(([r,c])=>{rows+=row(RAR_PL[r],pop.filter(i=>i.rar===r).slice(0,6),g0+'|'+r,`All ${c} ${RAR_PL[r].toLowerCase()}`)})}
+  else games.forEach(k=>{rows+=row(`Popular in ${G[k].n}`,pop.filter(i=>i.g===k).slice(0,6),k+'|',`All ${G[k].s}`)});
+  $('#homeRows').innerHTML=rows;
+  $$('#homeRows [data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();const [g,r]=a.dataset.go.split('|');shopRar(g,r)});
+  const acc=L.filter(l=>games.includes(l.g)).slice(0,5);$('#popAccSec').hidden=!acc.length;$('#popAcc').innerHTML=acc.map(accCard).join('');
+  $$('#faq details').forEach(d=>{if(/Full Access|Play Only/.test(d.querySelector('summary').textContent))d.hidden=!L.some(l=>games.includes(l.g))});
+  $('#how').innerHTML=(g0==='mm2'&&one?[['Pick your items','Every price already beats Eldorado. No hidden fees at checkout.'],['Type your Roblox username','That’s all we need. Never your password.'],['Accept the trade','Our bot joins you in MM2 and sends the items. You watch it happen live.']]
+    :[['Pick an offer','Every price is compared with the big marketplaces first.'],['We hold your payment','Nobody is paid until your order arrives.'],['Something wrong?','Get your money back from the order page.']]).map(([b,t],n)=>`<div class="hw"><span>${n+1}</span><b>${b}</b><p>${t}</p></div>`).join('');
 }
 
 /* search */
@@ -874,6 +941,7 @@ function renderGame(g,cat){
   const gm=G[g];
   $('#gTop').innerHTML=`${im('g:'+g,gm.n)}<div><h1 style="margin:0">${esc(gm.n)}</h1><div class="mute sm">${gm.cats.map(c=>CATN[c]).join(' · ')}</div></div>`;
   $('#gTabs').innerHTML=gm.cats.map(c=>`<a href="#g-${g}-${c}" class="${c===cat?'on':''}">${CATN[c]}</a>`).join('');
+  $('#gTabs').hidden=gm.cats.length<2;
   $$('#gbar a').forEach(a=>a.classList.toggle('on',a.dataset.g===g));
   if(cat==='items')return renderItems(g);
   if(cat==='currency')return renderCur();
@@ -892,7 +960,8 @@ function renderItems(g){
     $('#ires').innerHTML=r.length?r.slice(0,shown).map(itemCard).join(''):'<p>No items match your search.</p>';
     $('#icount').textContent=r.length+' items';
     $('#more').style.display=r.length>shown?'':'none';$('#more').textContent=`Show more (${r.length-shown} left)`;
-    $$('#rchips .chip').forEach(c=>c.setAttribute('aria-pressed',F.rar.has(c.dataset.v)))};
+    $$('#rchips .chip').forEach(c=>c.setAttribute('aria-pressed',F.rar.has(c.dataset.v)));drawGbar();
+    const t=$('#gTop h1'),sb=$('#gTop .mute');if(t){const one=F.rar.size===1?[...F.rar][0]:null;t.textContent=`${G[g].s} ${one?RAR_PL[one]||one:'items'}`;if(sb)sb.textContent=`${r.length} for sale · prices checked against Eldorado every 15 minutes`}};
   $('#gBody').innerHTML=`<div class="bar"><input type="search" id="fq" placeholder="Search ${esc(G[g].s)} items" value="${esc(F.q)}"><select id="fs" aria-label="Sort"><option value="rec">Popular</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="az">Name A–Z</option></select><span class="count" id="icount"></span></div>${rars.length>1?`<div class="chips" id="rchips"><span class="mute sm" style="align-self:center;margin-right:4px">Rarity</span>${rars.map(v=>`<button class="chip" data-v="${esc(v)}" aria-pressed="false">${esc(v)}</button>`).join('')}</div>`:''}<div class="igrid" id="ires"></div><div style="text-align:center;margin:18px 0"><button class="btn sec" id="more">Show more</button></div><p class="proto">Prices include the 3.5% + $0.30 payment fee. Items are delivered in-game by trade; we only ask for your username.</p>`;
   $('#fs').value=F.sort;$('#fq').oninput=e=>{F.q=e.target.value.toLowerCase();shown=48;draw()};$('#fs').onchange=e=>{F.sort=e.target.value;draw()};
   $('#more').onclick=()=>{shown+=48;draw()};
@@ -1172,7 +1241,7 @@ function renderImages(){const q=imgQ.toLowerCase(),miss=$('#imgMiss')&&$('#imgMi
   $('#imgStat').textContent=`${have} of ${IMGLIST.length} have an image · showing ${Math.min(r.length,imgShown)} of ${r.length}`;
   $('#imgRows').innerHTML=r.slice(0,imgShown).map(([k,n,t])=>`<tr><td>${im(k,n).replace('class="im "','class="im" style="width:52px;height:52px;border-radius:6px"')}</td><td>${esc(n)}</td><td class="mute">${esc(t)}</td><td><input type="file" accept="image/png,image/jpeg,image/webp" data-k="${esc(k)}"></td></tr>`).join('');
   $('#imgMore').style.display=r.length>imgShown?'':'none'}
-const refreshBar=()=>{$('#gbar').innerHTML=Object.entries(G).map(([gk,g])=>`<a href="#g-${gk}-${g.cats[0]}" data-g="${gk}" class="${LIVE.has(gk)?'':'ghid'}">${gIco(gk)}${esc(g.s)}</a>`).join('')};
+const refreshBar=()=>drawGbar();
 function shrink(file){return new Promise(res=>{if(file.size<=400*1024)return res(file);const u=URL.createObjectURL(file),img=new Image();img.onload=()=>{const sc=Math.min(1,400/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b||file),'image/png')};img.onerror=()=>{URL.revokeObjectURL(u);res(null)};img.src=u})}
 async function saveImg(k,file){const b=await shrink(file);if(!b)return false;if(await idbPut(k,b))return true;
   return await new Promise(res=>{const r=new FileReader();r.onload=()=>res(store.set('lw_img_'+k,r.result));r.onerror=()=>res(false);r.readAsDataURL(b)})}
@@ -1423,7 +1492,7 @@ const clQ=()=>CL.c?`c=${encodeURIComponent(CL.c)}`:`id=${encodeURIComponent(CL.i
 try{const s=JSON.parse(localStorage.getItem('lw_claim')||'null');if(s){CL.id=s.id||'';CL.email=s.email||'';CL.c=s.c||''}}catch(e){}
 const DONE=['delivered','cancelled','refunded'];
 const avatar=id=>id?`<img src="/api/rbx-avatar?id=${encodeURIComponent(id)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:'<img alt="">';
-const itemRow=w=>{const it=ITEMS.find(i=>i.k===w.k),src=it&&IMG(it.k);return `<div class="cli">${src?`<img src="${src}" alt="">`:'<span class="ph"></span>'}<b>${esc(w.n||(it&&it.n)||w.k)}</b><span class="q">× ${w.q}</span></div>`};
+const itemRow=w=>{const it=ITEMS.find(i=>i.k===w.k),src=it&&IMG('p:'+it.k);return `<div class="cli">${src?`<img src="${src}" alt="">`:'<span class="ph"></span>'}<b>${esc(w.n||(it&&it.n)||w.k)}</b><span class="q">× ${w.q}</span></div>`};
 const STEPS=[['paid','Paid','Payment received'],['queued','In the queue','A delivery bot picks up your order'],['bot_assigned','Bot ready','Meet the bot in Murder Mystery 2'],['trading','Trade','Accept the trade when the items match'],['delivered','Delivered','The items are in your inventory']];
 const stepIdx=st=>({payment_pending:-1,paid:0,queued:1,retry_required:1,bot_assigned:2,connecting:2,trading:3,delivered:4}[st]??-1);
 function claimPoll(){clearTimeout(CL.t);if(!CL.order||DONE.includes(CL.order.status)||curRoute()!=='claim')return;
@@ -1564,7 +1633,7 @@ function drawAdmin(){const B=$('#admBody');if(!B)return;
 
 /* delivery desk: one big instruction and one big button per bot — nothing to learn */
 const noteJ=o=>{try{return JSON.parse(o.note||'{}')||{}}catch(e){return {}}};
-const bigItem=w=>{const it=ITEMS.find(i=>i.k===w.k),src=it&&IMG(it.k);return `<div class="dk-it">${src?`<img src="${src}" alt="">`:'<span></span>'}<b>${esc(w.n)}</b><em>×${w.q}</em></div>`};
+const bigItem=w=>{const it=ITEMS.find(i=>i.k===w.k),src=it&&IMG('p:'+it.k);return `<div class="dk-it">${src?`<img src="${src}" alt="">`:'<span></span>'}<b>${esc(w.n)}</b><em>×${w.q}</em></div>`};
 function deskStep(b,o){const tr=tradesOf(o.items),n=noteJ(o),td=Math.min(n.td||0,tr.length-1),k=td,last=k===tr.length-1,who=esc(o.roblox_user||''),st=o.status,sent=st==='trading'&&(n.ts||0)===k+1;
   const of=tr.length>1?` · trade ${k+1} of ${tr.length}`:'';
   if(st==='bot_assigned')return {n:1,title:`Get ${who} into the game with you`,body:`<p>Open Roblox on <b>${esc(b.roblox_user)}</b>${o.method==='friend'?` and accept the friend request from <b>${who}</b>, then wait in Murder Mystery 2.`:` in its private server. ${who} is getting the same link.`}</p>
@@ -1698,7 +1767,7 @@ function metaFor(h){let m;const usd=n=>'$'+(+n).toFixed(2);
   const f=fixed[h]||['Lootwyn','Lootwyn game item marketplace.'];return [f[0],f[1],h==='home'?{'@context':'https://schema.org','@type':'WebSite',name:'Lootwyn',url:SITE_URL+'/'}:null]}
 window.__LW={routes:()=>['home','terms','privacy','refunds','cookies',...Object.keys(G).flatMap(g=>G[g].cats.map(c=>`g-${g}-${c}`)),...ITEMS.map(i=>'p-'+i.k),...L.map(l=>'o-'+l.id),'sell','support','request','claim'],path:R2P,nav,ready:()=>!!PFEED};
 function route(){
-  const h=curRoute();{const [t,d,ld]=metaFor(h);setMeta(t,d,ld);
+  const h=curRoute();try{drawGbar()}catch(e){}{const [t,d,ld]=metaFor(h);setMeta(t,d,ld);
    const rb=document.head.querySelector('meta[name="robots"]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'robots'}));rb.content=/^(cart|orders|messages|msg-|wallet|images|pricing|ord-|missing|claim|delivery|admin)/.test(h)?'noindex,follow':'index,follow'}$('#sug').style.display='none';
   if(h!=='game')$$('#gbar a').forEach(a=>a.classList.remove('on'));
   let m;
