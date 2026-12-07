@@ -28,6 +28,8 @@ If a deploy fails with a Cloudflare 5xx or timeout, just re-run it (`gh run reru
 also update `db/schema.sql`, push, then trigger it with
 `gh workflow run db.yml -R Anonymous-Sheesh/lootwyn -f file=YYYY-MM-DD-what.sql`.
 Deploy code that *needs* a new column only after the migration has run.
+This workflow needs the Cloudflare token to include **Account › D1 › Edit** (the owner adds it at dash.cloudflare.com/profile/api-tokens).
+If it fails with "Authentication error [code: 10000]", that permission is missing: ask the owner, don't work around it.
 
 ## Map of the code
 

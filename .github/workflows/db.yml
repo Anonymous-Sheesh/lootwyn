@@ -1,5 +1,6 @@
 name: Database change
 # Runs one SQL file from db/migrations against the live D1 database.
+# Needs the CLOUDFLARE_API_TOKEN to include the permission  Account › D1 › Edit.
 # Use: Actions → "Database change" → Run workflow → file name (e.g. 2026-12-08-add-coupons.sql)
 on:
   workflow_dispatch:
@@ -22,4 +23,4 @@ jobs:
       - name: Run it on the live database
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: npx --yes wrangler@4 d1 execute lootwyn --remote --yes --file "db/migrations/${{ inputs.file }}"
+        run: npx --yes wrangler@4 d1 execute lootwyn --remote --yes --command "$(cat "db/migrations/${{ inputs.file }}")"
