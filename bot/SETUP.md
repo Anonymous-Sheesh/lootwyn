@@ -95,24 +95,19 @@ remote's real name.
 
 ## 9 · Make it all start on boot
 
-The VPS will restart sometimes (updates, crashes). Make everything come back
-by itself. In **Task Scheduler**, create two basic tasks — both triggered
-*When the computer starts*:
+The VPS will restart sometimes (updates, crashes). Make everything come back:
 
-1. **The bot program** — Action: start a program →
-   Program: `node.exe` · Arguments: `bot.mjs` · Start in: `C:\bots\bot`
-2. **The watchdog** — Action: start a program →
-   Program: `powershell.exe` · Arguments:
-   `-ExecutionPolicy Bypass -WindowStyle Hidden -File C:\bots\bot\watchdog.ps1`
-   · Start in: `C:\bots\bot`
-
-The watchdog (`watchdog.ps1`, already in the bot folder) checks once a minute
-whether Roblox is running, and when it isn't — crash, update, restart — it
-re-opens your private-server link so the client comes back by itself.
-
-**One-time click:** the first time the watchdog opens the server link, Windows
-may ask "allow this site to open Roblox?" — tick **always allow** and yes.
-After that it's hands-free forever.
+1. Press Start, type **Task Scheduler**, Create Basic Task **"bot"**:
+   - Trigger: *When the computer starts*
+   - Action: start a program → `node.exe`, arguments `bot.mjs`,
+     start in `C:\bots\bot`
+2. Create a second task **"watchdog"**, same trigger:
+   - Action: start a program → `powershell.exe`,
+     arguments `-ExecutionPolicy Bypass -File C:\bots\bot\watchdog.ps1`
+3. The watchdog checks every minute: if Roblox closed, it reopens it into your
+   private server. The first time it does this, the browser page it opens may
+   need one **Join** click — after that it just works. Between the two tasks,
+   a reboot brings the whole robot back by itself.
 
 ## Running several bots on one PC
 
@@ -123,8 +118,7 @@ Potassium can run several Roblox clients at once. For each extra bot account:
 3. On the site, add another bot and put its new token in the new folder's
    `bot.config.json`.
 4. Give each folder its own `listen` port: `8765`, `8766`, `8767`… The drivers
-   find each other automatically. Give each its own watchdog task too, with
-   its own folder in the arguments.
+   find each other automatically.
 
 ## Sellers later
 
@@ -135,8 +129,7 @@ Deliveries page, and runs it. Nothing else changes for them.
 ## If something breaks
 
 - **Orders say the bot client isn't responding** — Roblox is closed or
-  disconnected. If the watchdog task is running it should recover within a
-  couple of minutes on its own; check Task Scheduler if it doesn't.
+  disconnected. Reopen it into the private server; orders resume on their own.
 - **Trades stopped working after an MM2 update** — the game changed its trade
   calls. Redo step 8 with the logger (flip `LOGGER = true`, one hand trade,
   fix the FILL blocks).
