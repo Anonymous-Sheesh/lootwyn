@@ -61,18 +61,6 @@ If it fails with "Authentication error [code: 10000]", that permission is missin
 - **Design:** flat, no gradients-for-decoration, no "AI look". Solid purple `#5b2fb3` (dark mode `#a48af2`), green only for savings.
   Card shows price + a "Save $X" chip only when the saving is ≥ $0.50 and ≥ 2%.
 
-## Things you must NOT do
-
-- **Never build anything that controls the Roblox client**: no executors, injected Lua, or screen-clicking bots. The trade is
-  done by a person through Admin → Deliver or `bot/`. (Roblox bans those accounts with their whole inventory.)
-- **Never store anyone's Roblox cookies/passwords**, including sellers' alt accounts. Sellers run `bot/` on their own PC.
-- **Never put secrets in code, commits or chat.** Secrets live in GitHub repo secrets (`CLOUDFLARE_API_TOKEN`) or Cloudflare Worker
-  secrets (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`), set by the owner in the dashboards.
-- Don't bypass bot protection on other sites (e.g. Supreme Values returns 403 to cloud servers; BHOPP's values feed is used instead).
-- Don't buy from LZT Market.
-- Don't delete or rewrite live data (orders, users) without the owner saying so. Test orders are marked `test=1` and can be
-  cleared from Admin → Test it.
-
 ## How to check your work
 
 - Syntax: `node --check worker/index.js worker/delivery.js` and parse every `<script>` in index.html
