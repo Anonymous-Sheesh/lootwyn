@@ -374,6 +374,24 @@ table.stack thead{display:none}table.stack tr{display:grid;padding:8px 0;border-
 .dk-sw .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.3);transition:left .15s}
 .dk-sw input:checked+.sw{background:var(--save)}.dk-sw input:checked+.sw::after{left:21px}.dk-sw input:focus-visible+.sw{outline:2px solid var(--blue);outline-offset:2px}.dk-sw input:disabled+.sw{opacity:.6}
 .dk-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}@media(max-width:560px){.dk-two{grid-template-columns:1fr}}
+
+/* admin menu bar + layout */
+.admbar{position:sticky;top:var(--hh,64px);z-index:25;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgb(0 0 0/.02)}
+.admbar-in{display:flex;align-items:center;gap:14px;min-height:50px}
+.admbar-t{font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--blue);padding-right:14px;border-right:1px solid var(--line);flex:none}
+.admbar-n{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent);padding:7px 24px 7px 0}
+.admbar-n::-webkit-scrollbar{display:none}
+.admbar-n a{flex:none;padding:8px 13px;border-radius:8px;font-weight:600;font-size:14.5px;color:var(--mute);white-space:nowrap;text-decoration:none}
+.admbar-n a:hover{background:var(--soft);color:var(--ink);text-decoration:none}
+.admbar-n a.on{background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--blue)}
+.admbar-n a i{font-style:normal;display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--blue);color:var(--blueink);font-size:11.5px;margin-left:3px}
+.admbar-n a:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+@media(max-width:640px){.admbar-t{display:none}.admbar-n a{padding:8px 11px;font-size:14px}}
+body.adm #admBtn{display:none}
+.admtitle{text-align:center;margin:4px auto 18px;max-width:720px}.admtitle h1{margin:0 0 4px}.admtitle p{margin:0;font-size:15px}
+.admp{max-width:1100px;margin:0 auto}
+.admp>.dk,.admp>.dk-wait,.admp>.dk-bots{margin-left:auto;margin-right:auto}
+.admp .lab{margin-top:0}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("lw_theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 </head>
@@ -399,6 +417,7 @@ table.stack thead{display:none}table.stack tr{display:grid;padding:8px 0;border-
 </header>
 
 <main>
+<div id="admBar" class="admbar" hidden><div class="wrap admbar-in"></div></div>
 <div class="view" id="v-home">
   <div class="homehead"><div class="wrap">
     <h1>Buy and sell game items, accounts and currency</h1>
@@ -1295,7 +1314,7 @@ $('#q').placeholder='Search games and items   ( / )';
 /* accounts: the live site keeps them on Cloudflare (email + password now; Discord and Google next) */
 let ME=null,AUTHMODE='in';
 const api=(path,body)=>fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.error||'Something went wrong'),{code:d.code});return d});
-function drawMe(){const b=$('#signin');if(!b)return;const ab=$('#admBtn');if(ab)ab.hidden=!(ME&&ME.role==='admin');if(curRoute()==='admin')renderAdmin();if(ME){b.textContent=ME.name;b.classList.add('sec');b.title='Signed in as '+ME.email+' · click to sign out'}else{b.textContent='Sign in';b.classList.remove('sec');b.title=''}if(curRoute()==='sell')renderBecome()}
+function drawMe(){const b=$('#signin');if(!b)return;const ab=$('#admBtn');if(ab)ab.hidden=!(ME&&ME.role==='admin');if(curRoute()==='admin')renderAdmin();drawAdmBar();if(ME){b.textContent=ME.name;b.classList.add('sec');b.title='Signed in as '+ME.email+' · click to sign out'}else{b.textContent='Sign in';b.classList.remove('sec');b.title=''}if(curRoute()==='sell')renderBecome()}
 function openAuth(mode){if(!PATHMODE){toast('Accounts open on the live site (lootwyn.ibaddie.workers.dev).');return}AUTHMODE=mode||'in';const up=AUTHMODE==='up';
   $('#authT').textContent=up?'Create your account':'Welcome back';$('#authS').textContent=up?'Free, takes 20 seconds. You can buy right away and apply to sell.':'Sign in to buy, chat with sellers and track orders.';
   $('#authNameL').hidden=!up;$('#authLegal').hidden=!up;$('#authGo').textContent=up?'Create account':'Sign in';$('#authPw').autocomplete=up?'new-password':'current-password';
@@ -1428,7 +1447,7 @@ function drawDelivery(){const B=$('#dvBody');if(!B)return;
       ${['queued','retry_required','bot_assigned','connecting','trading'].includes(o.status)?`<select class="mini" data-assign="${o.id}"><option value="">Give to bot…</option>${d.bots.filter(b=>b.enabled&&!b.current_order).map(b=>`<option value="${b.id}">${esc(b.label)}</option>`).join('')}</select> <button class="mini" data-o="requeue" data-id="${o.id}">Requeue</button> `:''}
       ${!['delivered','cancelled','refunded'].includes(o.status)?`<button class="mini" data-o="delivered" data-id="${o.id}">Delivered</button> <button class="mini" data-o="cancel" data-id="${o.id}">Cancel</button>`:''}
       ${o.status==='paid'||o.status==='payment_pending'?`<button class="mini" data-copy="${o.id}">Copy claim link</button>`:''}</td></tr>`;
-  B.innerHTML=`<div class="dv"><h1>Deliveries</h1>
+  B.innerHTML=`<div class="dv"><div class="admtitle"><h1>Orders & bots</h1><p class="mute">Every order, every delivery bot and what each bot holds.</p></div>
   ${DV.err?`<div class="err">${esc(DV.err)}</div>`:''}
   <div class="dvk"><div><b>${need.length}</b><span>need a person</span></div><div><b>${live.length}</b><span>in progress</span></div><div><b>${O.filter(o=>o.status==='paid').length}</b><span>paid, not claimed</span></div><div><b>${today}</b><span>delivered today</span></div><div><b>${d.bots.filter(b=>b.online&&b.enabled).length}/${d.bots.length}</b><span>bots online</span></div></div>
   ${buy.length?`<h2>Buy on BHOPP</h2><div class="box" style="padding:12px"><p class="mute" style="margin:0 0 8px;font-size:13.5px">These orders are waiting for stock no bot holds. Buy them on BHOPP to your bot account, then add the stock below.</p>${buy.map(x=>{const it=ITEMS.find(i=>i.k===x.k),c=it&&it.cmp;return `<div style="display:flex;gap:10px;align-items:center;padding:4px 0"><b style="flex:1">${esc(it?it.n:x.k)} × ${x.q}</b>${c?`<span class="mute">cost ${money(c.cost,'USD')}</span> <a class="mini p" style="display:inline-flex;align-items:center;text-decoration:none" href="https://bhopp.com${esc(c.bu||'/mm2/market')}" target="_blank" rel="noopener">Open on BHOPP</a>`:''}</div>`}).join('')}</div>`:''}
@@ -1466,7 +1485,16 @@ function renderDelivery(){drawDelivery();if(PATHMODE&&ME&&ME.role==='admin')dvLo
 const ADM={tab:'desk',d:null,users:null,apps:null,set:{},t:null,beat:null,here:new Set(),seen:new Set(),sound:true,test:null,busy:false};
 try{const h=JSON.parse(localStorage.getItem('lw_adm_here')||'[]');h.forEach(x=>ADM.here.add(x));ADM.sound=localStorage.getItem('lw_adm_snd')!=='0'}catch(e){}
 const saveHere=()=>{try{localStorage.setItem('lw_adm_here',JSON.stringify([...ADM.here]))}catch(e){}};
-const ADM_TABS=[['desk','Deliver'],['test','Test it'],['sellers','Sellers'],['users','Users'],['site','Site & prices']];
+const ADM_TABS=[['desk','Deliver'],['test','Test it'],['delivery','Orders & bots'],['sellers','Sellers'],['users','Users'],['site','Settings'],['pricing','Prices'],['images','Images']];
+const ADM_HEAD={desk:['Deliver','Orders waiting for you appear here. Follow the big button.'],test:['Test it','Try a pretend order as the buyer and the deliverer.'],sellers:['Sellers','People who applied to sell on Lootwyn.'],users:['Users','Every account, and what it’s allowed to do.'],site:['Settings','The announcement bar and House prices, for everyone.']};
+const ADM_ROUTES=['admin','delivery','pricing','images'];
+// the admin menu: stays on screen (under the header) on every admin page
+function drawAdmBar(){const bar=$('#admBar');if(!bar)return;const h=curRoute(),on=isAdmin()&&ADM_ROUTES.includes(h);bar.hidden=!on;document.body.classList.toggle('adm',on);if(!on)return;
+  const act=h==='admin'?ADM.tab:h,live=ADM.d?ADM.d.bots.filter(b=>b.current_order).length:0;
+  bar.firstElementChild.innerHTML=`<span class="admbar-t">Admin</span><nav class="admbar-n" aria-label="Admin">${ADM_TABS.map(([k,n])=>`<a href="#${ADM_ROUTES.includes(k)?k:'admin'}" data-adm="${k}" ${act===k?'aria-current="page" class="on"':''}>${n}${k==='desk'&&live?` <i>${live}</i>`:''}</a>`).join('')}</nav>`;
+  const cur=bar.querySelector('.on');if(cur&&cur.scrollIntoView&&bar.dataset.last!==act){bar.dataset.last=act;cur.scrollIntoView({block:'nearest',inline:'nearest'})}}
+document.addEventListener('click',e=>{const a=e.target.closest('#admBar a[data-adm]');if(!a||e.metaKey||e.ctrlKey||e.button!==0)return;e.preventDefault();e.stopPropagation();const k=a.dataset.adm;
+  if(ADM_ROUTES.includes(k)){nav(k);return}ADM.tab=k;if(curRoute()!=='admin')nav('admin');else{drawAdmin();admLoad(k);drawAdmBar();scrollTo(0,0)}},true);
 const isAdmin=()=>!!(ME&&ME.role==='admin');
 function ding(){if(!ADM.sound)return;try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.25,c.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.5);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.5);setTimeout(()=>c.close(),800)}catch(e){}}
 const ridOf=o=>{try{return JSON.parse(o.note||'{}').rid||null}catch(e){return null}};
@@ -1477,7 +1505,7 @@ async function admLoad(what){try{
   if(what==='users')ADM.users=(await api('/api/admin/users')).users;
   if(what==='sellers')ADM.apps=(await api('/api/admin/sellers')).apps;
   if(what==='site')ADM.set=await api('/api/settings');
-  ADM.err=''}catch(e){ADM.err=e.message}drawAdmin()}
+  ADM.err=''}catch(e){ADM.err=e.message}drawAdmin();drawAdmBar()}
 function admTick(){clearTimeout(ADM.t);if(curRoute()!=='admin'||!isAdmin())return;ADM.t=setTimeout(async()=>{if(!document.hidden&&(ADM.tab==='desk'||ADM.tab==='test')&&!document.querySelector('#admBody input:focus,#admBody select:focus'))await admLoad(ADM.tab);admTick()},3000)}
 // bots marked "online from this browser" (and test bots) stay online while this page is open
 function admBeat(){clearInterval(ADM.beat);ADM.beat=setInterval(()=>{if(curRoute()!=='admin'||!ADM.d)return;ADM.d.bots.filter(b=>b.enabled&&(b.test||ADM.here.has(b.id))).forEach(b=>api('/api/admin/drive',{bot:b.id,status:'online'}).catch(()=>{}))},20000)}
@@ -1486,11 +1514,10 @@ function renderAdmin(){if(!PATHMODE){$('#admBody').innerHTML='<h1>Admin</h1><p c
   drawAdmin();if(!isAdmin())return;admLoad(ADM.tab==='test'?'test':ADM.tab);admTick();admBeat()}
 function drawAdmin(){const B=$('#admBody');if(!B)return;
   if(!isAdmin()){B.innerHTML=`<h1>Admin</h1><p class="mute">${ME?'This account isn’t an admin.':'Sign in with the admin account to see this.'}</p>${ME?'':'<button class="btn" id="admIn">Sign in</button>'}`;const x=$('#admIn');if(x)x.onclick=()=>openAuth('in');return}
-  const tabs=`<div class="admh"><h1>Admin</h1><span class="mute" style="font-size:13.5px">Signed in as ${esc(ME.name)}</span></div>
-    <nav class="tabs admtabs">${ADM_TABS.map(([k,n])=>`<a href="#admin" data-at="${k}" class="${ADM.tab===k?'on':''}">${n}</a>`).join('')}<a href="#delivery">Orders, bots & stock</a><a href="#pricing">Prices</a><a href="#images">Images</a></nav>`;
+  const [tn,td]=ADM_HEAD[ADM.tab]||['Admin',''];
+  const tabs=`<div class="admtitle"><h1>${tn}</h1><p class="mute">${td}</p></div>`;
   const body={desk:admDesk,test:admTest,sellers:admSellers,users:admUsers,site:admSite}[ADM.tab]();
   B.innerHTML=tabs+(ADM.err?`<div class="err" style="margin:12px 0">${esc(ADM.err)}</div>`:'')+`<div class="admp">${body}</div>`;
-  B.querySelectorAll('[data-at]').forEach(a=>a.onclick=e=>{e.preventDefault();ADM.tab=a.dataset.at;drawAdmin();admLoad(ADM.tab)});
   ({desk:bindDesk,test:bindTest,sellers:bindSellers,users:bindUsers,site:bindSite})[ADM.tab]()}
 
 /* delivery desk: one big instruction and one big button per bot — nothing to learn */
@@ -1525,7 +1552,7 @@ function bindDesk(){const B=$('#admBody');
 function testItems(big){const pool=ITEMS.filter(i=>i.g==='mm2'&&i.cmp&&i.cmp.q&&i.cmp.q.p).sort((a,b)=>popScore(b)-popScore(a)).slice(0,40);
   return pool.slice(0,big?6:1).map((i,n)=>({k:i.k,n:i.n,q:big&&n===0?2:1,p:i.cmp.q.p}))}
 function admTest(){const t=ADM.test,d=ADM.d,o=t&&d&&d.orders.find(x=>x.id===t.id);
-  return `<div class="dk" style="max-width:640px"><h2 class="dk-h">Try the whole thing yourself</h2><p class="mute">Makes a pretend paid order (nobody is charged, nothing moves in Roblox) so you can be the buyer and the deliverer at the same time.</p>
+  return `<div class="dk" style="max-width:640px"><p class="mute" style="margin:0;font-size:15px">Makes a pretend paid order (nobody is charged, nothing moves in Roblox) so you can be the buyer and the deliverer at the same time.</p>
     <div class="meth" style="margin:14px 0"><button type="button" data-big="0" aria-pressed="${!ADM.big}"><b>1 item</b><span>One trade</span></button><button type="button" data-big="1" aria-pressed="${!!ADM.big}"><b>6 items</b><span>Two trades (MM2 fits 4 per trade)</span></button></div>
     <button class="btn dk-go" id="tGo" ${ADM.busy?'disabled':''}>Make a test order</button>
     ${t?`<div class="dk-two"><button class="btn sec dk-go" id="tBuyer">1 · Open it as the buyer ↗</button><button class="btn dk-go" data-at="desk">2 · Deliver it</button></div>
@@ -1640,9 +1667,10 @@ function route(){
   if(h==='messages'||(m=h.match(/^msg-(.+)$/))){show('messages');renderMessages(m&&m[1]);return}
   if(h==='missing'){show('offer');notFound();return}
   const map={terms:()=>{},privacy:()=>{},refunds:()=>{},cookies:()=>{},orders:renderOrders,cart:renderCart,sell:()=>{calc();renderBecome()},request:renderReq,images:renderImages,pricing:renderPricing,claim:renderClaim,delivery:renderDelivery,admin:renderAdmin,support:()=>{},wallet:()=>{},home:renderHome};
-  const v=map[h]?h:'home';show(v);map[v]();
+  const v=map[h]?h:'home';show(v);map[v]();drawAdmBar();
 }
 if(!PATHMODE)addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+{const hh=()=>{const h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')};hh();addEventListener('resize',hh);if(window.ResizeObserver)new ResizeObserver(hh).observe(document.querySelector('header'))}
 (function(){const b=document.getElementById('thb'),R=document.documentElement;function set(t){R.dataset.theme=t;try{localStorage.setItem('lw_theme',t)}catch(e){}const d=t==='dark';b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');b.title=d?'Light mode':'Dark mode'}set(R.dataset.theme==='dark'?'dark':'light');b.onclick=()=>set(R.dataset.theme==='dark'?'light':'dark')})();
 /* currency switcher */
 const FX0={EUR:0.921906,GBP:0.768346,CAD:1.42381,AUD:1.507515,NZD:1.842697,CHF:0.849057,SEK:10.32634,NOK:9.823892,DKK:6.88454,PLN:4.082062,CZK:22.426954,HUF:339.923729,RON:4.916573,TRY:50.895622,UAH:45.209311,PKR:276.500751,INR:93.08069,AED:3.6725,SAR:3.75,QAR:3.64,KWD:0.310785,JPY:160.864648,KRW:1326.769574,CNY:6.674984,HKD:7.836662,SGD:1.294219,MYR:4.163062,PHP:63.979669,IDR:18428.994166,THB:34.038058,BRL:5.589458,MXN:19.571645,ARS:1617.5855,ZAR:17.370102,NGN:1361.678136,EGP:54.002676};  // 3 Dec 2026, replaced by fresh rates from the price checker
