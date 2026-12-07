@@ -49,6 +49,7 @@ async function beat() {
     if (first) { const s = readStock(); if (s) body.inventory = s; }
     const d = await call('/api/bot/heartbeat', body);
     if (first) { console.log(`Connected as ${d.bot.user}. ${paused ? 'Paused.' : 'Waiting for orders…'}`); first = false; }
+    driver.setBot?.(d.bot.user); // tell the driver which Roblox account it serves (potassium.mjs uses this)
     if (d.order && !working) {
       working = d.order.id;
       driver.deliver(d.order, (status, msg, extra) => report(d.order, status, msg, extra))

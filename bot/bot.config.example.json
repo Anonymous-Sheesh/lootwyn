@@ -3,5 +3,6 @@
   "token": "paste the token the Deliveries page showed when you added this bot",
   "serverLink": "https://www.roblox.com/share?code=PASTE_YOUR_PRIVATE_SERVER_CODE&type=Server",
   "driver": "assisted",
-  "sound": true
+  "sound": true,
+  "listen": 8765
 }
