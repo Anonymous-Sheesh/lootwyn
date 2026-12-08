@@ -1,0 +1,7 @@
+{
+  "botUser": "YOUR-BOT-ROBLOX-USERNAME",
+  "tokenFile": "sourcer.token.txt",
+  "pollMs": 5000,
+  "firstReplyMs": 900000,
+  "deliverWindowMs": 2700000
+}

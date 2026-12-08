@@ -1,27 +1,30 @@
-# Lootwyn auto-delivery — full setup (Windows VPS)
+# Lootwyn auto-delivery — full setup (your own PC first)
 
-This turns one rented Windows PC in a datacenter into your delivery robot. You
-do these steps once. After that it runs 24/7: a buyer pays, the site queues the
-order, the robot does the in-game trade, the buyer's page updates live, the
-review email goes out. You watch the daily digest.
+Everything below runs on **your own computer**. No rented server yet — the
+whole point is that it works 100% on your PC with zero errors first. Moving
+it to a rented PC that never turns off is one short section at the very end,
+and nothing changes when you do.
+
+You do these steps once. After that: a buyer pays, the site queues the order,
+the robot does the in-game trade, the buyer's page updates live, the review
+email goes out. You watch.
 
 No programming knowledge needed. If a step doesn't work, stop and message —
 don't guess past it.
 
 ## What you need before starting
 
-1. A rented **Windows VPS** (a PC in a datacenter that never turns off).
-   Contabo or Hetzner, 4–8 GB RAM, ~$20–40/month. Choose Windows Server.
+1. Your **own PC** (Windows), on and awake while you want deliveries to run.
 2. Your **Potassium** license and its installer.
 3. A **Roblox account to be the bot**. Use an account that doesn't hold items
    you'd cry about — the bot account does the trading, so it carries the stock
    that's currently for sale, nothing more. Keep the rest of your items on
    other accounts that never bot.
 
-## 1 · Get the files onto the VPS
+## 1 · Get the files onto your PC
 
-On the VPS, open a browser, go to the lootwyn GitHub repo, press **Code →
-Download ZIP**, open the zip, and drag the `bot` folder to `C:\bots`.
+Open a browser, go to the lootwyn GitHub repo, press **Code → Download ZIP**,
+open the zip, and drag the `bot` folder to `C:\bots`.
 
 Install **Node.js** from nodejs.org (the LTS button). That's the engine that
 runs the delivery program.
@@ -42,14 +45,14 @@ runs the delivery program.
 
 ## 4 · The website
 
-On the site (anywhere, your home PC is fine): sign in with the admin account →
-footer → **Deliveries** → **Add a bot**. Label it anything, put the bot's
-Roblox username, and copy the token it shows — it's shown **once**.
+On the site: sign in with the admin account → footer → **Deliveries** →
+**Add a bot**. Label it anything, put the bot's Roblox username, and copy the
+token it shows — it's shown **once**.
 
 ## 5 · bot.config.json
 
-On the VPS: open `C:\bots\bot`, copy `bot.config.example.json` to
-`bot.config.json`, open it with Notepad, and fill:
+Open `C:\bots\bot`, copy `bot.config.example.json` to `bot.config.json`, open
+it with Notepad, and fill:
 
 - `site` — leave as is
 - `token` — paste the token from step 4
@@ -73,41 +76,51 @@ and start the trade.
 
 ## 8 · Teach it the MM2 trade (one time, ~20 minutes)
 
-The driver ships with a **logger**: while `LOGGER = true` in `lw-driver.lua`,
-it prints every internal call the game makes during a trade.
+the in-game script doesn't know MM2's exact trade buttons yet — every Roblox
+game names them differently. Finding them out is a one-time job, and the
+script records them **for you** — that's what "the logger" is.
 
-1. With the bot running, do **one trade by hand** from your second account to
-   the bot account (send the trade request, put an item in, accept).
-2. Watch the Command Prompt: it prints lines like
-   `[send] ReplicatedStorage.Trade FireServer request Bob | …`
-3. Open `lw-driver.lua` in the auto-execute folder. In **PART 3** there are
-   five blocks marked `-- FILL:`. Copy the real calls from the printed lines
-   into them (the comments show the shape each one expects).
-4. Set `READY = true` and `LOGGER = false` (same file, top of PART 1's end /
-   top of the file).
-5. Close and reopen Roblox (so the updated script reloads) and redo step 7 —
-   this time nobody touches anything. The bot does the whole trade itself.
+Where the lines appear: **inside Potassium, not the Command Prompt.** Potassium
+has its own output window — usually at the bottom of the executor or a tab
+called **Console** or **Output**. That's where `print()` from a script shows
+up. The Command Prompt running `node bot.mjs` stays quiet during this.
 
-If nothing printed during the hand trade, MM2's remotes aren't named "trade" —
-in the logger section of the file, change the search word `"trade"` to
-`"deal"` or use Potassium's decompiler on the trade menu's script to find the
-remote's real name.
+The steps:
 
-## 9 · Make it all start on boot
+1. Start everything like step 6 (bot running, game open, Potassium attached).
+2. From your second Roblox account, do **one completely normal trade by hand**
+   to the bot account — send the trade request, put an item in, accept it.
+   Exactly like you always trade, nothing special.
+3. Look at Potassium's console. While you did that, the script printed lines
+   like:
+   `[send] ReplicatedStorage.TradeUI.TradeRemote FireServer("request", "Bob")`
+4. **Copy all the lines that appeared and send them to me in chat.** I'll fill
+   them into the script and push the update — you don't have to touch any code.
+   (If you'd rather do it yourself: they go into the five `-- FILL:` blocks in
+   PART 3 of `lw-driver.lua`, then set `READY = true` at the top.)
+5. Restart Roblox and redo step 7 — this time nobody touches anything.
 
-The VPS will restart sometimes (updates, crashes). Make everything come back:
+If nothing printed, MM2's trade remote isn't named "trade" — tell me, we
+change one search word in the logger section and try again.
+
+## 9 · Start on boot (optional on your PC)
+
+This only matters so far: your PC restarts and the bot comes back by itself.
+Skip it while testing. When you want it:
 
 1. Press Start, type **Task Scheduler**, Create Basic Task **"bot"**:
    - Trigger: *When the computer starts*
    - Action: start a program → `node.exe`, arguments `bot.mjs`,
      start in `C:\bots\bot`
-2. Create a second task **"watchdog"**, same trigger:
-   - Action: start a program → `powershell.exe`,
+2. A second task **"watchdog"**, same trigger:
+   - Action: `powershell.exe`,
      arguments `-ExecutionPolicy Bypass -File C:\bots\bot\watchdog.ps1`
-3. The watchdog checks every minute: if Roblox closed, it reopens it into your
-   private server. The first time it does this, the browser page it opens may
-   need one **Join** click — after that it just works. Between the two tasks,
-   a reboot brings the whole robot back by itself.
+3. The watchdog checks every minute: if Roblox closed, it reopens it into
+   your private server. The first time it does this, the browser page may
+   need one **Join** click — after that it just works.
+
+Also worth knowing: Settings → System → Power → set the PC to **never sleep**
+while you want it delivering.
 
 ## Running several bots on one PC
 
@@ -120,18 +133,32 @@ Potassium can run several Roblox clients at once. For each extra bot account:
 4. Give each folder its own `listen` port: `8765`, `8766`, `8767`… The drivers
    find each other automatically.
 
-## Sellers later
+## Buying stock from BHOPP automatically
 
-When seller listings go live, this exact bundle becomes the seller package: a
-seller downloads the same folder, pastes **their own** token from their
-Deliveries page, and runs it. Nothing else changes for them.
+The other half of the pipeline — buying from BHOPP when the site doesn't have
+stock — lives in `sourcer/` with its own README. It needs one 10-minute
+recording session from you (you buy one cheap item while the browser's
+recording tool watches). See `sourcer/README.md` when you're ready.
+
+## Moving to a rented PC later (only after it all works)
+
+When it runs on your PC with zero errors and you're tired of leaving it on:
+
+1. Rent a **Windows VPS** — a PC in a datacenter that never turns off.
+   Contabo or Hetzner, 4–8 GB RAM, ~$20–40/month, choose Windows Server.
+2. Do steps 1–9 on it. Same files, same config, same everything.
+3. Turn on the two scheduled tasks from step 9 — on a rented PC they're
+   required, not optional, because it restarts itself sometimes.
+4. Your own PC can then be off. The site is always on anyway (Cloudflare),
+   and when even the VPS is down, orders don't rot: they pause and auto-refund
+   at their deadline, so nobody waits forever and nobody loses money.
 
 ## If something breaks
 
 - **Orders say the bot client isn't responding** — Roblox is closed or
   disconnected. Reopen it into the private server; orders resume on their own.
 - **Trades stopped working after an MM2 update** — the game changed its trade
-  calls. Redo step 8 with the logger (flip `LOGGER = true`, one hand trade,
-  fix the FILL blocks).
-- **An order shows "Needs a person"** — it failed 3 times and is held for you.
-  Check the Deliveries page, deliver or refund it, and the queue keeps flowing.
+  calls. Redo step 8: one hand trade with the logger on, send me the lines.
+- **An order shows "Needs a person"** — it failed 3 times and is held for
+  you. Check the Deliveries page, deliver or refund it, and the queue keeps
+  flowing.
