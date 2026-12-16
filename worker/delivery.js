@@ -301,15 +301,29 @@ export async function delivery(req, env, url, ctx, me, limited) {
     const mine = async () => {
       if (!u) return [];
       const ts = (await env.DB.prepare('SELECT * FROM tickets WHERE user_id=? OR email=? ORDER BY updated DESC LIMIT 50').bind(u.id, u.email).all()).results;
-      for (const t of ts) t.msgs = (await env.DB.prepare(MSGQ).bind(t.id).all()).results;
+      for (const t of ts) { t.msgs = (await env.DB.prepare(MSGQ).bind(t.id).all()).results; delete t.gkey; }
       return ts;
     };
     if (path === '/api/support/mine') { await autoClose(env); return json({ tickets: await mine(), signedIn: !!u }); }
+    const k = String(url.searchParams.get('k') || body.k || '');
+    const mineOrKey = async id => {
+      const t = await env.DB.prepare('SELECT * FROM tickets WHERE id=?').bind(String(id || '')).first();
+      if (!t) return null;
+      if (u && (t.user_id === u.id || t.email === u.email)) return t;
+      return /^[a-f0-9]{32}$/.test(k) && t.gkey === k ? t : null;
+    };
+    if (path === '/api/support/thread') {      // one conversation, for the help window (signed in, or a guest with its key)
+      await autoClose(env);
+      const t = await mineOrKey(url.searchParams.get('id'));
+      if (!t) return json({ error: 'Conversation not found' }, 404);
+      t.msgs = (await env.DB.prepare(MSGQ).bind(t.id).all()).results; delete t.gkey;
+      return json({ ticket: t });
+    }
     const fm = path.match(/^\/api\/support\/file\/(\d+)$/);
     if (fm) {
-      const f = await env.DB.prepare('SELECT f.mime,f.data,t.user_id,t.email FROM ticket_files f JOIN tickets t ON t.id=f.ticket_id WHERE f.id=?').bind(+fm[1]).first();
+      const f = await env.DB.prepare('SELECT f.mime,f.data,t.user_id,t.email,t.gkey FROM ticket_files f JOIN tickets t ON t.id=f.ticket_id WHERE f.id=?').bind(+fm[1]).first();
       if (!f) return new Response('This picture was deleted when the conversation closed.', { status: 410 });
-      if (!u || !(u.role === 'admin' || f.user_id === u.id || f.email === u.email)) return new Response('Not allowed', { status: 403 });
+      if (!(u && (u.role === 'admin' || f.user_id === u.id || f.email === u.email)) && !(/^[a-f0-9]{32}$/.test(k) && f.gkey === k)) return new Response('Not allowed', { status: 403 });
       return new Response(Uint8Array.from(atob(f.data), c => c.charCodeAt(0)), { headers: { 'content-type': f.mime, 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'" } });
     }
     if (path === '/api/support/eta') {          // honest wait time: the measured median of the last 30 days, else the time staff set
@@ -327,30 +341,39 @@ export async function delivery(req, env, url, ctx, me, limited) {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ error: 'Add the email we should reply to.' }, 400);
       const topic = String(body.topic || 'Something else').slice(0, 80), msg = String(body.message || '').trim().slice(0, 4000);
       if (msg.length < 5) return json({ error: 'Tell us what happened (a sentence is enough).' }, 400);
-      const id = 'TCK-' + tok(3).toUpperCase(), order = String(body.order || '').trim().toUpperCase().slice(0, 20) || null;
+      const id = 'TCK-' + tok(3).toUpperCase(), order = String(body.order || '').trim().toUpperCase().slice(0, 20) || null, gkey = tok(16);
+      const side = ['buyer', 'seller'].includes(body.side) ? body.side : (u && (u.role === 'seller' || u.role === 'admin') ? 'seller' : 'buyer');
       const t0 = now(), log = Array.isArray(body.transcript) ? body.transcript.slice(0, 30) : [];
       let fid = null; try { fid = await saveFile(env, id, body.file); } catch (e) { return json({ error: e.message }, 400); }
       await env.DB.batch([
-        env.DB.prepare('INSERT INTO tickets(id,user_id,email,name,topic,order_id,status,unread_user,unread_staff,created,updated) VALUES(?,?,?,?,?,?,?,0,1,?,?)').bind(id, u ? u.id : null, email, u ? u.name : null, topic, order, 'open', t0, t0),
+        env.DB.prepare('INSERT INTO tickets(id,user_id,email,name,topic,order_id,status,unread_user,unread_staff,created,updated,side,gkey) VALUES(?,?,?,?,?,?,?,0,1,?,?,?,?)').bind(id, u ? u.id : null, email, u ? u.name : null, topic, order, 'open', t0, t0, side, gkey),
         // what the assistant already said and what they picked, so nobody has to repeat themselves
         ...log.map((m, i) => env.DB.prepare('INSERT INTO ticket_msgs(ticket_id,who,name,body,t) VALUES(?,?,?,?,?)').bind(id, m && m.who === 'bot' ? 'bot' : 'user', m && m.who === 'bot' ? 'Lootwyn Assistant' : (u ? u.name : email), String(m && m.body || '').slice(0, 1500), t0 - (log.length - i))),
         env.DB.prepare('INSERT INTO ticket_msgs(ticket_id,who,name,body,t,file_id) VALUES(?,?,?,?,?,?)').bind(id, 'user', u ? u.name : email, msg, t0, fid),
       ]);
-      return json({ ok: true, id });
+      return json({ ok: true, id, key: gkey });
     }
     if (path === '/api/support/reply') {
-      if (!u) return json({ error: 'Sign in to reply.' }, 401);
-      const t = await env.DB.prepare('SELECT * FROM tickets WHERE id=? AND (user_id=? OR email=?)').bind(String(body.id || ''), u.id, u.email).first();
-      if (!t) return json({ error: 'Ticket not found' }, 404);
+      const t = await mineOrKey(body.id);
+      if (!t) return json({ error: u ? 'Conversation not found' : 'Sign in to reply.' }, u ? 404 : 401);
       const msg = String(body.message || '').trim().slice(0, 4000); if (!msg && !body.file) return json({ error: 'Write a message first.' }, 400);
-      if (await limited(env, 'tr:' + u.id, 60, 3600e3)) return json({ error: 'Slow down a little.' }, 429);
+      if (await limited(env, 'tr:' + (u ? u.id : t.id), 60, 3600e3)) return json({ error: 'Slow down a little.' }, 429);
       let fid = null; try { fid = await saveFile(env, t.id, body.file); } catch (e) { return json({ error: e.message }, 400); }
-      await env.DB.batch([env.DB.prepare('INSERT INTO ticket_msgs(ticket_id,who,name,body,t,file_id) VALUES(?,?,?,?,?,?)').bind(t.id, 'user', u.name, msg, now(), fid),
+      await env.DB.batch([env.DB.prepare('INSERT INTO ticket_msgs(ticket_id,who,name,body,t,file_id) VALUES(?,?,?,?,?,?)').bind(t.id, 'user', u ? u.name : t.email, msg, now(), fid),
         env.DB.prepare("UPDATE tickets SET status='open',unread_staff=1,updated=? WHERE id=?").bind(now(), t.id)]);
       return json({ ok: true });
     }
+    if (path === '/api/support/close') {      // the customer says it's solved
+      const t = await mineOrKey(body.id);
+      if (!t) return json({ error: 'Conversation not found' }, 404);
+      await env.DB.batch([env.DB.prepare('INSERT INTO ticket_msgs(ticket_id,who,name,body,t) VALUES(?,?,?,?,?)').bind(t.id, 'bot', 'Lootwyn Assistant', 'Marked as solved and closed. Write here any time to reopen it.', now()),
+        env.DB.prepare("UPDATE tickets SET status='closed',unread_user=0,updated=? WHERE id=?").bind(now(), t.id),
+        env.DB.prepare('DELETE FROM ticket_files WHERE ticket_id=?').bind(t.id)]);
+      return json({ ok: true });
+    }
     if (path === '/api/support/read') {
-      if (u) await env.DB.prepare('UPDATE tickets SET unread_user=0 WHERE id=? AND (user_id=? OR email=?)').bind(String(body.id || ''), u.id, u.email).run();
+      const t = await mineOrKey(body.id);
+      if (t) await env.DB.prepare('UPDATE tickets SET unread_user=0 WHERE id=?').bind(t.id).run();
       return json({ ok: true });
     }
     return json({ error: 'Not found' }, 404);
@@ -661,7 +684,8 @@ export async function delivery(req, env, url, ctx, me, limited) {
     }
     if (path === '/api/admin/tickets') {
       await autoClose(env);
-      const ts = (await env.DB.prepare("SELECT * FROM tickets ORDER BY CASE status WHEN 'open' THEN 0 ELSE 1 END, updated DESC LIMIT 200").all()).results;
+      const ts = (await env.DB.prepare("SELECT t.*,COALESCE(t.side,CASE WHEN x.role IN ('seller','admin') THEN 'seller' ELSE 'buyer' END) side FROM tickets t LEFT JOIN users x ON x.id=t.user_id ORDER BY CASE t.status WHEN 'open' THEN 0 ELSE 1 END, t.updated DESC LIMIT 200").all()).results;
+      for (const t of ts) delete t.gkey;
       for (const t of ts) t.msgs = (await env.DB.prepare(MSGQ).bind(t.id).all()).results;
       return json({ tickets: ts });
     }

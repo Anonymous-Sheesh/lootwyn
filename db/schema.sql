@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS seller_profile (user_id TEXT PRIMARY KEY, mode TEXT N
 CREATE TABLE IF NOT EXISTS seller_accounts (user_id TEXT NOT NULL, roblox_user TEXT NOT NULL, roblox_id TEXT, bot_id TEXT, created INTEGER NOT NULL, PRIMARY KEY(user_id, roblox_user));
 CREATE TABLE IF NOT EXISTS seller_stock (user_id TEXT NOT NULL, account TEXT NOT NULL, item TEXT NOT NULL, name TEXT NOT NULL, qty INTEGER NOT NULL, price REAL, updated INTEGER NOT NULL, PRIMARY KEY(user_id, account, item));
 -- bots.owner_id: NULL = a House bot; otherwise the seller who owns it (2026-12-16-bot-owner.sql)
-CREATE TABLE IF NOT EXISTS tickets (id TEXT PRIMARY KEY, user_id TEXT, email TEXT NOT NULL, name TEXT, topic TEXT NOT NULL, order_id TEXT, status TEXT NOT NULL DEFAULT 'open', unread_user INTEGER NOT NULL DEFAULT 0, unread_staff INTEGER NOT NULL DEFAULT 1, created INTEGER NOT NULL, updated INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS tickets (id TEXT PRIMARY KEY, user_id TEXT, email TEXT NOT NULL, name TEXT, topic TEXT NOT NULL, order_id TEXT, status TEXT NOT NULL DEFAULT 'open', unread_user INTEGER NOT NULL DEFAULT 0, unread_staff INTEGER NOT NULL DEFAULT 1, created INTEGER NOT NULL, updated INTEGER NOT NULL, side TEXT, gkey TEXT);
 CREATE INDEX IF NOT EXISTS tickets_user ON tickets(user_id, updated);
 CREATE TABLE IF NOT EXISTS ticket_msgs (id INTEGER PRIMARY KEY AUTOINCREMENT, ticket_id TEXT NOT NULL, who TEXT NOT NULL, name TEXT, body TEXT NOT NULL, t INTEGER NOT NULL, file_id INTEGER);
 CREATE INDEX IF NOT EXISTS ticket_msgs_t ON ticket_msgs(ticket_id, t);
