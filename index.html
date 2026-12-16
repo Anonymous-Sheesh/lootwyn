@@ -505,6 +505,70 @@ body.adm #admBtn{display:none}
 .wrap.sec{padding-left:16px;padding-right:16px}
 .slgo .btn{width:auto;flex:none;padding:0 28px}
 .curb{white-space:nowrap}
+
+/* sell page */
+.ctr{text-align:center}
+.sellhero{background:linear-gradient(180deg,color-mix(in srgb,var(--blue) 7%,var(--card)) 0%,var(--card) 100%);border-bottom:1px solid var(--line)}
+.sh-in{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:center;padding-top:48px;padding-bottom:44px}
+.sellhero h1{font-size:clamp(30px,4.2vw,50px);line-height:1.06;letter-spacing:-.02em;margin:0 0 14px}
+.sh-ctas{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:460px}.sh-ctas .btn{width:100%}
+.sh-note{margin:14px 0 0;font-size:13.5px;color:var(--mute)}
+.sh-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 18px 40px -18px rgb(30 20 60/.3)}
+.sh-bars>div{display:grid;grid-template-columns:150px 1fr 72px;gap:10px;align-items:center;margin-top:12px;font-size:14px}
+.sh-bars i{display:block;height:12px;border-radius:99px;background:var(--line)}.sh-bars>div:first-child i{background:var(--blue)}.sh-bars>div:first-child{font-weight:700}
+.sh-bars b{text-align:right}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.g2>*,.g3>*{height:100%}
+.stepc,.fixc,.wayc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.stepc span{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--blue);color:var(--blueink);font-weight:800;margin-bottom:12px}
+.stepc b,.wayc b{display:block;font-size:17px;margin-bottom:6px}.stepc p,.wayc p{margin:0;color:var(--mute)}
+.fixc{display:grid;gap:8px;align-content:start}.fixc svg{color:var(--blue)}.fixc em{font-style:normal;color:var(--mute);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--warn) 60%,transparent);font-size:14px}.fixc b{font-size:15.5px;line-height:1.45;font-weight:600}
+.wayc .big{font-size:32px;display:block;margin-bottom:8px}
+.faq details{padding:12px 0;border-bottom:1px solid var(--line)}.faq details:last-child{border:0}.faq summary{cursor:pointer;font-weight:600}.faq p{margin:8px 0 0;color:var(--mute)}
+.cta-band{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--blue);color:#fff;border-radius:16px;padding:24px 28px;margin:10px 0 36px}
+.cta-band>div{display:grid;gap:4px}.cta-band b{font-size:20px}.cta-band span{opacity:.85}.cta-band .btn{background:#fff;color:#3b1d80;border-color:#fff}
+#becomeSeller .become{max-width:760px;margin:0 auto}
+@media(max-width:900px){.sh-in{grid-template-columns:1fr;padding-top:30px}.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.g3,.g2{grid-template-columns:1fr}.sh-ctas{grid-template-columns:1fr}.sh-bars>div{grid-template-columns:110px 1fr 64px}}
+
+/* shared: page heads, equal pairs, stat cards */
+.pagehead{max-width:760px;margin:0 auto 22px;text-align:center}.pagehead h1{margin:0 0 6px}.pagehead p{margin:0;font-size:15.5px}
+.statc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:4px}.statc b{font-size:17px}.statc span{font-size:13.5px;color:var(--mute)}.statc b.num{font-size:24px}
+.pair,.bctas,.curask .row,.become .bctas{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
+.pair .btn,.bctas .btn,.curask .row .btn{width:100%;justify-content:center}
+.pair{max-width:420px;margin:0 auto}
+.g2.eq{align-items:stretch}.g2.eq>.box{margin:0}
+.btn{transition:transform .08s ease,background-color .15s,border-color .15s}.btn:active:not(:disabled){transform:scale(.97)}
+.btn:disabled{opacity:.65;cursor:progress}
+/* request a game */
+.reqc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;display:grid;gap:8px}
+.reqt{display:flex;justify-content:space-between;align-items:center;gap:8px}.reqa{display:grid;grid-template-columns:1fr 1fr;gap:8px}.reqa .btn:only-child{grid-column:1/-1}
+/* my orders */
+.olist2{display:grid;gap:10px;max-width:860px;margin:0 auto}
+.ord2{display:grid;grid-template-columns:56px 1fr auto auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.ord2 img,.ord2 .ph{width:56px;height:56px;border-radius:8px;object-fit:contain;background:var(--soft)}.ord2>div{display:grid;gap:2px;min-width:0}.ord2 b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:640px){.ord2{grid-template-columns:48px 1fr}.ord2 img,.ord2 .ph{width:48px;height:48px}.ord2 .st,.ord2 .btn{grid-column:2}}
+/* messages (support) */
+.msg2{display:grid;grid-template-columns:280px 1fr;gap:14px;align-items:start}
+.msl{display:grid;gap:6px}.msli{position:relative;display:grid;gap:2px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;font:inherit;color:var(--ink)}
+.msli.on{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}.dotn{position:absolute;top:12px;right:12px;width:9px;height:9px;border-radius:50%;background:var(--blue)}
+.msc{background:var(--card);border:1px solid var(--line);border-radius:12px;display:grid;grid-template-rows:auto 1fr auto;min-height:420px}
+.msh{padding:12px 16px;border-bottom:1px solid var(--line);display:grid}.msb{padding:16px;display:grid;gap:10px;align-content:start;max-height:56vh;overflow:auto}
+.bub{max-width:80%;padding:10px 12px;border-radius:12px;background:var(--soft)}.bub p{margin:4px 0 0;white-space:normal}.bub.me{justify-self:end;background:color-mix(in srgb,var(--blue) 12%,var(--card))}
+.msf{display:grid;grid-template-columns:1fr auto;gap:8px;padding:12px;border-top:1px solid var(--line)}.msf textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;background:var(--card);color:var(--ink);resize:vertical}.msf .btn{align-self:end}
+@media(max-width:800px){.msg2{grid-template-columns:1fr}}
+
+/* symmetry pass */
+.btn.sec{padding:0 16px}
+footer .cols{grid-template-columns:2fr repeat(4,1fr)}
+@media(max-width:760px){footer .cols{grid-template-columns:1fr 1fr}footer .cols>div:first-child{grid-column:1/-1}}
+.become{grid-template-columns:1fr!important;text-align:center;border-left:1px solid var(--line)!important;border-top:4px solid var(--blue)!important;padding:26px!important}
+.become .bctas{max-width:460px;width:100%;margin:6px auto 0}
+.become.form{grid-template-columns:1fr 1fr!important;text-align:left}
+.become.form>.btn{justify-self:stretch!important}
+.cta-band .btn{width:auto;padding:0 32px}
+.sh-ctas .btn{height:50px}
+@media(max-width:640px){.become.form{grid-template-columns:1fr!important}}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("lw_theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 </head>
@@ -568,93 +632,87 @@ body.adm #admBtn{display:none}
 
 <div class="view" id="v-cart"><div class="wrap sec" id="cartBody"></div></div>
 
-<div class="view" id="v-sell"><div class="wrap sec">
-  <h1>Sell on Lootwyn</h1>
-  <div id="becomeSeller"></div>
-  <h2 style="margin-top:26px">What you keep</h2>
-  <p class="mute" style="max-width:70ch">Enter a sale price to see what you keep after commission and cash-out, next to Eldorado, G2G and PlayerAuctions.</p>
-  <div class="two">
-    <div class="box pad form">
-      <label>Sale price (USD)<input id="amt" type="number" min="1" value="100"></label>
-      <label>Category<select id="cat"><option value="acc">Accounts (general)</option><option value="rbx">Roblox items or accounts</option><option value="cur">Currency (not Roblox)</option></select></label>
-      <label>Your Lootwyn rank<select id="rank"><option value="6.5">Bronze</option><option value="5.5">Silver</option><option value="4.5">Gold</option><option value="3.5">Diamond</option><option value="2.5">Legend</option></select></label>
-    </div>
-    <div class="box pad"><div class="mute sm">You keep on Lootwyn</div><div class="num" style="font-size:34px;font-weight:800" id="usNet">$0</div><div class="sm" style="color:var(--save)" id="usLine"></div><div id="bars" style="margin-top:14px"></div></div>
-  </div>
-  <p class="proto">Lootwyn's ~1% cash-out cost is a target, not yet live. Competitor rates come from their help-centre fee pages (December 2026): Eldorado currency 5%, accounts 10%, Roblox 15%, Payoneer cash-out 4% + $2. G2G new-seller accounts 12.99%, other categories 9.99%. PlayerAuctions accounts 12.99% + $0.99 and other categories 9.99% + $0.99, with 3% taken per order at cash-out.</p>
-  <h2 style="margin-top:24px">Seller ranks</h2>
-  <div class="box scroll"><table class="stack"><thead><tr><th>Rank</th><th class="n">Items and currency</th><th class="n">Accounts</th><th>What it takes (last 90 days)</th></tr></thead><tbody id="ranks"></tbody></table></div>
-  <h2 style="margin-top:24px">What we promise sellers</h2>
-  <div class="box pad"><ul style="margin:0;padding-left:20px;line-height:1.9">
-    <li>Every restriction, hold or deduction comes with a written reason and the order IDs.</li>
-    <li>Appeals are reviewed by a person who wasn't involved in the first decision.</li>
-    <li>We hold only the money tied to open orders, and release the rest within 7 days, even after a ban.</li>
-    <li>Chargebacks on deliveries you can prove are covered by us.</li>
-    <li>30 days' notice before any fee goes up, and your current rate stays on listings that are already live.</li>
-    <li>You can reply once, publicly, to every review you receive.</li>
-  </ul></div>
+<div class="view" id="v-sell">
+<section class="sellhero"><div class="wrap sh-in">
+  <div class="sh-l"><div class="eyebrow">Sell on Lootwyn</div>
+    <h1>Sell your MM2 items.<br>Keep more of every sale.</h1>
+    <p class="hero-sub">Fees from 2.5% instead of 15%, a price helper that shows what sells, free bot delivery, and no silent bans: every decision comes with a written reason.</p>
+    <div class="sh-ctas"><button class="btn big" data-scroll="apply">Start selling, it’s free</button><button class="btn sec big" data-scroll="keep">See what you keep</button></div>
+    <p class="sh-note">Checkout opens soon. Set up your shop now and you’re on sale from the first day.</p></div>
+  <div class="sh-r" aria-hidden="true"><div class="sh-card"><span class="mute sm">On a $100 MM2 sale you keep</span>
+    <div class="sh-bars" id="shBars"></div></div></div>
+</div></section>
+<div class="wrap">
+  <section class="sec"><h2 class="ctr">Start selling in three steps</h2><div class="g3">
+    <div class="stepc"><span>1</span><b>Apply in a minute</b><p>Tell us your shop name and where else you sell. Most applications are answered within a day.</p></div>
+    <div class="stepc"><span>2</span><b>Add items by picture</b><p>Tap the MM2 items you have, set how many and the price. No spreadsheets, no item codes.</p></div>
+    <div class="stepc"><span>3</span><b>Deliver, then get paid</b><p>Trade the buyer in MM2 (or let your bot do it). Your money is released after delivery.</p></div></div></section>
+  <section class="sec"><h2 class="ctr">What sellers hate elsewhere, and what we do instead</h2>
+    <p class="mute ctr" style="max-width:62ch;margin:0 auto 18px">These are the complaints we read most often in seller reviews of the big marketplaces. Each one is a written promise here.</p>
+    <div class="g3"><div class="fixc"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><em>“15% cut, then payout fees”</em><b>From 2.5% on MM2 items. You see exactly what you keep before you list anything.</b></div><div class="fixc"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><em>“Banned overnight, no reason given”</em><b>Every restriction comes with a written reason and the order numbers. Appeals go to someone who wasn’t involved.</b></div><div class="fixc"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><em>“My balance was frozen for months”</em><b>We only hold money tied to open orders. Everything else is released within 7 days, even if your account is closed.</b></div><div class="fixc"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><em>“Chargebacks came out of my pocket”</em><b>If you can show the trade happened, we cover the chargeback, not you.</b></div><div class="fixc"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><em>“Support sends copy-paste replies”</em><b>A real person reads every ticket and answers it in writing, with the reason for any decision.</b></div><div class="fixc"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-6"/></svg><em>“I never know what price will sell”</em><b>Next to every item we show the cheapest price on other sites and suggest one that beats it.</b></div></div></section>
+  <section class="sec"><h2 class="ctr">Deliver your way</h2><div class="g2">
+    <div class="wayc"><span class="big">🤝</span><b>Trade by hand</b><p>You get a ding when someone buys. We show you big pictures of exactly what to give and the buyer’s Roblox name and avatar. You trade, press <i>Delivered</i>, done.</p></div>
+    <div class="wayc"><span class="big">🤖</span><b>Let your bot do the work</b><p>Run our free delivery program on your PC with your alt account. Orders go straight to it, it tracks every trade, and you never share a password or cookie with anyone.</p></div></div></section>
+  <section class="sec" id="keep"><h2 class="ctr">What you keep</h2>
+    <p class="mute ctr" style="max-width:62ch;margin:0 auto 18px">Type a sale price. We compare it with the fees Eldorado, G2G and PlayerAuctions publish.</p>
+    <div class="g2 eq">
+      <div class="box pad form"><label>Sale price (USD)<input id="amt" type="number" min="1" value="100"></label>
+        <label>Category<select id="cat"><option value="rbx" selected>MM2 and other Roblox items</option><option value="acc">Accounts</option><option value="cur">Currency (not Roblox)</option></select></label>
+        <label>Your Lootwyn rank<select id="rank"><option value="6.5">Bronze (new sellers)</option><option value="5.5">Silver</option><option value="4.5">Gold</option><option value="3.5">Diamond</option><option value="2.5">Legend</option></select></label></div>
+      <div class="box pad"><div class="mute sm">You keep on Lootwyn</div><div class="num" style="font-size:34px;font-weight:800" id="usNet"></div><div class="sm" style="color:var(--save)" id="usLine"></div><div id="bars" style="margin-top:14px"></div></div></div>
+    <p class="proto">Lootwyn’s ~1% cash-out cost is a target for when payouts open. Other sites’ rates are from their own fee pages (December 2026): Eldorado currency 5%, accounts 10%, Roblox 15%, Payoneer cash-out 4% + $2. G2G new sellers 12.99% on accounts, 9.99% on other categories. PlayerAuctions 12.99% + $0.99 on accounts and 9.99% + $0.99 on other categories, plus 3% at cash-out.</p></section>
+  <section class="sec"><h2 class="ctr">Seller ranks: lower fees as you grow</h2>
+    <div class="box scroll"><table class="stack"><thead><tr><th>Rank</th><th class="n">Items and currency</th><th class="n">Accounts</th><th>What it takes (last 90 days)</th></tr></thead><tbody id="ranks"></tbody></table></div></section>
+  <section class="sec" id="apply"><div id="becomeSeller"></div></section>
+  <section class="sec"><h2 class="ctr">Questions sellers ask</h2><div class="box pad faq">
+    <details><summary>What can I sell right now?</summary><p>Murder Mystery 2 items: knives, guns, chromas, sets and pets. More games open once each one is fully set up.</p></details>
+    <details><summary>Do I ever give anyone my Roblox password?</summary><p>No. Not to buyers, not to us. Buyers only give their username, and the delivery program runs on your own PC.</p></details>
+    <details><summary>When do I get paid?</summary><p>After the buyer confirms the trade arrived, or automatically when the short protection period ends. Payouts open together with checkout.</p></details>
+    <details><summary>Is it free to start?</summary><p>Yes. No sign-up fee, no listing fee. You only pay the rank fee on items you actually sell.</p></details>
+    <details><summary>Do I need to verify my identity?</summary><p>Not to apply or set up your shop. Before your first payout we may ask you to confirm who you are, because payment providers require it.</p></details>
+    <details><summary>What if a buyer says they didn’t get the item?</summary><p>Every trade on Lootwyn is logged step by step. A person looks at the log and both sides’ messages, then decides and tells you why in writing.</p></details>
+  </div></section>
+  <section class="cta-band"><div><b>Your shop can be ready in five minutes.</b><span>Apply now. It’s free, and you can set up everything before checkout opens.</span></div><button class="btn big" data-scroll="apply">Start selling</button></section>
 </div></div>
 
 <div class="view" id="v-support"><div class="wrap sec">
-  <h1>Support</h1>
-  <p class="mute" style="max-width:70ch">A person takes your ticket, gathers the evidence and stays on it until it's decided, with the reasons in writing. Sellers get the same treatment as buyers.</p>
-  <div class="statgrid" style="margin:16px 0">
-    <div class="box"><b class="num">2 messages</b><span class="mute sm">Most a bot sends before a person takes over</span></div>
-    <div class="box"><b>First</b><span class="mute sm">Tickets about money, payouts or bans are answered first</span></div>
-    <div class="box"><b class="num">72 hours</b><span class="mute sm">Target for a dispute decision</span></div>
-  </div>
-  <div class="two">
+  <div class="pagehead"><h1>Support</h1><p class="mute">A real person from the Lootwyn team reads every ticket and answers in writing, with the reason for any decision. Sellers get the same treatment as buyers.</p></div>
+  <div class="g3" style="margin-bottom:18px"><div class="statc"><b>A real person</b><span>No bot loops and no copy-paste answers</span></div><div class="statc"><b>Money first</b><span>Tickets about payments, payouts or bans are answered first</span></div><div class="statc"><b>In writing</b><span>Every decision says which rule applied and why</span></div></div>
+  <div class="g2 eq">
     <form class="box pad form" id="tForm">
       <h2 style="margin:0">Open a ticket</h2>
-      <label>Topic<select id="tType"><option>My order hasn't arrived or isn't right</option><option>An account I bought was recovered</option><option>Refund</option><option>Balance, payout or hold</option><option>My account was restricted</option><option>A buyer made a false claim</option><option>Something else</option></select></label>
-      <label>Order number (optional)<input id="tOrd" placeholder="ORD-12345"></label>
-      <label>What happened?<textarea id="tMsg" rows="4" required></textarea></label>
-      <button class="btn">Send to support</button>
+      <label>What’s it about?<select id="tType"><option>My order hasn't arrived or isn't right</option><option>Refund</option><option>Payout or balance</option><option>My account was restricted</option><option>Selling on Lootwyn</option><option>Something else</option></select></label>
+      <label>Order number (optional)<input id="tOrd" placeholder="LW-1A2B-3C4D" maxlength="20"></label>
+      <label id="tEmailL">Email we should reply to<input id="tEmail" type="email" autocomplete="email"></label>
+      <label>What happened?<textarea id="tMsg" rows="5" maxlength="4000" required placeholder="A sentence or two is enough. Add the item name and when it happened."></textarea></label>
+      <p class="autherr" id="tErr" hidden></p>
+      <button class="btn big">Send to support</button>
     </form>
     <div class="box pad">
-      <h2>What happens next</h2>
+      <h2 style="margin-top:0">What happens next</h2>
       <ol class="timeline" id="tl">
-        <li><span class="dot">1</span><div><b>We collect the facts</b><div class="mute sm">Order chat, delivery logs and timestamps are attached to your ticket automatically.</div></div></li>
-        <li><span class="dot">2</span><div><b>A named agent takes it</b><div class="mute sm">You'll see who's handling it. No bot loops.</div></div></li>
-        <li><span class="dot">3</span><div><b>Both sides are heard</b><div class="mute sm">If the other side goes quiet, your deadline pauses.</div></div></li>
-        <li><span class="dot">4</span><div><b>A written decision</b><div class="mute sm">What we decided, which rule applied and which evidence we used.</div></div></li>
-        <li><span class="dot">5</span><div><b>Appeal if you disagree</b><div class="mute sm">A different agent reviews the case.</div></div></li>
+        <li><span class="dot">1</span><div><b>We read it</b><div class="mute sm">Your ticket, the order and its delivery log are in front of the same person.</div></div></li>
+        <li><span class="dot">2</span><div><b>We reply in Messages</b><div class="mute sm">You’ll see our answer in Messages (top of the page). Reply there any time.</div></div></li>
+        <li><span class="dot">3</span><div><b>Both sides are heard</b><div class="mute sm">If it involves a seller or buyer, we ask them too before deciding.</div></div></li>
+        <li><span class="dot">4</span><div><b>A written decision</b><div class="mute sm">What we decided, which rule applied, and which evidence we used.</div></div></li>
+        <li><span class="dot">5</span><div><b>Appeal if you disagree</b><div class="mute sm">A different person looks at it again.</div></div></li>
       </ol>
+      <p class="mute sm" style="margin:12px 0 0">Prefer email? Write to <a href="mailto:lootwyn@gmail.com">lootwyn@gmail.com</a>.</p>
     </div>
   </div>
 </div></div>
-
-<div class="view" id="v-request"><div class="wrap sec two">
-  <div>
-    <h1>Request a game</h1>
-    <p class="mute">Sellers choose what we add next. A request goes to review when it has 10 votes from verified sellers and 3 sellers ready to list. We check the publisher's rules, set the fee and protection period, then publish our decision.</p>
-    <form class="box pad form" id="reqForm">
-      <label>Game<input id="rGame" required placeholder="e.g. Blox Fruits"></label>
-      <label>Category<select id="rCat"><option>Items</option><option>Currency</option><option>Accounts</option><option>Top-ups</option><option>Boosting</option></select></label>
-      <button class="btn">Submit request</button>
-    </form>
+<div class="view" id="v-request"><div class="wrap sec">
+  <div class="pagehead"><h1>Request a game</h1><p class="mute">Tell us what to add next. The most-voted games go to review first: we check the game’s rules, line up sellers, then open it. Sellers can say they’d sell it.</p></div>
+  <div class="g2 eq">
+    <form class="box pad form" id="reqForm"><h2 style="margin:0">Suggest a game</h2>
+      <label>Game<input id="rGame" required maxlength="40" placeholder="e.g. Blox Fruits"></label>
+      <label>What would people buy?<select id="rCat"><option>Items</option><option>Currency</option><option>Accounts</option><option>Top-ups</option><option>Boosting</option></select></label>
+      <button class="btn big">Request it</button></form>
+    <div><h2 style="margin-top:0">Most wanted</h2><div id="reqList"></div></div>
   </div>
-  <div><h2>Open requests</h2><div id="reqList"></div></div>
 </div></div>
-
-<div class="view" id="v-wallet"><div class="wrap sec">
-  <h1>Wallet</h1>
-  <div class="statgrid" style="margin-bottom:16px">
-    <div class="box"><span class="mute sm">Available</span><b class="num">$412.60</b></div>
-    <div class="box"><span class="mute sm">On hold (3 orders still in protection)</span><b class="num">$58.20</b></div>
-    <div class="box"><span class="mute sm">You'd receive via Payoneer</span><b class="num">$408.47</b></div>
-  </div>
-  <div class="box scroll"><table class="stack"><thead><tr><th>Date</th><th>Description</th><th>Reference</th><th class="n">Amount</th></tr></thead><tbody id="ledger"></tbody></table></div>
-  <p class="proto">Sample data. Every line has a reason and a reference you can dispute.</p>
-</div></div>
-
-<div class="view" id="v-orders"><div class="wrap sec">
-  <h1>Orders</h1>
-  <div class="box" style="padding:12px 14px;margin:0 0 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:200px">Bought from the Lootwyn House? Claim your items and track the delivery bot live.</span><a class="btn" href="#claim" style="height:36px">Claim an order</a></div>
-  <nav class="tabs" id="otabs" style="margin:0 0 14px"><a href="#orders" data-t="buy" class="on">Purchases</a><a href="#orders" data-t="sell">Sales</a></nav>
-  <div class="box olist" id="olist"></div>
-  <p class="proto">Prototype: orders, chat and activity are stored in this browser. The other side's replies are simulated.</p>
-</div></div>
+<div class="view" id="v-wallet"><div class="wrap sec"><div class="pagehead"><h1>Wallet</h1><p class="mute">Your Lootwyn balance: money from sales, refunds you chose to keep as balance, and payouts.</p></div><div id="walBody"></div></div></div>
+<div class="view" id="v-orders"><div class="wrap sec"><div class="pagehead"><h1>My orders</h1><p class="mute">Every Lootwyn order you’ve made, with its live delivery status.</p></div><div id="ordList"></div></div></div>
 <div class="view" id="v-claim"><div class="wrap sec"><div id="clBody"></div></div></div>
 <div class="view" id="v-seller"><div class="wrap sec"><div id="slBody"></div></div></div>
 <div class="view" id="v-admin"><div class="wrap sec"><div id="admBody"></div></div></div>
@@ -1090,10 +1148,10 @@ function buyBox(price,acc,addArgs,extra='',nofee=false){
    <div class="line"><span>Price</span><span class="num">${$f(price)}</span></div><div class="line"><span>Payment fee${nofee?'':' (3.5% + $0.30)'}</span><span class="num">${nofee?'Free':$f(fee)}</span></div>
    ${extra}${acc&&acc!=='Code'?`<label class="ack"><input type="checkbox" id="ack"> I understand this is a <b>${esc(acc)}</b> account.</label>`:''}
    <button class="btn big" id="buyNow" ${acc&&acc!=='Code'?'disabled':''}>Buy now</button><button class="btn sec big" id="addC" style="margin-top:8px" ${acc&&acc!=='Code'?'disabled':''}>Add to cart</button>
-   <button class="btn ghost big" id="askS" type="button" style="margin-top:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>Ask the seller first</button>
+   <button class="btn ghost big" id="askS" type="button" style="margin-top:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>Ask us a question</button>
    <ul class="gl"><li>Money held until your order arrives</li><li>Refund to your original payment method</li><li>Help from a real person</li></ul></div>`;
 }
-function bindAsk(a){const b=$('#askS');if(b)b.onclick=()=>{const q=askThread(a);nav('msg-'+q.id)}}
+function bindAsk(a){const b=$('#askS');if(b)b.onclick=()=>{nav('support');setTimeout(()=>{$('#tType').value='Something else';const m=$('#tMsg');m.value=`Question about ${a.t||'an item'}: `;m.focus()},50)}}
 function bindBuy(add){const a=$('#ack');if(a)a.onchange=()=>{$('#buyNow').disabled=$('#addC').disabled=!a.checked};
   const it=add.nofee&&/-h$/.test(add.k)?ITEMS.find(i=>i.k===add.k.replace(/-h$/,'')):null;   // House offer: confirm the live price first
   const go=async(btn,then)=>{if(it){btn.disabled=true;const ok=await confirmHouse(it,add.p);if(btn.isConnected)btn.disabled=false;if(!ok)return}then()};
@@ -1195,7 +1253,7 @@ const itemAge=it=>{const x=it&&it.pk&&PFEED&&PFEED.items[it.pk],iso=(x&&x.chk)||
 async function liveCheck(it){if(!PATHMODE||!it.pk)return null;
   try{const r=await fetch('/api/check?k='+encodeURIComponent(it.pk),{cache:'no-store'});if(!r.ok)return null;const d=await r.json();
     const x=PFEED.items[it.pk];if(!x||!d.c)return null;x.cost=d.cost;x.c=d.c;x.chk=d.at;x.kept=d.kept;applyPrices(PFEED);return d}catch(e){return null}}
-async function autoFresh(it){if(!PATHMODE||!it.pk||itemAge(it)<=15||it._autoAt>Date.now()-60000)return;it._autoAt=Date.now();
+async function autoFresh(it){if(!PATHMODE||!it.pk||itemAge(it)<=2||it._autoAt>Date.now()-60000)return;it._autoAt=Date.now();
   const before=it.min,had=it.of.some(o=>o.house),d=await liveCheck(it);if(!d)return;const cur=ITEMS.find(i=>i.k===it.k)||it;
   if(curRoute()==='p-'+it.k)route();
   if(had&&!cur.of.some(o=>o.house))toast('This item just sold out at our supplier, so we\'ve paused it.');
@@ -1274,28 +1332,21 @@ function renderCart(){
 }
 
 /* sell calculator */
-const RANKS=[['Bronze',6.5,'Verified ID and a first sale'],['Silver',5.5,'50 orders, 97%+ positive, under 2% disputes'],['Gold',4.5,'250 orders, 98%+ positive, delivery on time 95% of the time'],['Diamond',3.5,'1,000 orders, 98.5%+ positive, under 1% recovered accounts'],['Legend',2.5,'3,000 orders, 99%+ positive, under 0.5% disputes']];
+const RANKS=[['Bronze',6.5,'Approved seller'],['Silver',5.5,'50 orders, 97%+ positive, under 2% disputes'],['Gold',4.5,'250 orders, 98%+ positive, delivery on time 95% of the time'],['Diamond',3.5,'1,000 orders, 98.5%+ positive, under 1% recovered accounts'],['Legend',2.5,'3,000 orders, 99%+ positive, under 0.5% disputes']];
 $('#ranks').innerHTML=RANKS.map(r=>`<tr><td>${r[0]}</td><td class="n num">${r[1]}%</td><td class="n num">${r[1]+2}%</td><td>${r[2]}</td></tr>`).join('');
 function calc(){const a=Math.max(0,+$('#amt').value||0),c=$('#cat').value,rk=+$('#rank').value;
   const us=a*(1-(c==='cur'?rk:rk+2)/100)*.99,eld=Math.max(0,a*(1-(c==='cur'?.05:c==='rbx'?.15:.10))*.96-2),g2g=a*(1-(c==='cur'?.0999:.1299)),pa=Math.max(0,(a*(1-(c==='cur'?.0999:.1299))-.99)*.97);
   const rows=[['Lootwyn',us],['Eldorado',eld],['G2G, before cash-out',g2g],['PlayerAuctions',pa]],mx=Math.max(...rows.map(r=>r[1]),1);
+  {const ex=v=>[['Lootwyn',v*(1-8.5/100)*.99],['Eldorado',Math.max(0,v*.85*.96-2)],['G2G',v*(1-.1299)],['PlayerAuctions',Math.max(0,(v*(1-.1299)-.99)*.97)]],r=ex(100),m=r[0][1];const sb=$('#shBars');if(sb)sb.innerHTML=r.map(([n,x])=>`<div><span>${n}</span><i style="width:${(x/m*100).toFixed(0)}%"></i><b class="num">$${(Math.round(x*100)/100).toFixed(2)}</b></div>`).join('')}
   $('#usNet').textContent=$f(us);$('#usLine').textContent=`${$f(us-eld)} more than Eldorado on this sale`;
   $('#bars').innerHTML=rows.map((r,i)=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:14.5px"><span>${r[0]}</span><b class="num">${$f(r[1])}</b></div><div class="pb"><i style="width:${(r[1]/mx*100).toFixed(1)}%;${i?'background:var(--mute)':''}"></i></div></div>`).join('')}
 ['#amt','#cat','#rank'].forEach(s=>$(s).oninput=calc);
+$$('[data-scroll]').forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.scroll);if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});
 
 /* support */
-$('#tForm').onsubmit=e=>{e.preventDefault();const n='TCK-'+(10000+Math.floor(Math.random()*89999));$('#tl').insertAdjacentHTML('afterbegin',`<li><span class="dot">✓</span><div><b>${n} received</b><div class="mute sm">${esc($('#tType').value)}${$('#tOrd').value?' · '+esc($('#tOrd').value):''}. On the live site an agent would pick this up here.</div></div></li>`);e.target.reset();toast(n+' created (prototype: not sent anywhere).')};
 
-/* requests */
-let REQ=[{g:'Blox Fruits',c:'Items',v:14,s:4},{g:'Pet Simulator 99',c:'Items',v:7,s:2},{g:'Grow a Garden',c:'Currency',v:3,s:1}],voted={};
-try{const s=JSON.parse(store.get('lw_req')||'null');if(s){REQ=s.REQ;voted=s.voted}}catch(e){}
-const saveReq=()=>store.set('lw_req',JSON.stringify({REQ,voted}));
-function renderReq(){$('#reqList').innerHTML=REQ.map((r,i)=>{const ok=r.v>=10&&r.s>=3;return `<div class="box pad" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(r.g)}</b><span class="mute sm">${esc(r.c)}</span></div><div class="mute sm" style="margin:4px 0 8px">${ok?'In review: checking the publisher\'s rules':'Collecting votes'}</div><div class="pb"><i style="width:${Math.min(100,r.v*10)}%"></i></div><div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap"><span class="sm">${r.v}/10 votes · ${r.s}/3 sellers</span><button class="btn sec" data-v="${i}" ${voted[r.g]?'disabled':''}>${voted[r.g]?'Voted':'Vote'}</button><button class="btn sec" data-c="${i}">I'd sell this</button></div></div>`}).join('')}
-$('#reqList').onclick=e=>{const v=e.target.dataset.v,c=e.target.dataset.c;if(v!==undefined){REQ[v].v++;voted[REQ[v].g]=1}if(c!==undefined){REQ[c].s++;toast('Thanks. We\'ll let you know when it opens.')}if(v!==undefined||c!==undefined){saveReq();renderReq()}};
-$('#reqForm').onsubmit=e=>{e.preventDefault();const g=$('#rGame').value.trim();if(!g)return;REQ.unshift({g,c:$('#rCat').value,v:1,s:1});voted[g]=1;saveReq();renderReq();e.target.reset();toast('Request added.')};
 
 /* wallet */
-$('#ledger').innerHTML=[['2 Dec 2026','Sale: Chroma Luger, after 4.5% Gold rate','ORD-88412','+$16.43'],['2 Dec 2026','On hold: order still in its 3-day protection period. Released 5 Dec','ORD-88412','$16.43 held'],['1 Dec 2026','Withdrawal to Payoneer, 1.0% fee','PAY-2291','−$300.00'],['28 Nov 2026','Refund to buyer: delivery missed the 60-minute deadline','DSP-1043 (you can appeal)','−$7.20'],['27 Nov 2026','Chargeback covered by Lootwyn: your delivery proof was accepted','CB-0091','$0.00']].map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="n num">${r[3]}</td></tr>`).join('');
 
 /* images admin */
 let IMGLIST=[...Object.entries(G).map(([k,g])=>['g:'+k,g.n,'Game']),...ITEMS.map(i=>['p:'+i.k,i.n,G[i.g].s+(i.rar?' · '+i.rar:' item')]),...L.map(l=>['l:'+l.id,l.t,G[l.g].s+' listing'])];
@@ -1368,10 +1419,6 @@ function placeOrders(){if(!CART.length)return;const by={};CART.forEach(x=>(by[x.
   saveOrd();CART=[];saveCart();nav(ids.length===1?'ord-'+ids[0]:'orders');
   ids.forEach((id,i)=>setTimeout(()=>{const o=ORD.find(x=>x.id===id);if(!o)return;o.msgs.push({f:'them',x:'Hi, thanks for your order! What\'s your in-game username? I\'ll send the trade right away.',t:now()});saveOrd();addAct('msg','buy',`${o.other} sent a message on ${id}`,'#ord-'+id);refreshThread(id)},2500+i*800))}
 let oTab='buy';
-function renderOrders(){$$('#otabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===oTab));
-  const list=ORD.filter(o=>o.role===oTab);
-  $('#olist').innerHTML=list.length?list.map(o=>{const tot=o.items.reduce((s,i)=>s+i.p,0);return `<a href="#ord-${o.id}">${im(o.items[0].img,o.items[0].t).replace('class="im "','class="im" style="width:56px;height:56px;border-radius:6px"')}<span><b>${esc(o.items.map(i=>i.t).join(', '))}</b><span class="mute sm" style="display:block">${o.id} · ${oTab==='buy'?'Seller':'Buyer'}: ${esc(o.other)} · ${ago(o.created)}</span></span><span style="text-align:right">${pill(o.status)}<span class="num" style="display:block;margin-top:4px;font-weight:700">${$f(tot)}</span></span></a>`}).join(''):`<div class="aempty">${oTab==='buy'?'You haven\'t bought anything yet.':'No sales yet.'}</div>`}
-$('#otabs').onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();oTab=a.dataset.t;renderOrders()};
 const OFF=/(discord|telegram|t\.me|whats ?app|skype|snapchat|instagram|paypal\.me|cash ?app|[a-z0-9_.]{2,32}#\d{4}\b|[a-z0-9._-]+@[a-z0-9-]+\.[a-z]{2,}|\+?\d[\d\s-]{8,}\d)/ig;
 const SECRET=/(password|passcode|2fa|two.?factor|backup code|cookie|roblosecurity)/i;
 function sendMsg(o,text){let x=text.trim();if(!x)return;const hid=OFF.test(x);OFF.lastIndex=0;if(hid)x=x.replace(OFF,'[hidden]');
@@ -1418,7 +1465,7 @@ const threads=()=>[...ORD.map(o=>Object.assign(o,{kind:'order'})),...QS];
 const thread=id=>ORD.find(o=>o.id===id)||QS.find(q=>q.id===id);
 const lastT=o=>o.msgs.length?o.msgs[o.msgs.length-1].t:o.created;
 const unread=o=>o.msgs.filter(m=>m.f==='them'||m.f==='staff').filter(m=>m.t>(o.seen||0)).length;
-function drawMsgN(){const b=$('#msgn');if(!b)return;const n=threads().reduce((a,o)=>a+unread(o),0);b.textContent=n>99?'99+':n||'';n?b.removeAttribute('data-z'):b.setAttribute('data-z','')}
+function drawMsgNOld(){const b=$('#msgn');if(!b)return;const n=threads().reduce((a,o)=>a+unread(o),0);b.textContent=n>99?'99+':n||'';n?b.removeAttribute('data-z'):b.setAttribute('data-z','')}
 function refreshThread(id){const r=curRoute();drawMsgN();if(r==='msg-'+id||r==='messages')renderMessages(id);else if(r==='ord-'+id)renderOrder(id)}
 // how fast this seller usually answers (shown before you buy and in the chat)
 const REPLY={House:'about 2 min',PetPantry:'about 4 min',BlockForge:'about 6 min',CraftCorner:'about 3 min'};
@@ -1429,7 +1476,7 @@ function askThread(a){let q=QS.find(x=>x.kind==='ask'&&x.other===a.s&&x.items[0]
 const QUICK={buy:['What\'s the delivery time right now?','My Roblox username is ','I\'m in-game and ready to trade','Got it, thanks!'],
   sell:['What\'s your Roblox username?','Trade sent, please accept it in-game','Delivered. Please confirm the order when you can','Thanks for buying!']};
 let MF='all',MQ='';
-function renderMessages(id){
+function renderMessagesOld(id){
   const all=threads().sort((a,b)=>lastT(b)-lastT(a));
   const cur=id?thread(id):null;if(cur){cur.seen=now();saveThreads()}
   const list=all.filter(o=>(MF==='all'||(MF==='unread'?unread(o)>0:o.role===MF))&&(!MQ||(o.other+' '+o.items.map(i=>i.t).join(' ')+' '+o.id).toLowerCase().includes(MQ)));
@@ -1501,7 +1548,7 @@ $('#authEye').onclick=()=>{const on=$('#authEye').getAttribute('aria-pressed')!=
 $('#authX').onclick=closeAuth;$('#auth').onclick=e=>{if(e.target.id==='auth')closeAuth()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#auth').hidden)closeAuth()});
 $('#authF').onsubmit=async e=>{e.preventDefault();const up=AUTHMODE==='up',btn=$('#authGo');$('#authErr').hidden=true;
   if(up&&$('#authPw').value!==$('#authPw2').value){$('#authErr').textContent=$('#authPw2').value?'The two passwords don’t match.':'Type your password a second time to make sure it’s right.';$('#authErr').hidden=false;$('#authPw2').focus();return}btn.disabled=true;
-  try{const d=await api(up?'/api/auth/signup':'/api/auth/login',{email:$('#authEmail').value,password:$('#authPw').value,name:$('#authName').value});ME=d.user;closeAuth();drawMe();if(curRoute()==='delivery')renderDelivery();toast(up?`Welcome to Lootwyn, ${ME.name}!`:`Signed in as ${ME.name}`)}
+  try{const d=await api(up?'/api/auth/signup':'/api/auth/login',{email:$('#authEmail').value,password:$('#authPw').value,name:$('#authName').value});ME=d.user;closeAuth();drawMe();loadTickets();if(/^(orders|wallet|messages|request|support)$/.test(curRoute()))route();if(curRoute()==='delivery')renderDelivery();toast(up?`Welcome to Lootwyn, ${ME.name}!`:`Signed in as ${ME.name}`)}
   catch(er){const E=$('#authErr');if(!up&&er.code==='no_account'){E.innerHTML=`There’s no Lootwyn account with that email yet. <a href="#" id="authMake">Create it now</a>`;E.hidden=false;$('#authMake').onclick=ev=>{ev.preventDefault();openAuth('up');pwSync();$('#authPw2').focus()}}else{E.textContent=er.message;E.hidden=false}}finally{btn.disabled=false}};
 $('#signin').onclick=()=>openAuth('in');
 /* account menu: everything about "me" in one place; logging out only from its own item, with a confirm */
@@ -1527,11 +1574,11 @@ if(PATHMODE){fetch('/api/auth/providers').then(r=>r.ok?r.json():{}).then(pv=>{$$
     b.onclick=()=>{b.disabled=true;location.href=`/api/auth/oauth/${b.dataset.oauth}/start?back=${encodeURIComponent(location.pathname)}`}})}).catch(()=>{});
   const sp=new URLSearchParams(location.search),ok=sp.get('signin'),er=sp.get('signin_error');
   if(ok||er){sp.delete('signin');sp.delete('signin_error');history.replaceState({},'',location.pathname+(sp.toString()?'?'+sp:''));setTimeout(()=>toast(ok?(ok==='new'?'Welcome to Lootwyn! Your account is ready.':'Signed in. Welcome back!'):er),600)}}
-if(PATHMODE)api('/api/me').then(d=>{ME=d.user;ME_KNOWN=true;drawMe();if(curRoute()==='delivery')renderDelivery()}).catch(()=>{});
+if(PATHMODE)api('/api/me').then(d=>{ME=d.user;ME_KNOWN=true;drawMe();loadTickets();if(curRoute()==='delivery')renderDelivery()}).catch(()=>{});
 /* become a seller (Sell page) */
 function renderBecome(){const el=$('#becomeSeller');if(!el)return;
   const games=Object.entries(G).map(([k,g])=>`<label class="chk2"><input type="checkbox" value="${k}"> ${esc(g.n)}</label>`).join('');
-  if(!ME){el.innerHTML=`<div class="become"><div><b>Become a seller</b><p class="mute">Create a free account, tell us what you sell, and start listing once you're approved (usually within 24 hours). Fees from 2.5%, paid out after each delivery.</p></div><div class="bctas"><button class="btn big" id="bcUp">Create a seller account</button><button class="btn sec big" id="bcIn">I already have an account</button></div></div>`;
+  if(!ME){el.innerHTML=`<div class="become"><div><b>Become a seller</b><p class="mute">Create a free account, tell us what you sell, and start listing once you're approved (usually within 24 hours). Fees from 2.5%, paid out after each delivery.</p></div><div class="bctas"><button class="btn big" id="bcUp">Create a seller account</button><button class="btn sec big" id="bcIn">I have an account</button></div></div>`;
     $('#bcUp').onclick=()=>openAuth('up');$('#bcIn').onclick=()=>openAuth('in');return}
   if(ME.role==='seller'||ME.role==='admin'){el.innerHTML=`<div class="become"><div><b>You’re a Lootwyn seller</b><p class="mute">Add your items, set your prices and choose how you deliver — all from your dashboard.</p></div><div class="bctas"><a class="btn big" href="#seller">Open my seller dashboard</a></div></div>`;return}
   const sl=ME.seller;
@@ -1679,13 +1726,13 @@ function renderDelivery(){drawDelivery();if(PATHMODE&&ME&&ME.role==='admin')dvLo
 const ADM={tab:'desk',d:null,users:null,apps:null,set:{},t:null,beat:null,here:new Set(),seen:new Set(),sound:true,test:null,busy:false};
 try{const h=JSON.parse(localStorage.getItem('lw_adm_here')||'[]');h.forEach(x=>ADM.here.add(x));ADM.sound=localStorage.getItem('lw_adm_snd')!=='0'}catch(e){}
 const saveHere=()=>{try{localStorage.setItem('lw_adm_here',JSON.stringify([...ADM.here]))}catch(e){}};
-const ADM_TABS=[['desk','Deliver'],['test','Test it'],['delivery','Orders & bots'],['sellers','Sellers'],['users','Users'],['site','Settings'],['pricing','Prices'],['images','Images']];
-const ADM_HEAD={desk:['Deliver','Orders waiting for you appear here. Follow the big button.'],test:['Test it','Try a pretend order as the buyer and the deliverer.'],sellers:['Sellers','People who applied to sell on Lootwyn.'],users:['Users','Every account, and what it’s allowed to do.'],site:['Settings','The announcement bar and House prices, for everyone.']};
+const ADM_TABS=[['desk','Deliver'],['support','Support'],['test','Test it'],['delivery','Orders & bots'],['sellers','Sellers'],['users','Users'],['site','Settings'],['pricing','Prices'],['images','Images']];
+const ADM_HEAD={support:['Support','Tickets from buyers and sellers, and the games people are asking for. Reply here; they see it in Messages.'],desk:['Deliver','Orders waiting for you appear here. Follow the big button.'],test:['Test it','Try a pretend order as the buyer and the deliverer.'],sellers:['Sellers','People who applied to sell on Lootwyn.'],users:['Users','Every account, and what it’s allowed to do.'],site:['Settings','The announcement bar and House prices, for everyone.']};
 const ADM_ROUTES=['admin','delivery','pricing','images'];
 // the admin menu: stays on screen (under the header) on every admin page
 function drawAdmBar(){const bar=$('#admBar');if(!bar)return;const h=curRoute(),on=isAdmin()&&ADM_ROUTES.includes(h);bar.hidden=!on;document.body.classList.toggle('adm',on);if(!on)return;
   const act=h==='admin'?ADM.tab:h,live=ADM.d?ADM.d.bots.filter(b=>b.current_order).length:0;
-  bar.firstElementChild.innerHTML=`<span class="admbar-t">Admin</span><nav class="admbar-n" aria-label="Admin">${ADM_TABS.map(([k,n])=>`<a href="#${ADM_ROUTES.includes(k)?k:'admin'}" data-adm="${k}" ${act===k?'aria-current="page" class="on"':''}>${n}${k==='desk'&&live?` <i>${live}</i>`:''}</a>`).join('')}</nav>`;
+  bar.firstElementChild.innerHTML=`<span class="admbar-t">Admin</span><nav class="admbar-n" aria-label="Admin">${ADM_TABS.map(([k,n])=>`<a href="#${ADM_ROUTES.includes(k)?k:'admin'}" data-adm="${k}" ${act===k?'aria-current="page" class="on"':''}>${n}${k==='desk'&&live?` <i>${live}</i>`:''}${k==='support'&&ADM.tk&&ADM.tk.some(t=>t.unread_staff)?` <i>${ADM.tk.filter(t=>t.unread_staff).length}</i>`:''}</a>`).join('')}</nav>`;
   const cur=bar.querySelector('.on');if(cur&&cur.scrollIntoView&&bar.dataset.last!==act){bar.dataset.last=act;cur.scrollIntoView({block:'nearest',inline:'nearest'})}}
 document.addEventListener('click',e=>{const a=e.target.closest('#admBar a[data-adm]');if(!a||e.metaKey||e.ctrlKey||e.button!==0)return;e.preventDefault();e.stopPropagation();const k=a.dataset.adm;
   if(ADM_ROUTES.includes(k)){nav(k);return}ADM.tab=k;if(curRoute()!=='admin')nav('admin');else{drawAdmin();admLoad(k);drawAdmBar();scrollTo(0,0)}},true);
@@ -1699,20 +1746,21 @@ async function admLoad(what){try{
   if(what==='users')ADM.users=(await api('/api/admin/users')).users;
   if(what==='sellers')ADM.apps=(await api('/api/admin/sellers')).apps;
   if(what==='site')ADM.set=await api('/api/settings');
+  if(what==='support'){ADM.tk=(await api('/api/admin/tickets')).tickets;try{ADM.rq=(await api('/api/requests')).requests}catch(e){}}
   ADM.err=''}catch(e){ADM.err=e.message}drawAdmin();drawAdmBar()}
 function admTick(){clearTimeout(ADM.t);if(curRoute()!=='admin'||!isAdmin())return;ADM.t=setTimeout(async()=>{if(!document.hidden&&(ADM.tab==='desk'||ADM.tab==='test')&&!document.querySelector('#admBody input:focus,#admBody select:focus'))await admLoad(ADM.tab);admTick()},3000)}
 // bots marked "online from this browser" (and test bots) stay online while this page is open
 function admBeat(){clearInterval(ADM.beat);ADM.beat=setInterval(()=>{if(curRoute()!=='admin'||!ADM.d)return;ADM.d.bots.filter(b=>b.enabled&&(b.test||ADM.here.has(b.id))).forEach(b=>api('/api/admin/drive',{bot:b.id,status:'online'}).catch(()=>{}))},20000)}
 async function drive(bot,status,extra){ADM.busy=true;drawAdmin();try{await api('/api/admin/drive',{bot,status,...extra})}catch(e){toast(e.message)}ADM.busy=false;await admLoad('desk')}
 function renderAdmin(){if(!PATHMODE){$('#admBody').innerHTML='<h1>Admin</h1><p class="mute">The admin area runs on the live site.</p>';return}
-  drawAdmin();if(!isAdmin())return;admLoad(ADM.tab==='test'?'test':ADM.tab);admTick();admBeat()}
+  drawAdmin();if(!isAdmin())return;admLoad(ADM.tab==='test'?'test':ADM.tab);admTick();admBeat();if(ADM.tab!=='support')api('/api/admin/tickets').then(r=>{ADM.tk=r.tickets;drawAdmBar()}).catch(()=>{})}
 function drawAdmin(){const B=$('#admBody');if(!B)return;
   if(!isAdmin()){B.innerHTML=`<h1>Admin</h1><p class="mute">${ME?'This account isn’t an admin.':'Sign in with the admin account to see this.'}</p>${ME?'':'<button class="btn" id="admIn">Sign in</button>'}`;const x=$('#admIn');if(x)x.onclick=()=>openAuth('in');return}
   const [tn,td]=ADM_HEAD[ADM.tab]||['Admin',''];
   const tabs=`<div class="admtitle"><h1>${tn}</h1><p class="mute">${td}</p></div>`;
-  const body={desk:admDesk,test:admTest,sellers:admSellers,users:admUsers,site:admSite}[ADM.tab]();
+  const body={desk:admDesk,support:admSupport,test:admTest,sellers:admSellers,users:admUsers,site:admSite}[ADM.tab]();
   B.innerHTML=tabs+(ADM.err?`<div class="err" style="margin:12px 0">${esc(ADM.err)}</div>`:'')+`<div class="admp">${body}</div>`;
-  ({desk:bindDesk,test:bindTest,sellers:bindSellers,users:bindUsers,site:bindSite})[ADM.tab]()}
+  ({desk:bindDesk,support:bindSupport,test:bindTest,sellers:bindSellers,users:bindUsers,site:bindSite})[ADM.tab]()}
 
 /* delivery desk: one big instruction and one big button per bot — nothing to learn */
 const noteJ=o=>{try{return JSON.parse(o.note||'{}')||{}}catch(e){return {}}};
@@ -1758,6 +1806,25 @@ function bindTest(){const B=$('#admBody');
   $('#tGo').onclick=async()=>{ADM.busy=true;drawAdmin();try{const r=await api('/api/admin/test',{items:testItems(ADM.big),botUser:'Roblox'});ADM.test=r;toast('Test order ready')}catch(e){toast(e.message)}ADM.busy=false;admLoad('test')};
   const bv=$('#tBuyer');if(bv)bv.onclick=()=>window.open('/claim/?c='+ADM.test.claim,'lwbuyer');
   $('#tClean').onclick=async()=>{if(!confirm('Delete every test order and the test bot?'))return;try{const r=await api('/api/admin/test',{action:'cleanup'});ADM.test=null;toast(`Deleted ${r.orders} test order${r.orders===1?'':'s'}`)}catch(e){toast(e.message)}admLoad('test')}}
+
+
+/* admin: support tickets + game requests */
+function admSupport(){const T=ADM.tk;if(!T)return'<p class="mute ctr">Loading…</p>';
+  if(!ADM.tsel||!T.find(t=>t.id===ADM.tsel))ADM.tsel=(T.find(t=>t.status==='open')||T[0]||{}).id;const t=T.find(x=>x.id===ADM.tsel),stl={open:'Needs a reply',waiting:'Waiting for them',closed:'Closed'};
+  const rq=ADM.rq||[];
+  return `${T.length?`<div class="msg2"><div class="msl">${T.map(x=>`<button class="msli ${x.id===ADM.tsel?'on':''}" data-tk="${x.id}"><b>${esc(x.topic)}</b><span class="mute sm">${esc(x.name||x.email)} · ${stl[x.status]||x.status} · ${dvAgo(x.updated)}</span>${x.unread_staff?'<i class="dotn"></i>':''}</button>`).join('')}</div>
+    <div class="msc">${t?`<div class="msh"><b>${esc(t.topic)}</b><span class="mute sm">${esc(t.id)} · ${esc(t.email)}${t.order_id?` · order ${esc(t.order_id)}`:''}</span></div>
+      <div class="msb" id="amsb">${t.msgs.map(m=>`<div class="bub ${m.who==='staff'?'me':'them'}"><span class="mute sm">${m.who==='staff'?'You (Lootwyn support)':esc(m.name||t.email)} · ${new Date(m.t).toLocaleString([], {dateStyle:'short',timeStyle:'short'})}</span><p>${esc(m.body).replace(/\n/g,'<br>')}</p></div>`).join('')}</div>
+      <form class="msf" id="amsf"><textarea id="amsx" rows="3" maxlength="4000" placeholder="Reply to ${esc(t.name||t.email)}… they see it in Messages"></textarea><div style="display:grid;gap:6px"><button class="btn">Send</button><button type="button" class="btn sec" id="amClose">${t.status==='closed'?'Reopen':'Close'}</button></div></form>`:''}</div></div>`
+    :'<div class="box pad ctr"><b>No tickets yet</b><p class="mute" style="margin:6px 0 0">When someone uses the Support page, their ticket appears here.</p></div>'}
+  <h2 class="ctr" style="margin:28px 0 12px">Game requests</h2>${rq.length?`<div class="box dvwrap"><table class="dvt"><thead><tr><th>Game</th><th>Votes</th><th>Sellers</th><th>Status</th><th></th></tr></thead><tbody>${rq.map(r=>`<tr><td><b>${esc(r.game)}</b><div class="mute">${esc(r.cat)}</div></td><td>${r.votes}</td><td>${r.sellers}</td><td><select class="mini" data-rqs="${r.id}">${['collecting','review','added','declined'].map(x=>`<option value="${x}" ${r.status===x?'selected':''}>${({collecting:'Collecting votes',review:'In review',added:'Added',declined:'Not this time'})[x]}</option>`).join('')}</select></td><td><button class="mini" data-rqx="${r.id}">Remove</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="mute ctr">No requests yet.</p>'}`}
+function bindSupport(){const B=$('#admBody');
+  B.querySelectorAll('[data-tk]').forEach(x=>x.onclick=()=>{ADM.tsel=x.dataset.tk;drawAdmin()});
+  const sb=$('#amsb');if(sb)sb.scrollTop=sb.scrollHeight;
+  const f=$('#amsf');if(f)f.onsubmit=async e=>{e.preventDefault();const m=$('#amsx').value.trim();if(!m)return;try{await api('/api/admin/ticket',{id:ADM.tsel,message:m});toast('Reply sent')}catch(x){toast(x.message)}admLoad('support')};
+  const c=$('#amClose');if(c)c.onclick=async()=>{const t=ADM.tk.find(x=>x.id===ADM.tsel);try{await api('/api/admin/ticket',{id:ADM.tsel,status:t.status==='closed'?'open':'closed'})}catch(x){toast(x.message)}admLoad('support')};
+  B.querySelectorAll('[data-rqs]').forEach(x=>x.onchange=async()=>{try{await api('/api/admin/request',{id:+x.dataset.rqs,status:x.value});toast('Saved')}catch(e){toast(e.message)}admLoad('support')});
+  B.querySelectorAll('[data-rqx]').forEach(x=>x.onclick=async()=>{if(!confirm('Remove this request and its votes?'))return;try{await api('/api/admin/request',{id:+x.dataset.rqx,remove:1})}catch(e){toast(e.message)}admLoad('support')})}
 
 /* sellers */
 function admSellers(){const a=ADM.apps;if(!a)return'<p class="mute">Loading…</p>';if(!a.length)return'<div class="box" style="padding:16px;margin-top:12px">No seller applications yet. They arrive from the <a href="#sell">Sell</a> page.</div>';
@@ -1860,6 +1927,61 @@ function slDeliv(){const p=SL.d.profile,d=SL.d;
 function bindDeliv(){$$('[data-mode]').forEach(b=>b.onclick=()=>slDo('/api/seller/profile',{mode:b.dataset.mode},b.dataset.mode==='bot'?'Bot delivery chosen':'Delivery by hand chosen'));
   $$('[data-bot]').forEach(b=>b.onclick=async()=>{const r=await slDo('/api/seller/bot',{account:b.dataset.bot});if(r&&r.token){SL.tok={a:b.dataset.bot,t:r.token};drawSeller()}});
   const x=$('#slTokX');if(x)x.onclick=()=>{SL.tok=null;drawSeller()}}
+/* support tickets (real) */
+$('#tForm').onsubmit=async e=>{e.preventDefault();const E=$('#tErr');E.hidden=true;const b=e.target.querySelector('button');
+  if(!PATHMODE){toast('Support tickets work on the live site.');return}
+  b.disabled=true;try{const r=await api('/api/support/ticket',{topic:$('#tType').value,order:$('#tOrd').value,email:$('#tEmail').value,message:$('#tMsg').value});
+    e.target.reset();toast(`Ticket ${r.id} sent. We’ll answer in Messages${ME?'':' and by email'}.`);if(ME)nav('messages')}catch(x){E.textContent=x.message;E.hidden=false}b.disabled=false};
+function drawSupportForm(){const l=$('#tEmailL');if(l)l.hidden=!!ME}
+
+/* requests (real votes) */
+let RQ={requests:[],mine:[]};
+async function renderReq(){if(PATHMODE){try{RQ=await api('/api/requests')}catch(e){}}
+  const has=(id,k)=>RQ.mine.some(m=>m.req_id===id&&m.kind===k),st={collecting:'Collecting votes',review:'In review',added:'Added ✓',declined:'Not this time'};
+  const mx=Math.max(1,...RQ.requests.map(r=>r.votes));
+  $('#reqList').innerHTML=RQ.requests.length?RQ.requests.map(r=>`<div class="reqc"><div class="reqt"><b>${esc(r.game)}</b><span class="pill ${r.status==='added'?'on':''}">${st[r.status]||r.status}</span></div>
+    <div class="mute sm">${esc(r.cat)} · ${r.votes} vote${r.votes===1?'':'s'}${r.sellers?` · ${r.sellers} seller${r.sellers===1?'':'s'} ready`:''}${r.note?` · ${esc(r.note)}`:''}</div>
+    <div class="pb"><i style="width:${Math.round(r.votes/mx*100)}%"></i></div>
+    <div class="reqa"><button class="btn sec" data-rv="${r.id}" ${has(r.id,'vote')?'disabled':''}>${has(r.id,'vote')?'Voted ✓':'Vote'}</button>${ME&&(ME.role==='seller'||ME.role==='admin')?`<button class="btn sec" data-rs="${r.id}" ${has(r.id,'sell')?'disabled':''}>${has(r.id,'sell')?'You’d sell it ✓':'I’d sell this'}</button>`:''}</div></div>`).join('')
+    :'<div class="box pad mute">No requests yet. Be the first.</div>'}
+$('#reqList').onclick=async e=>{const v=e.target.dataset.rv,c=e.target.dataset.rs;if(v===undefined&&c===undefined)return;if(!ME)return openAuth('in');
+  try{await api('/api/requests',{vote:+(v||c),kind:c!==undefined?'sell':'vote'})}catch(x){toast(x.message)}renderReq()};
+$('#reqForm').onsubmit=async e=>{e.preventDefault();if(!ME)return openAuth('in');try{await api('/api/requests',{game:$('#rGame').value,cat:$('#rCat').value});e.target.reset();toast('Requested. Your vote is counted.')}catch(x){toast(x.message)}renderReq()};
+
+/* wallet (real) */
+function renderWallet(){const B=$('#walBody');if(!B)return;
+  if(!ME){B.innerHTML=`<div class="box pad ctr"><p class="mute">Sign in to see your balance.</p><button class="btn" id="walIn">Sign in</button></div>`;$('#walIn').onclick=()=>openAuth('in');return}
+  const seller=ME.role==='seller'||ME.role==='admin';
+  B.innerHTML=`<div class="g3"><div class="statc"><span>Available</span><b class="num">${$f(0)}</b></div><div class="statc"><span>On hold (orders still in protection)</span><b class="num">${$f(0)}</b></div><div class="statc"><span>Paid out so far</span><b class="num">${$f(0)}</b></div></div>
+    <div class="box pad ctr" style="margin-top:14px"><b>No transactions yet</b><p class="mute" style="margin:6px 0 0">${seller?'Money from your sales appears here line by line, each with its order number and the reason for any hold. Payouts open together with checkout.':'Refunds you choose to keep as balance will appear here.'}</p>${seller?'<a class="btn sec" style="margin-top:12px" href="#seller">Open my seller dashboard</a>':''}</div>`}
+
+/* my orders (real) */
+async function renderOrders(){const B=$('#ordList');if(!B)return;
+  if(!ME){B.innerHTML=`<div class="box pad ctr"><p class="mute">Sign in to see your orders, or claim one with your order number.</p><div class="pair"><button class="btn" id="ordIn">Sign in</button><a class="btn sec" href="#claim">Claim an order</a></div></div>`;$('#ordIn').onclick=()=>openAuth('in');return}
+  B.innerHTML='<p class="mute">Loading…</p>';let os=[];try{os=(await api('/api/my-orders')).orders}catch(e){}
+  if(!os.length){B.innerHTML=`<div class="box pad ctr"><b>No orders yet</b><p class="mute" style="margin:6px 0 12px">When you buy something it shows up here with live delivery tracking.</p><div class="pair"><a class="btn" href="#g-mm2-items">Shop MM2 items</a><a class="btn sec" href="#claim">Claim an order</a></div></div>`;return}
+  B.innerHTML=`<div class="olist2">${os.map(o=>{const w=o.items[0],it=ITEMS.find(i=>i.k===w.k),src=it&&IMG('p:'+it.k);return `<div class="ord2">${src?`<img src="${src}" alt="">`:'<span class="ph"></span>'}<div><b>${esc(o.items.map(x=>`${x.n} ×${x.q}`).join(', '))}</b><span class="mute sm">${esc(o.id)} · ${new Date(o.created).toLocaleDateString()} · ${$f(o.total)}</span></div><span class="st ${stCls(o.status)}">${stName(o.status)}</span><button class="btn sec" data-oc="${esc(o.id)}" data-oe="${esc(o.email)}">${['paid'].includes(o.status)?'Claim':'Track'}</button></div>`}).join('')}</div>`;
+  B.querySelectorAll('[data-oc]').forEach(b=>b.onclick=()=>{CL.id=b.dataset.oc;CL.email=b.dataset.oe;CL.c='';CL.order=null;try{localStorage.setItem('lw_claim',JSON.stringify({id:CL.id,email:CL.email}))}catch(e){}nav('claim')})}
+
+/* messages = your conversations with Lootwyn support (order chats join here once checkout opens) */
+const MS={t:[],sel:null};
+async function loadTickets(){if(!PATHMODE||!ME){MS.t=[];return}try{MS.t=(await api('/api/support/mine')).tickets}catch(e){}drawMsgN()}
+function drawMsgN(){const n=MS.t.filter(t=>t.unread_user).length,b=$('#msgn');if(b){b.textContent=n||'';b.dataset.z=n?'':'1'}}
+async function renderMessages(id){const B=$('#msgBody');if(!B)return;
+  if(!ME){B.innerHTML=`<div class="pagehead"><h1>Messages</h1></div><div class="box pad ctr"><p class="mute">Sign in to see your conversations with Lootwyn support.</p><div class="pair"><button class="btn" id="msIn">Sign in</button><a class="btn sec" href="#support">Open a ticket</a></div></div>`;$('#msIn').onclick=()=>openAuth('in');return}
+  await loadTickets();if(id)MS.sel=id;if(!MS.sel&&MS.t[0])MS.sel=MS.t[0].id;
+  const t=MS.t.find(x=>x.id===MS.sel),stl={open:'Waiting for us',waiting:'We replied',closed:'Closed'};
+  B.innerHTML=`<div class="pagehead"><h1>Messages</h1><p class="mute">Your conversations with the Lootwyn team. Order chats will appear here too once checkout opens.</p></div>
+  ${MS.t.length?`<div class="msg2"><div class="msl">${MS.t.map(x=>`<button class="msli ${x.id===MS.sel?'on':''}" data-tk="${x.id}"><b>${esc(x.topic)}</b><span class="mute sm">${esc(x.id)} · ${stl[x.status]||x.status}</span>${x.unread_user?'<i class="dotn"></i>':''}</button>`).join('')}<a class="btn sec" href="#support" style="margin-top:8px">New ticket</a></div>
+    <div class="msc">${t?`<div class="msh"><b>${esc(t.topic)}</b><span class="mute sm">${esc(t.id)}${t.order_id?` · order ${esc(t.order_id)}`:''}</span></div>
+      <div class="msb" id="msb">${t.msgs.map(m=>`<div class="bub ${m.who==='staff'?'them':'me'}"><span class="mute sm">${m.who==='staff'?'Lootwyn support':'You'} · ${new Date(m.t).toLocaleString([], {dateStyle:'short',timeStyle:'short'})}</span><p>${esc(m.body).replace(/\n/g,'<br>')}</p></div>`).join('')}</div>
+      ${t.status==='closed'?'<p class="mute sm ctr">This ticket is closed. Write below to reopen it.</p>':''}
+      <form class="msf" id="msf"><textarea id="msx" rows="2" maxlength="4000" placeholder="Write a reply…" required></textarea><button class="btn">Send</button></form>`:''}</div></div>`
+  :`<div class="box pad ctr"><b>No conversations yet</b><p class="mute" style="margin:6px 0 12px">Questions about an order, a refund or selling? Open a ticket and a person answers here.</p><a class="btn" href="#support">Open a ticket</a></div>`}`;
+  B.querySelectorAll('[data-tk]').forEach(x=>x.onclick=()=>{MS.sel=x.dataset.tk;renderMessages()});
+  const sb=$('#msb');if(sb)sb.scrollTop=sb.scrollHeight;
+  if(t&&t.unread_user){api('/api/support/read',{id:t.id}).catch(()=>{});t.unread_user=0;drawMsgN()}
+  const f=$('#msf');if(f)f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;try{await api('/api/support/reply',{id:t.id,message:$('#msx').value});renderMessages()}catch(x){toast(x.message);b.disabled=false}}}
 /* ---------- addresses: real paths on the live site (/mm2/harvester/), #routes inside the Claude preview ---------- */
 const slugify=n=>String(n).toLowerCase().replace(/['’.]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'item';
 let SLUG={},BYSLUG={};
@@ -1923,7 +2045,7 @@ function route(){
   if(m=h.match(/^ord-(.+)$/)){show('order');renderOrder(m[1]);return}
   if(h==='messages'||(m=h.match(/^msg-(.+)$/))){show('messages');renderMessages(m&&m[1]);return}
   if(h==='missing'){show('offer');notFound();return}
-  const map={terms:()=>{},privacy:()=>{},refunds:()=>{},cookies:()=>{},orders:renderOrders,cart:renderCart,sell:()=>{calc();renderBecome()},request:renderReq,images:renderImages,pricing:renderPricing,claim:renderClaim,delivery:renderDelivery,admin:renderAdmin,seller:renderSeller,support:()=>{},wallet:()=>{},home:renderHome};
+  const map={terms:()=>{},privacy:()=>{},refunds:()=>{},cookies:()=>{},orders:renderOrders,cart:renderCart,sell:()=>{calc();renderBecome()},request:renderReq,images:renderImages,pricing:renderPricing,claim:renderClaim,delivery:renderDelivery,admin:renderAdmin,seller:renderSeller,support:drawSupportForm,wallet:renderWallet,home:renderHome};
   const v=map[h]?h:'home';show(v);map[v]();drawAdmBar();
 }
 if(!PATHMODE)addEventListener('hashchange',()=>{route();scrollTo(0,0)});

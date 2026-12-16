@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS tickets (id TEXT PRIMARY KEY, user_id TEXT, email TEXT NOT NULL, name TEXT, topic TEXT NOT NULL, order_id TEXT, status TEXT NOT NULL DEFAULT 'open', unread_user INTEGER NOT NULL DEFAULT 0, unread_staff INTEGER NOT NULL DEFAULT 1, created INTEGER NOT NULL, updated INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS tickets_user ON tickets(user_id, updated);
+CREATE TABLE IF NOT EXISTS ticket_msgs (id INTEGER PRIMARY KEY AUTOINCREMENT, ticket_id TEXT NOT NULL, who TEXT NOT NULL, name TEXT, body TEXT NOT NULL, t INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS ticket_msgs_t ON ticket_msgs(ticket_id, t);
+CREATE TABLE IF NOT EXISTS game_requests (id INTEGER PRIMARY KEY AUTOINCREMENT, game TEXT NOT NULL, cat TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'collecting', note TEXT, by_user TEXT, created INTEGER NOT NULL, UNIQUE(game, cat));
+CREATE TABLE IF NOT EXISTS game_votes (req_id INTEGER NOT NULL, user_id TEXT NOT NULL, kind TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY(req_id, user_id, kind));

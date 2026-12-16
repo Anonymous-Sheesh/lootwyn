@@ -224,6 +224,72 @@ export async function delivery(req, env, url, ctx, me, limited) {
     return json({ orders: r.map(o => ({ id: o.id, status: o.status, items: items(o), total: o.total, created: o.created, email: o.email })) });
   }
 
+  // ---------- support tickets: a real conversation with the Lootwyn team (Messages page) ----------
+  if (path.startsWith('/api/support/')) {
+    const u = await me(req, env);
+    const mine = async () => {
+      if (!u) return [];
+      const ts = (await env.DB.prepare('SELECT * FROM tickets WHERE user_id=? OR email=? ORDER BY updated DESC LIMIT 50').bind(u.id, u.email).all()).results;
+      for (const t of ts) t.msgs = (await env.DB.prepare('SELECT who,name,body,t FROM ticket_msgs WHERE ticket_id=? ORDER BY t,id').bind(t.id).all()).results;
+      return ts;
+    };
+    if (path === '/api/support/mine') return json({ tickets: await mine(), signedIn: !!u });
+    if (req.method !== 'POST') return json({ error: 'Use POST' }, 405);
+    if (path === '/api/support/ticket') {
+      if (await limited(env, 'tk:' + ip, 8, 3600e3)) return json({ error: 'Too many tickets from here. Wait an hour, or reply in your open ticket.' }, 429);
+      const email = (u ? u.email : String(body.email || '')).trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ error: 'Add the email we should reply to.' }, 400);
+      const topic = String(body.topic || 'Something else').slice(0, 80), msg = String(body.message || '').trim().slice(0, 4000);
+      if (msg.length < 5) return json({ error: 'Tell us what happened (a sentence is enough).' }, 400);
+      const id = 'TCK-' + tok(3).toUpperCase(), order = String(body.order || '').trim().toUpperCase().slice(0, 20) || null;
+      await env.DB.batch([
+        env.DB.prepare('INSERT INTO tickets(id,user_id,email,name,topic,order_id,status,unread_user,unread_staff,created,updated) VALUES(?,?,?,?,?,?,?,0,1,?,?)').bind(id, u ? u.id : null, email, u ? u.name : null, topic, order, 'open', now(), now()),
+        env.DB.prepare('INSERT INTO ticket_msgs(ticket_id,who,name,body,t) VALUES(?,?,?,?,?)').bind(id, 'user', u ? u.name : email, msg, now()),
+      ]);
+      return json({ ok: true, id });
+    }
+    if (path === '/api/support/reply') {
+      if (!u) return json({ error: 'Sign in to reply.' }, 401);
+      const t = await env.DB.prepare('SELECT * FROM tickets WHERE id=? AND (user_id=? OR email=?)').bind(String(body.id || ''), u.id, u.email).first();
+      if (!t) return json({ error: 'Ticket not found' }, 404);
+      const msg = String(body.message || '').trim().slice(0, 4000); if (!msg) return json({ error: 'Write a message first.' }, 400);
+      if (await limited(env, 'tr:' + u.id, 60, 3600e3)) return json({ error: 'Slow down a little.' }, 429);
+      await env.DB.batch([env.DB.prepare('INSERT INTO ticket_msgs(ticket_id,who,name,body,t) VALUES(?,?,?,?,?)').bind(t.id, 'user', u.name, msg, now()),
+        env.DB.prepare("UPDATE tickets SET status='open',unread_staff=1,updated=? WHERE id=?").bind(now(), t.id)]);
+      return json({ ok: true });
+    }
+    if (path === '/api/support/read') {
+      if (u) await env.DB.prepare('UPDATE tickets SET unread_user=0 WHERE id=? AND (user_id=? OR email=?)').bind(String(body.id || ''), u.id, u.email).run();
+      return json({ ok: true });
+    }
+    return json({ error: 'Not found' }, 404);
+  }
+
+  // ---------- game requests with real votes ----------
+  if (path === '/api/requests') {
+    if (req.method === 'GET') {
+      const u = await me(req, env);
+      const r = (await env.DB.prepare(`SELECT r.id,r.game,r.cat,r.status,r.note,(SELECT COUNT(*) FROM game_votes v WHERE v.req_id=r.id AND v.kind='vote') votes,(SELECT COUNT(*) FROM game_votes v WHERE v.req_id=r.id AND v.kind='sell') sellers FROM game_requests r ORDER BY votes DESC, r.created DESC LIMIT 50`).all()).results;
+      let mineV = [];
+      if (u) mineV = (await env.DB.prepare('SELECT req_id,kind FROM game_votes WHERE user_id=?').bind(u.id).all()).results;
+      return json({ requests: r, mine: mineV });
+    }
+    const u = await me(req, env); if (!u) return json({ error: 'Sign in to request or vote.' }, 401);
+    if (body.vote) {
+      const kind = body.kind === 'sell' ? 'sell' : 'vote', id = Math.floor(+body.vote);
+      if (kind === 'sell' && u.role !== 'seller' && u.role !== 'admin') return json({ error: 'Only approved sellers can say they’d sell it.' }, 403);
+      await env.DB.prepare('INSERT OR IGNORE INTO game_votes(req_id,user_id,kind,t) VALUES(?,?,?,?)').bind(id, u.id, kind, now()).run();
+      return json({ ok: true });
+    }
+    const game = String(body.game || '').trim().replace(/\s+/g, ' ').slice(0, 40), cat = ['Items', 'Currency', 'Accounts', 'Top-ups', 'Boosting'].includes(body.cat) ? body.cat : 'Items';
+    if (game.length < 2) return json({ error: 'Type the game’s name.' }, 400);
+    if (await limited(env, 'rq:' + u.id, 10, 86400e3)) return json({ error: 'That’s enough requests for today.' }, 429);
+    await env.DB.prepare('INSERT OR IGNORE INTO game_requests(game,cat,by_user,created) VALUES(?,?,?,?)').bind(game, cat, u.id, now()).run();
+    const r = await env.DB.prepare('SELECT id FROM game_requests WHERE game=? AND cat=?').bind(game, cat).first();
+    await env.DB.prepare("INSERT OR IGNORE INTO game_votes(req_id,user_id,kind,t) VALUES(?,?,'vote',?)").bind(r.id, u.id, now()).run();
+    return json({ ok: true });
+  }
+
   // ---------- sellers: their accounts, stock with prices, delivery mode, going live ----------
   if (path.startsWith('/api/seller/')) {
     const u = await me(req, env);
@@ -465,6 +531,28 @@ export async function delivery(req, env, url, ctx, me, limited) {
       if (k === 'pricing') { const d = { minMarkup: 10, goodMarkup: 25, undercut: 1, defMarkup: 30, share: 25 }; v = Object.fromEntries(Object.keys(d).map(x => [x, Math.max(0, Math.min(x === 'share' ? 90 : 500, +(v && v[x]) >= 0 ? +v[x] : d[x]))])); }
       await env.DB.prepare('INSERT INTO settings(key,value,updated,by) VALUES(?,?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated=excluded.updated,by=excluded.by').bind(k, JSON.stringify(v), now(), u.name).run();
       return json({ ok: true, value: v });
+    }
+    if (path === '/api/admin/tickets') {
+      const ts = (await env.DB.prepare("SELECT * FROM tickets ORDER BY CASE status WHEN 'open' THEN 0 ELSE 1 END, updated DESC LIMIT 200").all()).results;
+      for (const t of ts) t.msgs = (await env.DB.prepare('SELECT who,name,body,t FROM ticket_msgs WHERE ticket_id=? ORDER BY t,id').bind(t.id).all()).results;
+      return json({ tickets: ts });
+    }
+    if (path === '/api/admin/ticket') {
+      const t = await env.DB.prepare('SELECT * FROM tickets WHERE id=?').bind(String(body.id || '')).first();
+      if (!t) return json({ error: 'No such ticket' }, 404);
+      const st = [];
+      const msg = String(body.message || '').trim().slice(0, 4000);
+      if (msg) st.push(env.DB.prepare('INSERT INTO ticket_msgs(ticket_id,who,name,body,t) VALUES(?,?,?,?,?)').bind(t.id, 'staff', 'Lootwyn support', msg, now()));
+      const status = ['open', 'waiting', 'closed'].includes(body.status) ? body.status : (msg ? 'waiting' : t.status);
+      st.push(env.DB.prepare('UPDATE tickets SET status=?,unread_staff=0,unread_user=?,updated=? WHERE id=?').bind(status, msg ? 1 : t.unread_user, now(), t.id));
+      await env.DB.batch(st); return json({ ok: true });
+    }
+    if (path === '/api/admin/request') {
+      const st = ['collecting', 'review', 'added', 'declined'].includes(body.status) ? body.status : null;
+      if (body.remove) { await env.DB.batch([env.DB.prepare('DELETE FROM game_votes WHERE req_id=?').bind(+body.id), env.DB.prepare('DELETE FROM game_requests WHERE id=?').bind(+body.id)]); return json({ ok: true }); }
+      if (!st) return json({ error: 'Unknown status' }, 400);
+      await env.DB.prepare('UPDATE game_requests SET status=?,note=? WHERE id=?').bind(st, String(body.note || '').slice(0, 200) || null, +body.id).run();
+      return json({ ok: true });
     }
     if (path === '/api/admin/stock') {
       const b = await env.DB.prepare('SELECT id FROM bots WHERE id=?').bind(String(body.bot || '')).first();

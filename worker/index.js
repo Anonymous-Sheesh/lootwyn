@@ -308,7 +308,7 @@ export default {
       } catch (e) {}
       return new Response(null, { status: 404 });
     }
-    if (/^\/api\/(bot\/|admin\/|seller\/(?!apply)|claim$|order$|my-orders$|settings$)/.test(url.pathname)) {
+    if (/^\/api\/(bot\/|admin\/|seller\/(?!apply)|support\/|requests$|claim$|order$|my-orders$|settings$)/.test(url.pathname)) {
       if (!env.DB) return Response.json({ error: 'Not switched on yet.' }, { status: 503 });
       try { return (await delivery(req, env, url, ctx, me, limited)) || Response.json({ error: 'Not found' }, { status: 404 }); }
       catch (e) { return Response.json({ error: 'Something went wrong. Please try again.' }, { status: 500 }); }
