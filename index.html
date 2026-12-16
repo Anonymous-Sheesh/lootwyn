@@ -857,7 +857,7 @@ details.clalt summary::-webkit-details-marker{display:none}
 /* ===== Help window: home, conversations, free chat with a person ===== */
 .hl-back{width:34px;height:34px;margin-left:-6px;border-radius:8px;border:0;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;flex:none}
 .hl-back:hover{background:rgba(255,255,255,.14)}.hl-back[hidden]{display:none}
-.hl-tt{min-width:0}.hl-tt b,.hl-tt .s{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hl-tt{min-width:0;flex:1}.hl-tt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hl-tt .s{line-height:1.3}
 .hl-home{display:grid;gap:12px;padding:2px 0 8px}
 .hl-hi{padding:4px 2px 2px}.hl-hi b{display:block;font:700 22px/1.2 var(--fd);letter-spacing:-.01em}.hl-hi span{font:600 20px/1.25 var(--fd);color:var(--mute)}
 .hl-card{display:grid;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 1px 2px rgba(15,17,21,.04);text-align:left;font:inherit;color:var(--ink)}
@@ -887,6 +887,44 @@ button.hl-card{cursor:pointer}
 .msg-empty{max-width:640px;margin:0 auto;display:grid;justify-items:center;gap:6px;padding:28px 22px!important}
 .msg-empty .bigi{margin:0 0 4px}.msg-empty b{font:700 19px/1.2 var(--fd)}.msg-empty p{margin:2px 0 10px;max-width:46ch}
 .msg-empty .pair{width:100%;max-width:460px}.msg-empty .pair .btn{gap:7px;white-space:nowrap}
+
+/* ===== A real person vs the assistant: different shape, different picture, and a label ===== */
+.av.human{position:relative;background:none!important;overflow:visible}
+.av.human svg{width:100%;height:100%;display:block;border-radius:50%}
+.av.human i{position:absolute;right:-1px;bottom:-1px;width:30%;height:30%;min-width:7px;min-height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 2px var(--card)}
+.hl-h .av.human i{box-shadow:0 0 0 2px var(--blue)}
+.who-tag{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:2px 7px;border-radius:20px}
+.who-tag.ai{background:var(--soft);color:var(--mute)}
+.who-tag.hum{background:color-mix(in srgb,#22c55e 15%,transparent);color:light-dark(#15803d,#4ade80)}
+.hl-who.hum span{color:var(--ink);font-weight:600}
+.hl-m.staff{background:color-mix(in srgb,var(--blue) 6%,var(--card));border-color:color-mix(in srgb,var(--blue) 40%,var(--line))}
+.hl-join{display:flex;align-items:center;gap:8px;justify-content:center;margin:12px 0 4px;font-size:12.5px;color:var(--mute)}
+.hl-join b{color:var(--ink)}
+.hl-cvr{display:flex;align-items:center;gap:2px}
+.hl-cvr .hl-cv{flex:1;min-width:0}
+.hl-cvx{flex:none;min-width:32px;height:32px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:var(--mute);display:grid;place-items:center;cursor:pointer;font:inherit;font-size:12.5px;font-weight:700}
+.hl-cvx:hover{background:var(--soft);color:var(--ink)}.hl-cvx.sure{color:#b91c1c;background:color-mix(in srgb,#b91c1c 8%,transparent)}
+.hl-closed{display:flex;gap:9px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:13px;line-height:1.45;color:var(--mute);margin-bottom:8px}
+.hl-closed svg{flex:none;color:var(--save);margin-top:1px}
+.hl-f .pair{max-width:none;width:100%}
+.hl-snd{margin-left:auto}.hl-snd+.hl-x{margin-left:0}
+.hl-h .x{flex:none}
+.snd-st{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;color:var(--mute)}
+#amSnd[aria-checked=true] .snd-st{color:var(--save)}
+.tksys{text-align:center;font-size:12.5px;color:var(--mute);margin:6px 0}
+.btn.danger{color:#b91c1c}
+/* ===== Price check: Lootwyn's own rows in the brand, not a stark "House" pill ===== */
+tr.lwrow td{background:color-mix(in srgb,var(--blue) 5%,var(--card))}
+tr.lwrow.us td{background:color-mix(in srgb,var(--blue) 10%,var(--card))}
+.lwsite{display:flex;align-items:center;gap:10px}.lwsite .kind{white-space:nowrap}
+.btn.sec.danger{border-color:color-mix(in srgb,#b91c1c 35%,var(--line))}
+.lwmark{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue);overflow:hidden}
+.lwmark svg{width:100%;height:100%}.lwmark svg[width="16"]{width:16px;height:16px}
+.at.beat,.at.off{display:inline-flex;align-items:center;gap:4px;font-weight:700}
+.at.beat svg{color:#d99a00}
+.at.off{background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--blue)}
+.lwpick{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--blue);white-space:nowrap}
+.chkb{gap:6px}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("lw_theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 </head>
@@ -1463,7 +1501,6 @@ function buyBox(price,acc,addArgs,extra='',nofee=false){
    <button class="btn ghost big" id="askS" type="button" style="margin-top:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>Ask us a question</button>
    <ul class="gl"><li>Money held until your order arrives</li><li>Refund to your original payment method</li><li>Help from a real person</li></ul></div>`;
 }
-function bindAsk(a){const b=$('#askS');if(b)b.onclick=()=>openHelp('buy')}
 function bindBuy(add){const a=$('#ack');if(a)a.onchange=()=>{$('#buyNow').disabled=$('#addC').disabled=!a.checked};
   const it=add.nofee&&/-h$/.test(add.k)?ITEMS.find(i=>i.k===add.k.replace(/-h$/,'')):null;   // House offer: confirm the live price first
   const go=async(btn,then)=>{if(it){btn.disabled=true;const ok=await confirmHouse(it,add.p);if(btn.isConnected)btn.disabled=false;if(!ok)return}then()};
@@ -1476,12 +1513,12 @@ function cmpHTML(it,offers){
   const best=offers[0],bp=PAY(best);
   const beaten=c.comps.filter(x=>x[1]>bp).sort((a,b)=>a[1]-b[1]);if(!beaten.length)return '';
   const house=offers.find(o=>o.house);const sellerWins=!best.house;
-  const rows=offers.map(o=>`<tr class="${o===best?'us':''}"><td><span class="site">Lootwyn</span>${o===best?' <span class="at beat">Best price</span>':''}<span class="kind">${o.house?'Our own stock':'Lootwyn seller'}</span></td><td><span class="who">${esc(o.s)}</span>${o.house?' <span class="at house">House</span>':''}<span class="det">${o.house?'No payment fee':'Protected by Lootwyn'} · delivery in about ${esc(o.d)}</span></td><td class="n num"><b>${$f(PAY(o))}</b></td><td class="n">${o===best?'':`<button class="btn sec" data-o="${o.id}">Select</button>`}</td></tr>`);
+  const rows=offers.map(o=>`<tr class="lwrow ${o===best?'us':''}"><td><span class="lwsite"><span class="lwmark">${o.house?LOGO:sv('store',16,2)}</span><span><span class="site">Lootwyn</span><span class="kind">${o.house?'Official stock':'Lootwyn seller'}</span></span></span></td><td><span class="who">${o.house?'Sold by Lootwyn':esc(o.s)}</span>${o===best?` <span class="at beat">${sv('crown',12,2.4)}Best price</span>`:''}${o.house?` <span class="at off">${sv('shield',12,2.4)}Official</span>`:''}<span class="det">${o.house?'No payment fee · our own bots deliver':'Protected by Lootwyn'} · about ${esc(o.d)}</span></td><td class="n num"><b>${$f(PAY(o))}</b></td><td class="n">${o===best?`<span class="lwpick">${sv('check',14,2.6)}Selected</span>`:`<button class="btn sec" data-o="${o.id}">Select</button>`}</td></tr>`);
   beaten.forEach(x=>{const S=SITE(x[0]),mk=MARKET[x[0]];
     const who=x[0]==='eldorado'?esc(x[3]):x[0]==='g2g'?esc(x[3]):mk?'Cheapest listing':'Shop price';
     const kept=(PFEED.items[it.pk]||{}).kept||[],old=kept.includes(x[0])?' · from the last full check':'';
     const det=(x[0]==='eldorado'?`Cheapest seller with 20+ reviews · ${esc(x[4])}`:x[0]==='g2g'?`Cheapest trusted seller · ${esc(String(x[4]).replace('Seller level','level'))}`:mk?'Cheapest in stock right now':'Sold by the shop · in stock')+old;
-    rows.push(`<tr><td><span class="site">${esc(S.name)}</span><span class="kind">${mk?'Marketplace':'Shop'}</span></td><td><span class="who">${who}</span><span class="det">${det}</span></td><td class="n num">${$f(x[1])}</td><td class="n"><a class="btn sec" href="${esc(S.base+x[2])}" target="_blank" rel="noopener noreferrer" aria-label="Check this price on ${esc(S.name)} (opens a new tab)">Check ↗</a></td></tr>`)});
+    rows.push(`<tr><td><span class="site">${esc(S.name)}</span><span class="kind">${mk?'Marketplace':'Shop'}</span></td><td><span class="who">${who}</span><span class="det">${det}</span></td><td class="n num">${$f(x[1])}</td><td class="n"><a class="btn sec chkb" href="${esc(S.base+x[2])}" target="_blank" rel="noopener noreferrer" aria-label="Check this price on ${esc(S.name)} (opens a new tab)">Check${sv('ext',14,2.2)}</a></td></tr>`)});
   const lo=beaten[0],save=r2(lo[1]-bp);
   return `<div class="cmphead"><h2>Price check</h2><div class="cmpr">${freshHTML(it)}<button class="chk" id="chkNow" type="button" title="Look up every site's price for this item right now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8M21 3v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Check now</span></button></div></div><div class="box scroll cmpbox" style="margin-top:10px"><table><thead><tr><th>Where</th><th>Offer</th><th class="n">Price</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table>
    <div class="save">${sellerWins?`Buy from ${esc(best.s)}, a Lootwyn seller: ${$f(bp)}, cheaper than our own House stock${house?` (${$f(PAY(house))})`:''} and ${$f(save)} less than the cheapest site below.`:`You pay ${$f(bp)} here: ${$f(save)} (${Math.round(save/lo[1]*100)}%) less than the cheapest of these.`}</div>
@@ -1870,10 +1907,11 @@ const aico=k=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
 function drawAcctMenu(sure){const M=$('#acctM');if(!ME)return;const seller=ME.role==='seller'||ME.role==='admin',role=ME.suspended?'Suspended':{admin:'Admin',seller:'Seller',buyer:'Buyer'}[ME.role]||'';
   const it=(href,k,t)=>`<a role="menuitem" href="${href}" class="ami">${aico(k)}<span>${t}</span></a>`;
   M.innerHTML=`<a class="amh" href="#profile" role="menuitem" title="Your profile">${pav(ME,'big')}<div><b>${esc(ME.name)}</b><span>${esc(ME.email)}</span><small>View and edit profile</small></div>${role?`<em class="role ${ME.suspended?'sus':ME.role}">${role}</em>`:''}</a>
-    <div class="amg">${it('#orders','orders','My orders')}${seller?it('#seller','sell','My offers'):''}${it('#messages','msg','Messages')}${it('#claim','claim','Claim an order')}<button type="button" role="menuitem" class="ami" id="amHelp">${aico('help')}<span>Help &amp; support</span></button>${seller?'':it('#sell','sell','Become a seller')}${ME.role==='admin'?it('#admin','admin','Admin'):''}</div>
+    <div class="amg">${it('#orders','orders','My orders')}${seller?it('#seller','sell','My offers'):''}${it('#messages','msg','Messages')}${it('#claim','claim','Claim an order')}<button type="button" role="menuitem" class="ami" id="amHelp">${aico('help')}<span>Help &amp; support</span></button><button type="button" role="menuitemcheckbox" aria-checked="${SND.on}" class="ami" id="amSnd">${sv(SND.on?'bell':'belloff',18)}<span>Notification sounds</span><em class="snd-st">${SND.on?'On':'Off'}</em></button>${seller?'':it('#sell','sell','Become a seller')}${ME.role==='admin'?it('#admin','admin','Admin'):''}</div>
     <div class="amg">${sure?`<div class="amsure"><b>Log out of Lootwyn?</b><div><button type="button" class="btn" id="amYes">Log out</button><button type="button" class="btn sec" id="amNo">Stay</button></div></div>`:`<button type="button" role="menuitem" class="ami out" id="amOut">${aico('out')}<span>Log out</span></button>`}</div>`;
   M.querySelectorAll('a.ami,a.amh').forEach(a=>a.addEventListener('click',()=>closeAcct()));
   const hp=$('#amHelp');if(hp)hp.onclick=e=>{e.stopPropagation();closeAcct();openHelp()};
+  const sd=$('#amSnd');if(sd)sd.onclick=e=>{e.stopPropagation();setSound(!SND.on);drawAcctMenu(false);$('#amSnd').focus()};
   const o=$('#amOut');if(o)o.onclick=e=>{e.stopPropagation();drawAcctMenu(true);$('#amYes').focus()};
   const n=$('#amNo');if(n)n.onclick=e=>{e.stopPropagation();drawAcctMenu(false);$('#amOut').focus()};
   const y=$('#amYes');if(y)y.onclick=async e=>{e.stopPropagation();y.disabled=true;await api('/api/auth/logout',{}).catch(()=>{});closeAcct();ME=null;drawMe();toast('You’re logged out')}}
@@ -2056,7 +2094,7 @@ function drawAdmBar(){const bar=$('#admBar');if(!bar)return;const h=curRoute(),o
 document.addEventListener('click',e=>{const a=e.target.closest('#admBar a[data-adm]');if(!a||e.metaKey||e.ctrlKey||e.button!==0)return;e.preventDefault();e.stopPropagation();const k=a.dataset.adm;
   if(ADM_ROUTES.includes(k)){nav(k);return}ADM.tab=k;if(curRoute()!=='admin')nav('admin');else{drawAdmin();admLoad(k);drawAdmBar();scrollTo(0,0)}},true);
 const isAdmin=()=>!!(ME&&ME.role==='admin');
-function ding(){if(!ADM.sound)return;try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.25,c.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.5);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.5);setTimeout(()=>c.close(),800)}catch(e){}}
+function ding(){if(ADM.sound)lwChime(true)}
 const ridOf=o=>{try{return JSON.parse(o.note||'{}').rid||null}catch(e){return null}};
 const tradesOf=items=>{const m=new Map();items.forEach(w=>{const x=m.get(w.k);if(x)x.q+=w.q;else m.set(w.k,{...w})});const a=[...m.values()],out=[];for(let i=0;i<a.length;i+=4)out.push(a.slice(i,i+4));return out};
 const tdOf=o=>{try{return JSON.parse(o.note||'{}').td||0}catch(e){return 0}};
@@ -2136,7 +2174,7 @@ function admSupport(){const ALL=ADM.tk;if(!ALL)return'<p class="mute ctr">Loadin
   <div class="tkside" role="tablist">${[['buyer','Buyer support','bag'],['seller','Seller support','store']].map(([k,l,i])=>`<button type="button" role="tab" data-side="${k}" aria-selected="${side===k}">${sv(i,17)}${l}${cnt(k)?`<span>${cnt(k)}</span>`:''}</button>`).join('')}</div>
   ${T.length?`<div class="msg2"><div class="msl">${T.map(x=>`<button class="msli ${x.id===ADM.tsel?'on':''}" data-tk="${x.id}"><b>${HLBL[x.topic]?`<span class="hl-tag">${sv(HLBL[x.topic],13,2.2)}${esc(x.topic)}</span>`:esc(x.topic)}${flagged(x)?' <span class="offtag sm">Off-site</span>':''}</b><span class="mute sm">${esc(x.name||x.email)} · ${stl[x.status]||x.status} · ${dvAgo(x.updated)}</span>${x.unread_staff?'<i class="dotn"></i>':''}</button>`).join('')}</div>
     <div class="msc">${t?`<div class="msh"><b>${esc(t.topic)}</b><span class="mute sm">${esc(t.id)} · ${esc(t.email)}${t.order_id?` · order ${esc(t.order_id)}`:''}</span></div>
-      <div class="tkbar"><span class="tmr" id="tkTmr"></span><div class="tkact">${t.status!=='closed'?`<button type="button" class="btn sec" data-q="resolved">${sv('check',16,2.2)}Resolved</button><button type="button" class="btn sec" data-q="quiet" id="tkQuiet" hidden>${sv('clock',16)}Close: they went quiet</button><button type="button" class="btn sec" data-q="close">Close</button>`:'<button type="button" class="btn sec" data-q="reopen">Reopen</button>'}</div></div>
+      <div class="tkbar"><span class="tmr" id="tkTmr"></span><div class="tkact">${t.status!=='closed'?`<button type="button" class="btn sec" data-q="resolved">${sv('check',16,2.2)}Resolved</button><button type="button" class="btn sec" data-q="quiet" id="tkQuiet" hidden>${sv('clock',16)}Close: they went quiet</button><button type="button" class="btn sec" data-q="close">Close</button>`:`<button type="button" class="btn sec" data-q="reopen">Reopen</button><button type="button" class="btn sec danger" data-q="delete">Delete now</button><span class="mute sm">Closed conversations delete themselves after 30 days.</span>`}</div></div>
       <div class="msb" id="amsb">${tkThread(t,true)}</div>
       ${composer('ams')}`:''}</div></div>`
     :`<div class="box pad ctr"><b>No ${side} tickets</b><p class="mute" style="margin:6px 0 0">When a ${side} asks the assistant for a person, their conversation appears here with a label and everything they already tapped.</p></div>`}
@@ -2157,7 +2195,7 @@ function bindSupport(){const B=$('#admBody');
   B.querySelectorAll('[data-side]').forEach(x=>x.onclick=()=>{ADM.side=x.dataset.side;ADM.tsel=null;drawAdmin()});
   const sb=$('#amsb');if(sb)sb.scrollTop=sb.scrollHeight;
   bindComposer('ams','',async(text,pic)=>{await api('/api/admin/ticket',{id:ADM.tsel,message:text||'(picture)',file:pic?{data:pic.data,name:pic.name}:null});toast('Reply sent');admLoad('support')});
-  B.querySelectorAll('[data-q]').forEach(b=>b.onclick=async()=>{const q=b.dataset.q;b.disabled=true;
+  B.querySelectorAll('[data-q]').forEach(b=>b.onclick=async()=>{const q=b.dataset.q;if(q==='delete'){if(!confirm('Delete this conversation for everyone now? This can’t be undone.'))return;try{await api('/api/admin/ticket',{id:ADM.tsel,delete:1});toast('Deleted');ADM.tsel=null}catch(x){toast(x.message)}admLoad('support');return}b.disabled=true;
     try{await api('/api/admin/ticket',q==='reopen'?{id:ADM.tsel,status:'open'}:q==='close'?{id:ADM.tsel,status:'closed'}:{id:ADM.tsel,message:TKQ[q],status:'closed'});toast(q==='reopen'?'Reopened':'Closed. Any pictures in it were deleted.')}catch(x){toast(x.message)}admLoad('support')});
   B.querySelectorAll('[data-rqs]').forEach(s=>s.onchange=async()=>{try{await api('/api/admin/request',{id:+s.dataset.rqs,status:s.value});toast('Saved')}catch(x){toast(x.message)}admLoad('support')});
   B.querySelectorAll('[data-rqx]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove this request and its votes?'))return;try{await api('/api/admin/request',{id:+b.dataset.rqx,remove:1})}catch(x){toast(x.message)}admLoad('support')});
@@ -2363,7 +2401,7 @@ async function renderOrders(){const B=$('#ordList');if(!B)return;
 
 /* messages = your conversations with Lootwyn support (order chats join here once checkout opens) */
 const MS={t:[],sel:null};
-async function loadTickets(){if(!PATHMODE||!ME){MS.t=[];return}try{MS.t=(await api('/api/support/mine')).tickets||[]}catch(e){}drawMsgN()}
+async function loadTickets(){if(!PATHMODE||!ME){MS.t=[];return}try{MS.t=(await api('/api/support/mine')).tickets||[]}catch(e){}drawMsgN();if(typeof noticeReplies==='function')noticeReplies()}
 // Messages = chats between buyers and sellers about an order. Support with Lootwyn lives in the help window.
 function drawMsgN(){const b=$('#msgn');if(b){b.textContent='';b.dataset.z='1'}if(typeof hlBadge==='function')hlBadge()}
 async function renderMessages(){const B=$('#msgBody');if(!B)return;
@@ -2375,9 +2413,9 @@ async function renderMessages(){const B=$('#msgBody');if(!B)return;
     <p class="mute sm" style="margin:14px 0 0">Lootwyn support lives in the help button at the bottom right of every page.</p></div>`;
   $('#msHelp').onclick=()=>openHelp()}
 // one support conversation for the admin view: who wrote it, pictures, off-site flags
-function tkThread(t,staffView){return t.msgs.map(m=>{const mine=staffView?m.who==='staff':m.who==='user',who=m.who==='user'?(staffView?esc(m.name||t.email):'You'):m.who==='bot'?'Lootwyn Assistant · automated':staffView?'You (Lootwyn support)':'Lootwyn support';
+function tkThread(t,staffView){return t.msgs.map(m=>{if(m.who==='sys')return `<div class="tksys">${esc(m.body)} · ${new Date(m.t).toLocaleString([], {dateStyle:'short',timeStyle:'short'})}</div>`;const mine=staffView?m.who==='staff':m.who==='user',who=m.who==='user'?(staffView?esc(m.name||t.email):'You'):m.who==='bot'?'Lootwyn Assistant · automated':staffView?'You (Lootwyn support)':'Lootwyn support';
     const flag=m.who==='user'&&offsite(m.body);
-    return `<div class="bub ${mine?'me':'them'}${m.who==='bot'?' botb':''}"><span class="mute sm bubw">${m.who==='user'?'':pav({role:m.who==='bot'?'bot':'team'},'sm')}${who} · ${new Date(m.t).toLocaleString([], {dateStyle:'short',timeStyle:'short'})}</span>${m.body&&m.body!=='(picture)'?`<p>${esc(m.body).replace(/\n/g,'<br>')}</p>`:''}${hlPicHTML(m)}${flag?`<span class="offtag">${sv('alert',13,2.3)}Off-site contact: check this</span>`:''}</div>`}).join('')}
+    return `<div class="bub ${mine?'me':'them'}${m.who==='bot'?' botb':''}"><span class="mute sm bubw">${m.who==='user'?'':pav({role:m.who==='bot'?'bot':'human'},'sm')}${who} · ${new Date(m.t).toLocaleString([], {dateStyle:'short',timeStyle:'short'})}</span>${m.body&&m.body!=='(picture)'?`<p>${esc(m.body).replace(/\n/g,'<br>')}</p>`:''}${hlPicHTML(m)}${flag?`<span class="offtag">${sv('alert',13,2.3)}Off-site contact: check this</span>`:''}</div>`}).join('')}
 function composer(p){return `<form class="cmp cmp-main" id="${p}f"><label class="cmp-at" title="Attach a screenshot" aria-label="Attach a screenshot"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CLIP}</svg><input type="file" id="${p}File" accept="image/png,image/jpeg,image/webp" hidden></label>
   <div class="cmp-in"><div class="cmp-prev" id="${p}Prev" hidden></div><textarea id="${p}x" rows="1" maxlength="4000" placeholder="Write a message…"></textarea></div>
   <button class="cmp-send" aria-label="Send">${sv('send',18,2.1)}</button></form><div class="cmp-warn" id="${p}Warn" hidden>${sv('alert',14,2.2)}<span>${OFFSITE_NOTE}</span></div>`}
@@ -2503,13 +2541,15 @@ const SV={chat:'<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.5-5.2A8.5 8.5 
   tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/>',refund:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
   key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',alert:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>',
   send:'<path d="M4 12 20 4l-6 16-3-7z"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/>',
-  hourglass:'<path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9s10 4 10 9"/>',more:'<circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/>'};
+  hourglass:'<path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9s10 4 10 9"/>',bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',belloff:'<path d="M6 16v-5a6 6 0 0 1 9.2-5.1M18 11v5l1.5 2H8"/><path d="M10 20.5a2 2 0 0 0 4 0M3 3l18 18"/>',crown:'<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',more:'<circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/>'};
 const sv=(k,s=18,w=1.9)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SV[k]||''}</svg>`;
+const HUMANLOGO='<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#5b2fb3"/><circle cx="32" cy="27" r="10.5" fill="#fff"/><path d="M12.5 55a19.5 19.5 0 0 1 39 0z" fill="#fff"/><path d="M23.5 14.2l-1.5-6.4 4.4 3 5.6-6.2 5.6 6.2 4.4-3-1.5 6.4z" fill="#f5b82e" stroke="#5b2fb3" stroke-width="1.2" stroke-linejoin="round"/></svg>';
 const BOTLOGO='<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#5b2fb3"/><path d="M32 21v-6" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="12.5" r="4" fill="#f5b82e"/><rect x="10" y="31" width="5" height="10" rx="2.5" fill="#fff"/><rect x="49" y="31" width="5" height="10" rx="2.5" fill="#fff"/><rect x="15" y="21" width="34" height="29" rx="9" fill="#fff"/><circle cx="25.5" cy="34.5" r="3.8" fill="#5b2fb3"/><circle cx="38.5" cy="34.5" r="3.8" fill="#5b2fb3"/><path d="M27 43h10" stroke="#5b2fb3" stroke-width="2.8" stroke-linecap="round"/></svg>';
 const LOGO='<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#5b2fb3"/><path d="M23.2 21h9.6l-5.4 21.4h17.2L42.4 50H16.2z" fill="#fff"/><path d="M18.4 18.6l-2.4-11 6.6 5 5.6-8.2 5.6 8.2 6.6-5-2.4 11z" fill="#f5b82e" stroke="#5b2fb3" stroke-width="1.4" stroke-linejoin="round"/></svg>';
 // someone's picture: their photo, the Lootwyn logo for the team, otherwise their first letter
 function pav(p,cls=''){if(p&&p.avatar)return `<span class="av ${cls}"><img src="${esc(p.avatar)}" alt="" decoding="async"></span>`;
   if(p&&p.role==='bot')return `<span class="av logo ${cls}" title="Lootwyn Assistant (automated)">${BOTLOGO}</span>`;
+  if(p&&p.role==='human')return `<span class="av human ${cls}" title="A real person from Lootwyn support">${HUMANLOGO}<i></i></span>`;
   if(p&&(p.role==='admin'||p.role==='team'))return `<span class="av logo ${cls}">${LOGO}</span>`;
   return `<span class="av ${cls}">${esc(((p&&p.name)||'?').trim().charAt(0).toUpperCase())}</span>`}
 function drawAcctAv(){const a=$('#acctAv');if(!a||!ME)return;a.className='av'+(!ME.avatar&&ME.role==='admin'?' logo':'');a.innerHTML=ME.avatar?`<img src="${esc(ME.avatar)}" alt="">`:ME.role==='admin'?LOGO:esc((ME.name||'?').trim().charAt(0).toUpperCase())}
@@ -2560,7 +2600,7 @@ new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nod
    no idea how long a person takes, tickets closed without a word. Here every answer ends with "Did that solve it?",
    "No" goes straight to a person with the whole conversation attached, the wait time is measured, not promised,
    and if it runs over we say so and apologise. */
-const HLBL={Delivery:'box',Payments:'refund',Funds:'wallet',Account:'user',Selling:'store',Appeal:'shield',Report:'alert',Other:'chat'};
+const HLBL={'Item question':'tag',Delivery:'box',Payments:'refund',Funds:'wallet',Account:'user',Selling:'store',Appeal:'shield',Report:'alert',Other:'chat'};
 // Off-Lootwyn contact: socials, messengers, outside payment apps, phone numbers, outside links. Deals there aren't protected.
 const OFFSITE_RE=/(instagram|\binsta\b|\big\s*[:@]|snap\s?chat|\bsnap\b|telegram|\bt\.me\b|\btg\s*[:@]|discord|whats\s?app|wa\.me|\bkik\b|we\s?chat|skype|\bsignal\b|tik\s?tok|facebook|fb\.com|messenger|twitter|\bx\.com\b|paypal\.me|cash\s?app|venmo|zelle|\+\d{1,3}[\s.-]?\(?\d{2,4}\)?[\s.-]?\d{3,4}[\s.-]?\d{3,4}|\b0\d{9,10}\b|https?:\/\/(?!(?:www\.)?(?:roblox\.com|lootwyn\.))\S+|\bwww\.(?!roblox\.com|lootwyn\.)\S+)/i;
 const offsite=t=>{t=String(t||'');if(OFFSITE_RE.test(t))return true;const e=t.match(/[^\s@]+@[^\s@]+\.[a-z]{2,}/i);return !!(e&&!/^lootwyn@gmail\.com$/i.test(e[0]))};
@@ -2602,13 +2642,14 @@ const CLIP='<path d="M21 11.5 12.6 20a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 
 const hlKey=id=>{const g=HL.guest.find(x=>x.id===id);return g?g.k:(id===HL.tid?HL.k:null)};
 const fileUrl=(id,tid)=>{const k=tid&&!ME?hlKey(tid):null;return `/api/support/file/${id}${k?'?k='+k:''}`};
 async function hlEta(){if(HL.eta)return HL.eta;if(!PATHMODE)return HL.eta={mins:180,waiting:0};try{HL.eta=await (await fetch('/api/support/eta')).json()}catch(e){HL.eta={mins:180,waiting:0}}hlDraw();return HL.eta}
-function hlSave(){try{localStorage.setItem('lw_help',JSON.stringify({v:3,t:Date.now(),view:HL.view,log:HL.log.slice(-80),label:HL.label,side:HL.side,at:HL.at,draft:HL.draft,em:HL.em,tid:HL.tid,k:HL.k,guest:HL.guest.slice(0,10)}))}catch(e){}}
-function hlLoad(){try{const s=JSON.parse(localStorage.getItem('lw_help')||'null');if(!s||s.v!==3)return false;HL.guest=s.guest||[];if(Date.now()-s.t>7*864e5)return false;
+function hlSave(){try{localStorage.setItem('lw_help',JSON.stringify({v:3,t:Date.now(),view:HL.view,log:HL.log.slice(-80),label:HL.label,side:HL.side,at:HL.at,draft:HL.draft,em:HL.em,tid:HL.tid,k:HL.k,guest:HL.guest.slice(0,10),ctx:HL.ctx||null}))}catch(e){}}
+function hlLoad(){try{const s=JSON.parse(localStorage.getItem('lw_help')||'null');if(!s||s.v!==3)return false;HL.guest=s.guest||[];if(Date.now()-s.t>7*864e5)return false;if(s.ctx){HL.ctx=s.ctx;hlItemNodes(s.ctx)}
     Object.assign(HL,{view:s.view||'home',log:s.log||[],label:s.label||'Other',side:s.side||null,at:s.at||{node:'start',phase:'opts'},draft:s.draft||'',em:s.em||'',tid:s.tid||null,k:s.k||null,drawn:(s.log||[]).length});
     if(HL.view==='flow')hlPhase(HL.at.node,HL.at.phase,true);if(HL.view==='thread'&&HL.tid)hlThread(HL.tid,true);return true}catch(e){}return false}
 function hlPicHTML(m,tid){return m.file_id?(m.file_ok?`<a class="bimgl" href="${fileUrl(m.file_id,tid)}" target="_blank" rel="noopener"><img class="bimg" src="${fileUrl(m.file_id,tid)}" alt="Attached picture" loading="lazy"></a>`:'<span class="bgone">Picture deleted when the conversation closed</span>'):m.pic?`<img class="bimg" src="${m.pic}" alt="Attached picture">`:''}
-function hlWho(e){const human=e.who==='staff';return `<div class="hl-who">${pav({role:human?'team':'bot'},'sm')}<span>${human?'Lootwyn support · a person':'Lootwyn Assistant · automated'}</span></div>`}
-function hlBubbles(list,tid){let out='',prev='';for(const [i,e] of list.entries()){const nw=e.nw?' nw':'';
+function hlWho(e){const human=e.who==='staff';return `<div class="hl-who ${human?'hum':''}">${pav({role:human?'human':'bot'},'sm')}<span>${human?'Lootwyn support':'Lootwyn Assistant'}</span><em class="who-tag ${human?'hum':'ai'}">${human?'Real person':'Automated'}</em></div>`}
+function hlBubbles(list,tid){let out='',prev='',joined=false;for(const [i,e] of list.entries()){const nw=e.nw?' nw':'';
+    if(e.who==='staff'&&!joined){joined=true;out+=`<div class="hl-join">${pav({role:'human'},'sm')}<span><b>A real person</b> from Lootwyn support joined the conversation</span></div>`;prev=''}
     if(e.who==='end'){out+=`<div class="hl-end">${esc(e.body)}</div>`;prev='';continue}
     if(e.who==='sys'||e.who==='warn'){out+=`<div class="hl-sys${e.who==='warn'?' warn':''}${nw}">${esc(e.body)}</div>`;prev='';continue}
     if(e.who!=='user'&&e.who!==prev)out+=hlWho(e);
@@ -2620,9 +2661,9 @@ function hlCmp(guestEmail){return `<form class="hl-chat" id="hlF">${guestEmail?`
   <div class="cmp-in">${HL.pic?`<div class="cmp-prev"><img src="${HL.pic.data}" alt=""><button type="button" class="cmp-x" id="hlPicX" aria-label="Remove picture">${sv('close',14,2.4)}</button></div>`:''}<textarea id="hlMsg" rows="1" maxlength="4000" placeholder="Write your message…">${esc(HL.draft)}</textarea></div>
   <button class="cmp-send" aria-label="Send" ${HL.busy?'disabled':''}>${sv('send',18,2.1)}</button></div>
   <div class="cmp-warn" id="hlWarn" ${offsite(HL.draft)?'':'hidden'}>${sv('alert',14,2.2)}<span>${OFFSITE_NOTE}</span></div>${HL.err?`<p class="hl-err" role="alert">${esc(HL.err)}</p>`:''}</form>`}
-function hlConvs(){const st={open:'Waiting for us',waiting:'We replied',closed:'Closed'};
-  if(ME)return MS.t.slice(0,4).map(t=>{const last=t.msgs[t.msgs.length-1]||{};return `<button class="hl-cv" data-tid="${t.id}">${pav({role:last.who==='staff'?'team':last.who==='user'?'':'bot',name:ME.name,avatar:last.who==='user'?ME.avatar:null},'sm')}<div><b>${esc(t.topic)}</b><span><em class="${t.status}">${st[t.status]||t.status}</em> · ${esc(last.who==='user'?'You: ':'')}${esc((last.body||'Picture').slice(0,70))}</span></div>${t.unread_user?'<i class="dotn"></i>':''}</button>`}).join('');
-  return HL.guest.slice(0,4).map(g=>`<button class="hl-cv" data-tid="${g.id}">${pav({role:'bot'},'sm')}<div><b>${esc(g.label)}</b><span><em>${esc(g.id)}</em> · started ${new Date(g.t).toLocaleDateString()}</span></div></button>`).join('')}
+function hlConvs(){const st={open:'Waiting for a person',waiting:'Lootwyn replied',closed:'Closed'};
+  if(ME)return MS.t.filter(t=>t.status!=='closed').slice(0,5).map(t=>{const last=[...t.msgs].reverse().find(m=>m.who!=='sys')||{};return `<div class="hl-cvr"><button class="hl-cv" data-tid="${t.id}">${pav({role:last.who==='staff'?'team':last.who==='user'?'':'bot',name:ME.name,avatar:last.who==='user'?ME.avatar:null},'sm')}<div><b>${esc(t.topic)}</b><span><em class="${t.status}">${st[t.status]||t.status}</em> · ${esc(last.who==='user'?'You: ':'')}${esc((last.body||'Picture').slice(0,70))}</span></div>${t.unread_user?'<i class="dotn"></i>':''}</button><button type="button" class="hl-cvx" data-close="${t.id}" aria-label="Close this conversation" title="Close this conversation">${sv('close',15,2.3)}</button></div>`}).join('');
+  return HL.guest.slice(0,5).map(g=>`<div class="hl-cvr"><button class="hl-cv" data-tid="${g.id}">${pav({role:'bot'},'sm')}<div><b>${esc(g.label)}</b><span><em>${esc(g.id)}</em> · started ${new Date(g.t).toLocaleDateString()}</span></div></button><button type="button" class="hl-cvx" data-close="${g.id}" aria-label="Close this conversation" title="Close this conversation">${sv('close',15,2.3)}</button></div>`).join('')}
 function hlHomeHTML(){const e=HL.eta,cv=hlConvs();
   return `<div class="hl-home"><div class="hl-hi"><b>Hi ${ME?esc(ME.name):'there'}</b><span>How can we help?</span></div>
     <button type="button" class="hl-card hl-new" data-act="new">${sv('chat',22)}<div><b>Start a conversation</b><span>Answers in seconds · a person in ${etaTxt(e?e.mins:180)}</span></div>${sv('arrow',18)}</button>
@@ -2637,24 +2678,29 @@ function hlThreadList(){const t=HL.th;if(!t)return[{who:'sys',body:'Loading…'}
   return list}
 function hlDraw(){HL.hosts=HL.hosts.filter(h=>h.el.isConnected);const e=HL.eta;
   for(const h of HL.hosts){
-    if(!h.el.firstChild)h.el.innerHTML=`<div class="hlc"><div class="hl-h"><button type="button" class="hl-back" aria-label="Back">${sv('back',20,2.2)}</button>${pav({role:'bot'})}<div class="hl-tt"><b>Lootwyn Help</b><span class="s"></span></div>${h.float?`<button type="button" class="x" aria-label="Close help">${sv('close',20,2)}</button>`:''}</div><div class="hl-b" role="log" aria-live="polite"></div><div class="hl-f"></div></div>`;
+    if(!h.el.firstChild)h.el.innerHTML=`<div class="hlc"><div class="hl-h"><button type="button" class="hl-back" aria-label="Back">${sv('back',20,2.2)}</button>${pav({role:'bot'})}<div class="hl-tt"><b>Lootwyn Help</b><span class="s"></span></div><button type="button" class="x hl-snd" aria-label="Notification sounds"></button>${h.float?`<button type="button" class="x hl-x" aria-label="Close help">${sv('close',20,2)}</button>`:''}</div><div class="hl-b" role="log" aria-live="polite"></div><div class="hl-f"></div></div>`;
     const t=HL.th,inThread=HL.view==='thread';
     h.el.querySelector('.hl-back').hidden=HL.view==='home';
-    const hav=h.el.querySelector('.hl-h .av'),wantTeam=inThread;if(hav&&hav.dataset.team!==String(wantTeam)){hav.outerHTML=pav({role:wantTeam?'team':'bot'}).replace('<span ',`<span data-team="${wantTeam}" `)}
+    const hav=h.el.querySelector('.hl-h .av'),wantTeam=!!(inThread&&t&&t.msgs&&t.msgs.some(m=>m.who==='staff'));if(hav&&hav.dataset.team!==String(wantTeam)){hav.outerHTML=pav({role:wantTeam?'human':'bot'}).replace('<span ',`<span data-team="${wantTeam}" `)}
     h.el.querySelector('.hl-tt b').textContent=inThread&&t?`${t.topic}`:'Lootwyn Help';
-    h.el.querySelector('.hl-h .s').textContent=inThread&&t?(t.status==='closed'?'Closed conversation':`A person replies in ${etaTxt(e?e.mins:180)}`):e?`Instant answers · a person in ${etaTxt(e.mins)}`:'Instant answers · a person when you need one';
+    h.el.querySelector('.hl-h .s').textContent=inThread&&t?(t.status==='closed'?'Closed conversation':wantTeam?'You’re talking to a real person':`A person replies in ${etaTxt(e?e.mins:180)}`):e?`Instant answers · a person in ${etaTxt(e.mins)}`:'Instant answers · a person when you need one';
     const F=h.el.querySelector('.hl-f'),B=h.el.querySelector('.hl-b'),focusId=F.contains(document.activeElement)?document.activeElement.id:null;
     if(HL.view==='home'){B.innerHTML=hlHomeHTML();F.innerHTML='';B.scrollTop=0}
     else if(inThread){B.innerHTML=hlBubbles(hlThreadList(),HL.tid);const staffLast=t&&t.status!=='closed'&&t.msgs.length&&t.msgs[t.msgs.length-1].who==='staff';
-      F.innerHTML=(staffLast?`<div class="hl-solved"><span>Is your problem solved?</span><button type="button" class="btn sec" data-act="solved">${sv('check',15,2.4)}Yes, close it</button></div>`:'')+(t&&t.status==='closed'?`<button type="button" class="hl-o" data-act="new">${sv('chat',18)}<span>Start a new conversation</span></button><p class="mute sm ctr" style="margin:4px 0 0">Or write below to reopen this one.</p>`:'')+hlCmp(false);B.scrollTop=B.scrollHeight}
+      F.innerHTML=t&&t.status==='closed'?`<div class="hl-closed">${sv('check',16,2.4)}<span>This conversation is closed, so it can’t take new messages. It’s deleted automatically after 30 days.</span></div><div class="pair"><button type="button" class="btn" data-act="new">Start a new one</button><button type="button" class="btn sec danger" data-act="del">${sv('close',15,2.3)}Delete it now</button></div>`
+        :(staffLast?`<div class="hl-solved"><span>Is your problem solved?</span><button type="button" class="btn sec" data-act="solved">${sv('check',15,2.4)}Yes, close it</button></div>`:'')+hlCmp(false);B.scrollTop=B.scrollHeight}
     else{B.innerHTML=hlBubbles(HL.log.map((m,i)=>i>=HL.drawn?{...m,nw:1}:m))+(HL.typing?'<div class="hl-typing" aria-label="Typing"><i></i><i></i><i></i></div>':'');
       F.innerHTML=HL.typing?'':HL.at.phase==='chat'?hlCmp(!ME):HL.opts.map((o,i)=>`${o.q?`<div class="hl-q">${esc(o.q)}</div>`:''}<button type="button" class="hl-o ${o.cls||''}" data-hi="${i}">${o.icon?sv(o.icon,18):''}<span>${esc(o.label)}</span>${o.cls==='go'?`<span class="ar">${sv('arrow',16)}</span>`:''}</button>`).join('');B.scrollTop=B.scrollHeight}
     h.el.querySelector('.hl-back').onclick=hlHome;
-    const x=h.el.querySelector('.hl-h .x');if(x)x.onclick=hlClose;
+    const x=h.el.querySelector('.hl-h .hl-x');if(x)x.onclick=hlClose;
+    const sn=h.el.querySelector('.hl-snd');sn.innerHTML=sndIcon();sn.setAttribute('aria-pressed',SND.on);sn.title=SND.on?'Sounds on: tap to mute':'Sounds off: tap to turn on';sn.onclick=()=>setSound(!SND.on);
     h.el.querySelectorAll('[data-act="new"]').forEach(b=>b.onclick=()=>hlNew());
     h.el.querySelectorAll('[data-node]').forEach(b=>b.onclick=()=>hlNew(b.dataset.node));
     h.el.querySelectorAll('[data-tid]').forEach(b=>b.onclick=()=>hlThread(b.dataset.tid));
     const sb=F.querySelector('[data-act="solved"]');if(sb)sb.onclick=hlSolved;
+    const db=F.querySelector('[data-act="del"]');if(db)db.onclick=hlDelete;
+    h.el.querySelectorAll('[data-close]').forEach(b=>b.onclick=async e=>{e.stopPropagation();if(!b.classList.contains('sure')){b.classList.add('sure');b.innerHTML='Close?';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.innerHTML=sv('close',15,2.3)}},3500);return}
+      const id=b.dataset.close;try{await api('/api/support/close',{id,k:!ME?hlKey(id):undefined})}catch(x){}HL.guest=HL.guest.filter(g=>g.id!==id);const m=MS.t.find(x=>x.id===id);if(m)m.status='closed';hlSave();hlDraw();toast('Conversation closed')});
     F.querySelectorAll('[data-hi]').forEach(b=>b.onclick=()=>hlPick(HL.opts[+b.dataset.hi]));
     const f=F.querySelector('#hlF');if(f){const ta=f.querySelector('#hlMsg');grow(ta);
       f.oninput=ev=>{HL.draft=ta.value;const em=f.querySelector('#hlEm');if(em)HL.em=em.value;hlSave();if(ev.target===ta){grow(ta);f.querySelector('#hlWarn').hidden=!offsite(ta.value)}};
@@ -2696,7 +2742,7 @@ async function hlHand(direct){const e=await hlEta(),node=HL.at.node;
   await hlSay(lines);hlPhase(node,'chat');setTimeout(()=>{const t=document.querySelector('.hl-f #hlMsg');t&&t.focus({preventScroll:true})},30)}
 async function hlYes(){await hlSay(['Glad that’s sorted. Is there anything else?']);hlPhase(HL.at.node,'yes');hlFocus()}
 function hlEnd(msg){HL.log.push({who:'end',body:'Conversation ended',t:Date.now()});if(msg)HL.log.push({who:'sys',body:msg,t:Date.now()});hlPhase('start','end')}
-function hlNew(node){HL.view='flow';HL.log=[];HL.drawn=0;HL.label='Other';HL.side=null;HL.err='';HL.pic=null;HL.draft='';HL.tid=null;HL.th=null;HL.k=null;hlGo(node||'start')}
+function hlNew(node){if(!node||!/^(item|i_)/.test(node))HL.ctx=null;HL.view='flow';HL.log=[];HL.drawn=0;HL.label='Other';HL.side=null;HL.err='';HL.pic=null;HL.draft='';HL.tid=null;HL.th=null;HL.k=null;hlGo(node||'start')}
 function hlHome(){HL.view='home';HL.th=null;HL.tid=null;HL.err='';hlSave();hlDraw();if(ME)loadTickets().then(hlDraw)}
 // first message to a person: opens the ticket (with the tap-through so far), then the chat carries on in place
 async function hlSend(e){e.preventDefault();const msg=HL.draft.trim();
@@ -2704,19 +2750,22 @@ async function hlSend(e){e.preventDefault();const msg=HL.draft.trim();
   if(!ME&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(HL.em.trim())){HL.err='Add your email so the team can reach you.';return hlDraw()}
   if(!PATHMODE){HL.err='Support opens on the live site.';return hlDraw()}
   HL.busy=true;HL.err='';hlDraw();
-  const transcript=HL.log.filter(x=>x.who==='bot'||x.who==='user').slice(-24).map(x=>({who:x.who,body:x.body}));
+  const transcript=[...(HL.ctx?[{who:'bot',body:`Item: ${HL.ctx.n} · ${HL.ctx.price||'no price'} · ${SITE_URL}${HL.ctx.url}`}]:[]),...HL.log.filter(x=>x.who==='bot'||x.who==='user').slice(-24).map(x=>({who:x.who,body:x.body}))];
   try{const d=await api('/api/support/ticket',{topic:HL.label,side:HL.side,message:msg||'(picture)',order:(msg.match(/\bLW-[0-9A-F]{4}-[0-9A-F]{4}\b/i)||[''])[0],email:HL.em.trim(),transcript,file:HL.pic?{data:HL.pic.data,name:HL.pic.name}:null});
     HL.busy=false;HL.draft='';HL.pic=null;HL.k=d.key;if(!ME){HL.guest.unshift({id:d.id,k:d.key,label:HL.label,t:Date.now(),email:HL.em.trim()})}
     await hlThread(d.id);if(ME)loadTickets()}
   catch(x){HL.busy=false;HL.err=x.message;hlDraw()}}
 async function hlThread(id,quiet){HL.view='thread';HL.tid=id;HL.k=hlKey(id)||HL.k;if(!quiet)hlDraw();
   try{const k=!ME?hlKey(id):null;const d=await api(`/api/support/thread?id=${encodeURIComponent(id)}${k?'&k='+k:''}`);HL.th=d.ticket;
-    if(HL.th.unread_user){api('/api/support/read',{id,k}).catch(()=>{});const m=MS.t.find(x=>x.id===id);if(m)m.unread_user=0}}
+    const sc=HL.th.msgs.filter(m=>m.who==='staff').length;if(HL.staffN!=null&&HL.staffTid===id&&sc>HL.staffN)lwChime();HL.staffN=sc;HL.staffTid=id;
+    if(HL.th.status==='closed')HL.guest=HL.guest.filter(g=>g.id!==id);
+    if(HL.th.unread_user){api('/api/support/read',{id,k}).catch(()=>{});const m=MS.t.find(x=>x.id===id);if(m)m.unread_user=0;SEEN_UNREAD=Math.max(0,SEEN_UNREAD-1)}}
   catch(x){HL.th={id,topic:'Conversation',status:'closed',msgs:[{who:'sys',body:ME?'This conversation isn’t available.':'Sign in with the email you used to see this conversation.',t:Date.now()}],created:Date.now()}}
   hlSave();hlDraw()}
 async function hlReply(e){e.preventDefault();const msg=HL.draft.trim();if(!msg&&!HL.pic)return;HL.busy=true;HL.err='';hlDraw();
   try{await api('/api/support/reply',{id:HL.tid,k:!ME?hlKey(HL.tid):undefined,message:msg,file:HL.pic?{data:HL.pic.data,name:HL.pic.name}:null});HL.draft='';HL.pic=null;HL.busy=false;await hlThread(HL.tid,true)}
-  catch(x){HL.busy=false;HL.err=x.message;hlDraw()}}
+  catch(x){HL.busy=false;if(x.code==='closed'){HL.draft='';await hlThread(HL.tid,true);return}HL.err=x.message;hlDraw()}}
+async function hlDelete(){const id=HL.tid;try{await api('/api/support/delete',{id,k:!ME?hlKey(id):undefined})}catch(x){}HL.guest=HL.guest.filter(g=>g.id!==id);MS.t=MS.t.filter(x=>x.id!==id);toast('Conversation deleted');hlHome()}
 async function hlSolved(){try{await api('/api/support/close',{id:HL.tid,k:!ME?hlKey(HL.tid):undefined});toast('Glad it’s sorted. The conversation is closed.')}catch(x){toast(x.message)}hlThread(HL.tid,true);if(ME)loadTickets()}
 // while a conversation is open: pull in the team's replies every 12 seconds
 setInterval(()=>{if(HL.view==='thread'&&HL.tid&&!document.hidden&&(document.body.classList.contains('hl-open')||curRoute()==='support')&&!HL.busy&&!(document.activeElement&&document.activeElement.id==='hlMsg'&&HL.draft))hlThread(HL.tid,true)},12000);
@@ -2744,6 +2793,37 @@ async function pickPic(file){if(!file)return null;if(!/^image\//.test(file.type)
       d=c.toDataURL('image/webp',q);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/jpeg',q);if(d.length<1.4e6)break;max*=.75;q-=.1}
     if(d.length>=1.5e6){toast('That picture is too big. Try a screenshot instead.');return null}return {data:d,name:file.name}}
   catch(e){toast('That picture couldn’t be read. Try a PNG or JPG.');return null}}
+
+/* Item questions: the help window starts with the item you're looking at */
+function hlItemNodes(c){if(!c)return;const L='Item question',g=c.g||'the game';
+  HT.item={label:L,say:[`You’re asking about ${c.n}${c.g?` (${c.g}${c.rar?', '+c.rar:''})`:''}.${c.price?` It’s ${c.price} here right now${c.house?', sold by Lootwyn and delivered by our own bots':''}.`:''}`,'What would you like to know?'],opts:[['i_deliv','How fast will I get it?','clock'],['i_how','How is it delivered?','box'],['i_price','Is this a good price?','tag'],['i_safe','Is it safe to buy?','shield'],['i_person',`Ask a person about ${c.n}`,'user']]};
+  HT.i_deliv={label:L,say:[`${c.n} is delivered in about ${c.d||'a few minutes'} after you claim your order.`,c.house?'Lootwyn’s own stock is delivered by our bots, usually within minutes, at any time of day.':'The seller sees your order the moment you pay, and isn’t paid until you have it.'],go:[['claim','See how claiming works']]};
+  HT.i_how={label:L,say:['Right after you pay, you land on your delivery page. You type your game username, nothing else.',`Then join our bot’s private server (or add it as a friend) and accept the trade in ${g}. Nobody from Lootwyn will ask for your password.`]};
+  HT.i_price={label:L,say:[`Every price here is rechecked against the biggest marketplaces every 15 minutes.${c.save?` Right now ${c.n} is ${c.save} below the cheapest of them.`:''}`,'The Price check on this page lists each one, with a button to see it for yourself.']};
+  HT.i_safe={label:L,say:['Yes. Your money is held until the item arrives. If it doesn’t arrive, or isn’t what was listed, you get a full refund.','You only ever give your game username, never a password.'],go:[['refunds','Read the refund policy']]};
+  HT.i_person={label:L,say:[`Sure. A person will answer your question about ${c.n}.`],direct:true}}
+function bindAsk(){const b=$('#askS');if(!b)return;b.onclick=()=>{const m=curRoute().match(/^p-(.+)$/),it=m&&ITEMS.find(i=>i.k===m[1]);if(!it)return openHelp('buy');
+  const best=[...it.of].sort((x,y)=>PAY(x)-PAY(y))[0],r=rivalLow(it),p=best?PAY(best):null;
+  HL.ctx={n:dispName(it.n),g:G[it.g]?G[it.g].n:'',rar:it.rar||'',price:p!=null?$f(p):'',house:!!(best&&best.house),d:best&&best.d||'',save:p!=null&&r&&r>p?$f(r-p):'',url:R2P('p-'+it.k)};
+  hlItemNodes(HL.ctx);openHelp('item')}}
+
+/* Sounds: one short Lootwyn chime (three rising bell notes, like a crown, with a soft sparkle), made in the browser: no audio files */
+const SND={on:(()=>{try{return localStorage.getItem('lw_sound')!=='0'}catch(e){return true}})(),ctx:null};
+function sndCtx(){try{if(!SND.ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;SND.ctx=new A()}if(SND.ctx.state==='suspended')SND.ctx.resume();return SND.ctx}catch(e){return null}}
+addEventListener('pointerdown',()=>{if(SND.on)sndCtx()},{once:true,capture:true});
+function lwChime(force){if(!SND.on&&!force)return;const c=sndCtx();if(!c)return;const t0=c.currentTime+.03,out=c.createGain();out.gain.value=.2;out.connect(c.destination);
+  const bell=(f,t,d,v)=>[[1,1],[2.76,.22],[5.4,.06]].forEach(([m,a])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f*m;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*a,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d*(m>1?.45:1));o.connect(g).connect(out);o.start(t);o.stop(t+d+.05)});
+  bell(659.25,t0,.55,.7);bell(987.77,t0+.09,.6,.6);bell(1318.5,t0+.18,1,.55);bell(2637,t0+.21,.4,.1)}
+function setSound(on){SND.on=on;try{localStorage.setItem('lw_sound',on?'1':'0')}catch(e){}if(on)lwChime(true);hlDraw();const a=$('#amSnd');if(a)a.querySelector('.snd-st').textContent=on?'On':'Off';toast(on?'Notification sounds on':'Notification sounds off')}
+const sndIcon=()=>sv(SND.on?'bell':'belloff',19,2);
+// new replies: a chime, and a note if the help window isn't showing that conversation
+let SEEN_UNREAD=-1;
+function noticeReplies(){const n=MS.t.filter(t=>t.unread_user).length;if(SEEN_UNREAD>=0&&n>SEEN_UNREAD){lwChime();if(!(document.body.classList.contains('hl-open')&&HL.view==='thread'))toast('New reply from Lootwyn support. Tap the help button to read it.')}SEEN_UNREAD=n}
+// staff: new customer messages in Admin → Support ring once and appear without a refresh
+let ADM_LASTU=0;
+setInterval(async()=>{if(curRoute()!=='admin'||ADM.tab!=='support'||document.hidden||!ME||ME.role!=='admin')return;
+  try{const tk=(await api('/api/admin/tickets')).tickets,lu=Math.max(0,...tk.flatMap(t=>t.msgs.filter(m=>m.who==='user').map(m=>m.t)));
+    if(ADM_LASTU&&lu>ADM_LASTU)lwChime();ADM_LASTU=lu;const typing=$('#amsx')&&($('#amsx').value||document.activeElement===$('#amsx'));if(!typing){ADM.tk=tk;drawAdmin();drawAdmBar()}}catch(e){}},20000);
 
 /* ===================== Profiles: picture, bio, feedback ===================== */
 const PF={view:null,edit:false,busy:false,err:'',draft:undefined};

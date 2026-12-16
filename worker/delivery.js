@@ -47,11 +47,15 @@ async function saveFile(env, ticketId, f) {
 async function autoClose(env) {
   const old = (await env.DB.prepare("SELECT id FROM tickets WHERE status='waiting' AND updated<? LIMIT 20").bind(now() - 24 * 3600e3).all()).results;
   for (const t of old) await env.DB.batch([
-    env.DB.prepare('INSERT INTO ticket_msgs(ticket_id,who,name,body,t) VALUES(?,?,?,?,?)').bind(t.id, 'bot', 'Lootwyn Assistant', 'We haven’t heard back for 24 hours, so this conversation was closed automatically. If you still need help, start a new one any time.', now()),
+    env.DB.prepare('INSERT INTO ticket_msgs(ticket_id,who,name,body,t) VALUES(?,?,?,?,?)').bind(t.id, 'sys', 'Lootwyn', 'Closed automatically after 24 hours without a reply. Start a new conversation any time.', now()),
     env.DB.prepare("UPDATE tickets SET status='closed',unread_user=1,updated=? WHERE id=?").bind(now(), t.id),
     env.DB.prepare('DELETE FROM ticket_files WHERE ticket_id=?').bind(t.id)]);
   await env.DB.prepare('DELETE FROM ticket_files WHERE t<?').bind(now() - 30 * 864e5).run();
+  // closed conversations are deleted for everyone 30 days after they close, so support never bloats
+  const gone = (await env.DB.prepare("SELECT id FROM tickets WHERE status='closed' AND updated<? LIMIT 200").bind(now() - 30 * 864e5).all()).results;
+  if (gone.length) await env.DB.batch(gone.flatMap(t => [env.DB.prepare('DELETE FROM ticket_msgs WHERE ticket_id=?').bind(t.id), env.DB.prepare('DELETE FROM ticket_files WHERE ticket_id=?').bind(t.id), env.DB.prepare('DELETE FROM tickets WHERE id=?').bind(t.id)]));
 }
+const dropTicket = (env, id) => env.DB.batch([env.DB.prepare('DELETE FROM ticket_msgs WHERE ticket_id=?').bind(id), env.DB.prepare('DELETE FROM ticket_files WHERE ticket_id=?').bind(id), env.DB.prepare('DELETE FROM tickets WHERE id=?').bind(id)]);
 const MSGQ = 'SELECT m.who,m.name,m.body,m.t,m.file_id,(f.id IS NOT NULL) file_ok FROM ticket_msgs m LEFT JOIN ticket_files f ON f.id=m.file_id WHERE m.ticket_id=? ORDER BY m.t,m.id';
 
 async function event(env, id, status, who, msg) {
@@ -356,6 +360,7 @@ export async function delivery(req, env, url, ctx, me, limited) {
     if (path === '/api/support/reply') {
       const t = await mineOrKey(body.id);
       if (!t) return json({ error: u ? 'Conversation not found' : 'Sign in to reply.' }, u ? 404 : 401);
+      if (t.status === 'closed') return json({ error: 'This conversation is closed. Start a new one if you need more help.', code: 'closed' }, 409);
       const msg = String(body.message || '').trim().slice(0, 4000); if (!msg && !body.file) return json({ error: 'Write a message first.' }, 400);
       if (await limited(env, 'tr:' + (u ? u.id : t.id), 60, 3600e3)) return json({ error: 'Slow down a little.' }, 429);
       let fid = null; try { fid = await saveFile(env, t.id, body.file); } catch (e) { return json({ error: e.message }, 400); }
@@ -366,10 +371,17 @@ export async function delivery(req, env, url, ctx, me, limited) {
     if (path === '/api/support/close') {      // the customer says it's solved
       const t = await mineOrKey(body.id);
       if (!t) return json({ error: 'Conversation not found' }, 404);
-      await env.DB.batch([env.DB.prepare('INSERT INTO ticket_msgs(ticket_id,who,name,body,t) VALUES(?,?,?,?,?)').bind(t.id, 'bot', 'Lootwyn Assistant', 'Marked as solved and closed. Write here any time to reopen it.', now()),
+      if (t.status === 'closed') return json({ ok: true });
+      await env.DB.batch([env.DB.prepare('INSERT INTO ticket_msgs(ticket_id,who,name,body,t) VALUES(?,?,?,?,?)').bind(t.id, 'sys', 'Lootwyn', 'You closed this conversation.', now()),
         env.DB.prepare("UPDATE tickets SET status='closed',unread_user=0,updated=? WHERE id=?").bind(now(), t.id),
         env.DB.prepare('DELETE FROM ticket_files WHERE ticket_id=?').bind(t.id)]);
       return json({ ok: true });
+    }
+    if (path === '/api/support/delete') {     // the customer deletes a closed conversation for good (everyone's copy)
+      const t = await mineOrKey(body.id);
+      if (!t) return json({ error: 'Conversation not found' }, 404);
+      if (t.status !== 'closed') return json({ error: 'Close the conversation first.' }, 409);
+      await dropTicket(env, t.id); return json({ ok: true });
     }
     if (path === '/api/support/read') {
       const t = await mineOrKey(body.id);
@@ -692,6 +704,7 @@ export async function delivery(req, env, url, ctx, me, limited) {
     if (path === '/api/admin/ticket') {
       const t = await env.DB.prepare('SELECT * FROM tickets WHERE id=?').bind(String(body.id || '')).first();
       if (!t) return json({ error: 'No such ticket' }, 404);
+      if (body.delete) { await dropTicket(env, t.id); return json({ ok: true }); }
       const st = [];
       let msg = String(body.message || '').trim().slice(0, 4000), fid = null;
       try { fid = await saveFile(env, t.id, body.file); } catch (e) { return json({ error: e.message }, 400); }
@@ -700,6 +713,8 @@ export async function delivery(req, env, url, ctx, me, limited) {
       const status = ['open', 'waiting', 'closed'].includes(body.status) ? body.status : (msg || fid ? 'waiting' : t.status);
       st.push(env.DB.prepare('UPDATE tickets SET status=?,unread_staff=0,unread_user=?,updated=? WHERE id=?').bind(status, msg || fid ? 1 : t.unread_user, now(), t.id));
       if (status === 'closed') st.push(env.DB.prepare('DELETE FROM ticket_files WHERE ticket_id=?').bind(t.id));   // attachments go once it's done
+      if (status === 'closed' && t.status !== 'closed') st.push(env.DB.prepare('INSERT INTO ticket_msgs(ticket_id,who,name,body,t) VALUES(?,?,?,?,?)').bind(t.id, 'sys', 'Lootwyn', 'Lootwyn support closed this conversation. Start a new one if you need anything else.', now() + 1));
+      if (status !== 'closed' && t.status === 'closed') st.push(env.DB.prepare('INSERT INTO ticket_msgs(ticket_id,who,name,body,t) VALUES(?,?,?,?,?)').bind(t.id, 'sys', 'Lootwyn', 'Lootwyn support reopened this conversation.', now()));
       await env.DB.batch(st); return json({ ok: true });
     }
     if (path === '/api/admin/request') {
