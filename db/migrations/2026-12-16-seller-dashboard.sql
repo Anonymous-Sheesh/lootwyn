@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS seller_profile (user_id TEXT PRIMARY KEY, mode TEXT NOT NULL DEFAULT 'manual', live INTEGER NOT NULL DEFAULT 0, step INTEGER NOT NULL DEFAULT 1, updated INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS seller_accounts (user_id TEXT NOT NULL, roblox_user TEXT NOT NULL, roblox_id TEXT, bot_id TEXT, created INTEGER NOT NULL, PRIMARY KEY(user_id, roblox_user));
+CREATE TABLE IF NOT EXISTS seller_stock (user_id TEXT NOT NULL, account TEXT NOT NULL, item TEXT NOT NULL, name TEXT NOT NULL, qty INTEGER NOT NULL, price REAL, updated INTEGER NOT NULL, PRIMARY KEY(user_id, account, item));
