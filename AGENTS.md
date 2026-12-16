@@ -79,7 +79,7 @@ If it fails with "Authentication error [code: 10000]", that permission is missin
 
 ## Open work (as of Dec 2026)
 
-1. **Payments** (card + crypto) — the one blocker for selling to the public. Checkout currently says "Checkout opens soon". Must price through `/api/quote`, create the order
+1. **Payments** (card + crypto) — checkout, wallet spending and withdrawals must refuse suspended accounts (`strikeOf(env, user)` → 403), like the seller endpoints already do. The one blocker for selling to the public. Checkout currently says "Checkout opens soon". Must price through `/api/quote`, create the order
    (`orders` table, status `paid`) and email the buyer their claim link (`/claim/?c=<claim_token>`).
 2. **Google/Discord sign-in**: code is done. It switches on when the owner adds the 4 Worker secrets. Redirect URIs:
    `https://lootwyn.ibaddie.workers.dev/api/auth/oauth/google/callback` and `.../discord/callback`.
