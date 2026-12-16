@@ -17,9 +17,12 @@ CREATE TABLE IF NOT EXISTS seller_stock (user_id TEXT NOT NULL, account TEXT NOT
 -- bots.owner_id: NULL = a House bot; otherwise the seller who owns it (2026-12-16-bot-owner.sql)
 CREATE TABLE IF NOT EXISTS tickets (id TEXT PRIMARY KEY, user_id TEXT, email TEXT NOT NULL, name TEXT, topic TEXT NOT NULL, order_id TEXT, status TEXT NOT NULL DEFAULT 'open', unread_user INTEGER NOT NULL DEFAULT 0, unread_staff INTEGER NOT NULL DEFAULT 1, created INTEGER NOT NULL, updated INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS tickets_user ON tickets(user_id, updated);
-CREATE TABLE IF NOT EXISTS ticket_msgs (id INTEGER PRIMARY KEY AUTOINCREMENT, ticket_id TEXT NOT NULL, who TEXT NOT NULL, name TEXT, body TEXT NOT NULL, t INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS ticket_msgs (id INTEGER PRIMARY KEY AUTOINCREMENT, ticket_id TEXT NOT NULL, who TEXT NOT NULL, name TEXT, body TEXT NOT NULL, t INTEGER NOT NULL, file_id INTEGER);
 CREATE INDEX IF NOT EXISTS ticket_msgs_t ON ticket_msgs(ticket_id, t);
 CREATE TABLE IF NOT EXISTS game_requests (id INTEGER PRIMARY KEY AUTOINCREMENT, game TEXT NOT NULL, cat TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'collecting', note TEXT, by_user TEXT, created INTEGER NOT NULL, UNIQUE(game, cat));
 CREATE TABLE IF NOT EXISTS game_votes (req_id INTEGER NOT NULL, user_id TEXT NOT NULL, kind TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY(req_id, user_id, kind));
 CREATE TABLE IF NOT EXISTS profiles (user_id TEXT PRIMARY KEY, bio TEXT, avatar TEXT, updated INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS suspensions (user_id TEXT PRIMARY KEY, reason TEXT NOT NULL, held REAL, release_at INTEGER, by TEXT, created INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS strikes (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL, level INTEGER NOT NULL, reason TEXT NOT NULL, held REAL, release_at INTEGER, until INTEGER, by TEXT, created INTEGER NOT NULL, lifted INTEGER);
+CREATE INDEX IF NOT EXISTS strikes_user ON strikes(user_id, created);
+CREATE TABLE IF NOT EXISTS ticket_files (id INTEGER PRIMARY KEY AUTOINCREMENT, ticket_id TEXT NOT NULL, mime TEXT NOT NULL, name TEXT, size INTEGER, data TEXT NOT NULL, t INTEGER NOT NULL);

@@ -8,7 +8,7 @@
 // re-checked at most once a minute: everyone pressing the button in that minute gets the same answer,
 // so the other sites never see more than one lookup per item per minute from us.
 
-import { delivery } from './delivery.js';
+import { delivery, strikeOf } from './delivery.js';
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const BH_API = 'https://api.sublimelistings.com:5000';
@@ -183,12 +183,12 @@ async function oauth(req, env, url, p, step) {
     } else {
       let name = String(prof.name || email.split('@')[0]).replace(/[^A-Za-z0-9_. -]/g, '').trim().slice(0, 32);
       if (name.length < 3 || RESERVED.test(name)) name = 'Player' + rand(2).replace(/[^0-9a-z]/gi, '').slice(0, 4);
+      if (await env.DB.prepare('SELECT 1 FROM users WHERE lower(name)=lower(?)').bind(name).first()) name = name.slice(0, 27) + String(Date.now()).slice(-4);
       const nid = 'u_' + rand(9);
       await env.DB.prepare(`INSERT INTO users(id,email,name,role,created,${col}) VALUES(?,?,?,?,?,?)`).bind(nid, email, name, 'buyer', Date.now(), String(prof.pid)).run();
       u = { id: nid, role: 'buyer' }; fresh = true;
     }
   }
-  if (u.role === 'banned') return fail((await suspendedMsg(env, u)).error);
   const c = await newSession(env, u.id);
   const h = new Headers({ location: `${back}${sep}signin=${fresh ? 'new' : 'ok'}`, 'cache-control': 'no-store' });
   h.append('set-cookie', c); h.append('set-cookie', 'lw_o=x; Path=/api/auth/oauth; Max-Age=0');
@@ -199,12 +199,6 @@ const publicUser = (u, app, pf) => ({ id: u.id, email: u.email, name: u.name, ro
 const profileOf = (env, id) => env.DB.prepare('SELECT bio,avatar IS NOT NULL has,updated FROM profiles WHERE user_id=?').bind(id).first().catch(() => null);
 // names that would let someone pose as staff are kept for the team
 const RESERVED = /lootwyn|admin|support|staff|moderator|official/i;
-// a suspended account always gets its reason in writing, what is held and until when, and how to appeal
-async function suspendedMsg(env, u) {
-  const s = await env.DB.prepare('SELECT reason,held,release_at FROM suspensions WHERE user_id=?').bind(u.id).first().catch(() => null);
-  const when = s && s.release_at ? new Date(s.release_at).toISOString().slice(0, 10) : null;
-  return { error: `This account is suspended. Reason: ${s && s.reason ? s.reason.replace(/[.\s]+$/, '') : 'not recorded yet — ask support and we will put it in writing'}.` + (s && s.held > 0 ? ` $${(+s.held).toFixed(2)} is held to refund buyers on affected orders${when ? `; anything not needed is paid out by ${when}` : ''}.` : ''), code: 'suspended', reason: s && s.reason || null, held: s && s.held || 0, release: when };
-}
 
 async function api(req, env, url) {
   const path = url.pathname, ip = req.headers.get('cf-connecting-ip') || 'x';
@@ -212,7 +206,7 @@ async function api(req, env, url) {
   if (path === '/api/me') {
     const u = await me(req, env); if (!u) return json({ user: null });
     const app = await env.DB.prepare('SELECT status,shop_name,note FROM seller_apps WHERE user_id=?').bind(u.id).first();
-    return json({ user: publicUser(u, app, await profileOf(env, u.id)) });
+    return json({ user: { ...publicUser(u, app, await profileOf(env, u.id)), suspended: await strikeOf(env, u) } });
   }
   if (path === '/api/auth/providers') return json({ google: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET), discord: !!(env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET) });
   const om = path.match(/^\/api\/auth\/oauth\/(google|discord)\/(start|callback)$/);
@@ -225,6 +219,7 @@ async function api(req, env, url) {
     if (pw.length < 8) return json({ error: 'Use at least 8 characters for your password.' }, 400);
     if (!/^[A-Za-z0-9_. -]{3,32}$/.test(name)) return json({ error: 'Pick a username of 3–32 letters, numbers, spaces, dots or underscores.' }, 400);
     if (RESERVED.test(name)) return json({ error: 'That name is kept for the Lootwyn team, so nobody can pose as staff. Pick another.' }, 400);
+    if (await env.DB.prepare('SELECT 1 FROM users WHERE lower(name)=lower(?)').bind(name).first()) return json({ error: 'That username is taken. Your profile link uses it, so it has to be unique.' }, 409);
     if (await limited(env, 'signup:' + ip, 10, 3600e3)) return json({ error: 'Too many sign-ups from here. Try again in an hour.' }, 429);
     if (await env.DB.prepare('SELECT 1 FROM users WHERE email=?').bind(email).first()) return json({ error: 'There’s already an account with that email. Sign in instead.' }, 409);
     const id = 'u_' + rand(9), salt = rand(16);
@@ -237,10 +232,9 @@ async function api(req, env, url) {
     if (await limited(env, 'login:' + ip, 20, 900e3) || await limited(env, 'login:' + email, 8, 900e3)) return json({ error: 'Too many tries. Wait 15 minutes and try again.' }, 429);
     const u = await env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();
     if (!u) return json({ error: 'There’s no account with that email yet.', code: 'no_account' }, 404);
-    if (u.role === 'banned') return json(await suspendedMsg(env, u), 403);
     if (!u.pass_hash || !safeEq(await hashPass(pw, u.pass_salt), u.pass_hash)) return json({ error: 'That password is wrong. Check caps lock, or use the eye to see what you typed.' }, 401);
     const app = await env.DB.prepare('SELECT status,shop_name,note FROM seller_apps WHERE user_id=?').bind(u.id).first();
-    return json({ user: publicUser(u, app, await profileOf(env, u.id)) }, 200, { 'set-cookie': await newSession(env, u.id) });
+    return json({ user: { ...publicUser(u, app, await profileOf(env, u.id)), suspended: await strikeOf(env, u) } }, 200, { 'set-cookie': await newSession(env, u.id) });
   }
   if (path === '/api/auth/logout') {
     const t = getTok(req); if (t) await env.DB.prepare('DELETE FROM sessions WHERE token=?').bind(t).run();

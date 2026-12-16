@@ -23,6 +23,37 @@ const now = () => Date.now();
 const cleanUser = s => String(s || '').trim().replace(/^@/, '');
 const okUser = s => /^[A-Za-z0-9_]{3,32}$/.test(s);
 
+// Suspensions climb a ladder; staff can skip to any step (or straight to permanent for the worst cases)
+export const LADDER = [[1, '1 day'], [3, '3 days'], [7, '1 week'], [30, '1 month'], [180, '6 months'], [365, '1 year'], [null, 'permanent']];
+// the suspension in force right now, if any. Suspended people can still sign in, read the reason and appeal.
+export async function strikeOf(env, u) {
+  if (!u) return null;
+  const s = await env.DB.prepare('SELECT * FROM strikes WHERE user_id=? AND lifted IS NULL AND (until IS NULL OR until>?) ORDER BY created DESC LIMIT 1').bind(u.id, now()).first().catch(() => null);
+  if (s) return { level: s.level, label: LADDER[s.level] ? LADDER[s.level][1] : 'permanent', reason: s.reason, until: s.until, held: s.held || 0, release: s.release_at, since: s.created };
+  if (u.role === 'banned') return { level: 6, label: 'permanent', reason: 'Recorded before written reasons existed. Ask support and we will put it in writing.', until: null, held: 0, release: null, since: null };
+  return null;
+}
+const suspended = s => json({ error: `Your account is suspended${s.until ? ' until ' + new Date(s.until).toUTCString().slice(5, 16) : ''}, so this is paused. You can still read the reason and appeal from Help.`, code: 'suspended' }, 403);
+// pictures people attach in support chats: kept only until the ticket closes (and never more than 30 days)
+async function saveFile(env, ticketId, f) {
+  if (!f) return null;
+  const m = String(f.data || '').match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/);
+  if (!m) throw new Error('Only pictures (PNG, JPG or WebP) can be attached.');
+  if (m[2].length > 1500000) throw new Error('That picture is too big. Try a screenshot instead.');
+  const r = await env.DB.prepare('INSERT INTO ticket_files(ticket_id,mime,name,size,data,t) VALUES(?,?,?,?,?,?)').bind(ticketId, m[1], String(f.name || 'picture').slice(0, 80), Math.round(m[2].length * .75), m[2], now()).run();
+  return r.meta.last_row_id;
+}
+// a conversation where we replied and then heard nothing for 24 hours closes itself, politely
+async function autoClose(env) {
+  const old = (await env.DB.prepare("SELECT id FROM tickets WHERE status='waiting' AND updated<? LIMIT 20").bind(now() - 24 * 3600e3).all()).results;
+  for (const t of old) await env.DB.batch([
+    env.DB.prepare('INSERT INTO ticket_msgs(ticket_id,who,name,body,t) VALUES(?,?,?,?,?)').bind(t.id, 'bot', 'Lootwyn Assistant', 'We haven’t heard back for 24 hours, so this conversation was closed automatically. If you still need help, start a new one any time.', now()),
+    env.DB.prepare("UPDATE tickets SET status='closed',unread_user=1,updated=? WHERE id=?").bind(now(), t.id),
+    env.DB.prepare('DELETE FROM ticket_files WHERE ticket_id=?').bind(t.id)]);
+  await env.DB.prepare('DELETE FROM ticket_files WHERE t<?').bind(now() - 30 * 864e5).run();
+}
+const MSGQ = 'SELECT m.who,m.name,m.body,m.t,m.file_id,(f.id IS NOT NULL) file_ok FROM ticket_msgs m LEFT JOIN ticket_files f ON f.id=m.file_id WHERE m.ticket_id=? ORDER BY m.t,m.id';
+
 async function event(env, id, status, who, msg) {
   await env.DB.prepare('INSERT INTO order_events(order_id,t,status,who,msg) VALUES(?,?,?,?,?)').bind(id, now(), status, who, msg || null).run();
 }
@@ -229,9 +260,10 @@ export async function delivery(req, env, url, ctx, me, limited) {
     const u = await me(req, env); if (!u) return json({ error: 'Sign in first.' }, 401);
     const cur = await env.DB.prepare('SELECT bio,avatar,updated FROM profiles WHERE user_id=?').bind(u.id).first();
     if (req.method === 'GET') return json({ bio: cur && cur.bio || '', avatar: cur && cur.avatar ? `/api/avatar/${u.id}?v=${cur.updated}` : null });
+    { const sus = await strikeOf(env, u); if (sus) return suspended(sus); }
     if (await limited(env, 'pf:' + u.id, 40, 3600e3)) return json({ error: 'Too many changes in a row. Try again in a while.' }, 429);
     const bio = 'bio' in body ? String(body.bio || '').replace(/[\u0000-\u0009\u000b-\u001f]/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, 300) : (cur && cur.bio || '');
-    if (/(https?:\/\/|www\.|discord\.gg|t\.me\/|\.(com|gg|net|io)\b)/i.test(bio)) return json({ error: 'Links can’t go in a bio. It keeps scam links off Lootwyn.' }, 400);
+    if (/(https?:\/\/|www\.|discord|t\.me\/|telegram|instagram|\binsta\b|snap ?chat|\bsnap\b|whats ?app|wa\.me|\bkik\b|wechat|skype|tiktok|facebook|twitter|\.(com|gg|net|io)\b)/i.test(bio)) return json({ error: 'Links and other apps (Discord, Instagram, Snapchat, Telegram…) can’t go in a bio. Deals off Lootwyn aren’t protected, so we keep them out.' }, 400);
     let av = cur && cur.avatar || null;
     if (body.avatar === null) av = null;
     else if (typeof body.avatar === 'string') {
@@ -251,10 +283,12 @@ export async function delivery(req, env, url, ctx, me, limited) {
       const bin = Uint8Array.from(atob(m[2]), c => c.charCodeAt(0));
       return new Response(bin, { headers: { 'content-type': m[1], 'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'" } });
     }
-    const pm = path.match(/^\/api\/people\/(u_[A-Za-z0-9_-]{3,40})$/);
-    if (pm) {
-      const x = await env.DB.prepare('SELECT u.id,u.name,u.role,u.created,p.bio,p.avatar IS NOT NULL has,p.updated FROM users u LEFT JOIN profiles p ON p.user_id=u.id WHERE u.id=?').bind(pm[1]).first();
-      if (!x || x.role === 'banned') return json({ error: 'This profile isn’t available.' }, 404);
+    const pm = path.match(/^\/api\/people\/([^/]{1,100})$/);
+    if (pm) {      // by username (what people share), or by id
+      let key = ''; try { key = decodeURIComponent(pm[1]).trim(); } catch (e) {}
+      const q = 'SELECT u.id,u.name,u.role,u.created,p.bio,p.avatar IS NOT NULL has,p.updated FROM users u LEFT JOIN profiles p ON p.user_id=u.id WHERE ';
+      const x = /^u_[A-Za-z0-9_-]{3,40}$/.test(key) ? await env.DB.prepare(q + 'u.id=?').bind(key).first() : await env.DB.prepare(q + 'lower(u.name)=lower(?) ORDER BY u.created LIMIT 1').bind(key).first();
+      if (!x || await strikeOf(env, x)) return json({ error: 'This profile isn’t available.' }, 404);
       const sp = x.role === 'seller' || x.role === 'admin' ? await env.DB.prepare('SELECT live FROM seller_profile WHERE user_id=?').bind(x.id).first() : null;
       const listed = sp ? (await env.DB.prepare('SELECT COUNT(DISTINCT item) n FROM seller_stock WHERE user_id=? AND qty>0').bind(x.id).first()).n : 0;
       return json({ profile: { id: x.id, name: x.name, role: x.role === 'admin' ? 'team' : x.role, joined: x.created, bio: x.bio || '', avatar: x.has ? `/api/avatar/${x.id}?v=${x.updated}` : null, seller: sp ? { live: !!sp.live, listed } : null, reviews: [] } });
@@ -267,10 +301,17 @@ export async function delivery(req, env, url, ctx, me, limited) {
     const mine = async () => {
       if (!u) return [];
       const ts = (await env.DB.prepare('SELECT * FROM tickets WHERE user_id=? OR email=? ORDER BY updated DESC LIMIT 50').bind(u.id, u.email).all()).results;
-      for (const t of ts) t.msgs = (await env.DB.prepare('SELECT who,name,body,t FROM ticket_msgs WHERE ticket_id=? ORDER BY t,id').bind(t.id).all()).results;
+      for (const t of ts) t.msgs = (await env.DB.prepare(MSGQ).bind(t.id).all()).results;
       return ts;
     };
-    if (path === '/api/support/mine') return json({ tickets: await mine(), signedIn: !!u });
+    if (path === '/api/support/mine') { await autoClose(env); return json({ tickets: await mine(), signedIn: !!u }); }
+    const fm = path.match(/^\/api\/support\/file\/(\d+)$/);
+    if (fm) {
+      const f = await env.DB.prepare('SELECT f.mime,f.data,t.user_id,t.email FROM ticket_files f JOIN tickets t ON t.id=f.ticket_id WHERE f.id=?').bind(+fm[1]).first();
+      if (!f) return new Response('This picture was deleted when the conversation closed.', { status: 410 });
+      if (!u || !(u.role === 'admin' || f.user_id === u.id || f.email === u.email)) return new Response('Not allowed', { status: 403 });
+      return new Response(Uint8Array.from(atob(f.data), c => c.charCodeAt(0)), { headers: { 'content-type': f.mime, 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'" } });
+    }
     if (path === '/api/support/eta') {          // honest wait time: the measured median of the last 30 days, else the time staff set
       const cfg = await env.DB.prepare("SELECT value FROM settings WHERE key='support'").first().catch(() => null);
       const set = cfg ? JSON.parse(cfg.value) : {};
@@ -288,11 +329,12 @@ export async function delivery(req, env, url, ctx, me, limited) {
       if (msg.length < 5) return json({ error: 'Tell us what happened (a sentence is enough).' }, 400);
       const id = 'TCK-' + tok(3).toUpperCase(), order = String(body.order || '').trim().toUpperCase().slice(0, 20) || null;
       const t0 = now(), log = Array.isArray(body.transcript) ? body.transcript.slice(0, 30) : [];
+      let fid = null; try { fid = await saveFile(env, id, body.file); } catch (e) { return json({ error: e.message }, 400); }
       await env.DB.batch([
         env.DB.prepare('INSERT INTO tickets(id,user_id,email,name,topic,order_id,status,unread_user,unread_staff,created,updated) VALUES(?,?,?,?,?,?,?,0,1,?,?)').bind(id, u ? u.id : null, email, u ? u.name : null, topic, order, 'open', t0, t0),
         // what the assistant already said and what they picked, so nobody has to repeat themselves
         ...log.map((m, i) => env.DB.prepare('INSERT INTO ticket_msgs(ticket_id,who,name,body,t) VALUES(?,?,?,?,?)').bind(id, m && m.who === 'bot' ? 'bot' : 'user', m && m.who === 'bot' ? 'Lootwyn Assistant' : (u ? u.name : email), String(m && m.body || '').slice(0, 1500), t0 - (log.length - i))),
-        env.DB.prepare('INSERT INTO ticket_msgs(ticket_id,who,name,body,t) VALUES(?,?,?,?,?)').bind(id, 'user', u ? u.name : email, msg, t0),
+        env.DB.prepare('INSERT INTO ticket_msgs(ticket_id,who,name,body,t,file_id) VALUES(?,?,?,?,?,?)').bind(id, 'user', u ? u.name : email, msg, t0, fid),
       ]);
       return json({ ok: true, id });
     }
@@ -300,9 +342,10 @@ export async function delivery(req, env, url, ctx, me, limited) {
       if (!u) return json({ error: 'Sign in to reply.' }, 401);
       const t = await env.DB.prepare('SELECT * FROM tickets WHERE id=? AND (user_id=? OR email=?)').bind(String(body.id || ''), u.id, u.email).first();
       if (!t) return json({ error: 'Ticket not found' }, 404);
-      const msg = String(body.message || '').trim().slice(0, 4000); if (!msg) return json({ error: 'Write a message first.' }, 400);
+      const msg = String(body.message || '').trim().slice(0, 4000); if (!msg && !body.file) return json({ error: 'Write a message first.' }, 400);
       if (await limited(env, 'tr:' + u.id, 60, 3600e3)) return json({ error: 'Slow down a little.' }, 429);
-      await env.DB.batch([env.DB.prepare('INSERT INTO ticket_msgs(ticket_id,who,name,body,t) VALUES(?,?,?,?,?)').bind(t.id, 'user', u.name, msg, now()),
+      let fid = null; try { fid = await saveFile(env, t.id, body.file); } catch (e) { return json({ error: e.message }, 400); }
+      await env.DB.batch([env.DB.prepare('INSERT INTO ticket_msgs(ticket_id,who,name,body,t,file_id) VALUES(?,?,?,?,?,?)').bind(t.id, 'user', u.name, msg, now(), fid),
         env.DB.prepare("UPDATE tickets SET status='open',unread_staff=1,updated=? WHERE id=?").bind(now(), t.id)]);
       return json({ ok: true });
     }
@@ -323,6 +366,7 @@ export async function delivery(req, env, url, ctx, me, limited) {
       return json({ requests: r, mine: mineV });
     }
     const u = await me(req, env); if (!u) return json({ error: 'Sign in to request or vote.' }, 401);
+    { const sus = await strikeOf(env, u); if (sus) return suspended(sus); }
     if (body.vote) {
       const kind = body.kind === 'sell' ? 'sell' : 'vote', id = Math.floor(+body.vote);
       if (kind === 'sell' && u.role !== 'seller' && u.role !== 'admin') return json({ error: 'Only approved sellers can say they’d sell it.' }, 403);
@@ -344,12 +388,14 @@ export async function delivery(req, env, url, ctx, me, limited) {
     if (!u) return json({ error: 'Sign in first.' }, 401);
     if (u.role !== 'seller' && u.role !== 'admin') return json({ error: 'Your seller application hasn’t been approved yet.' }, 403);
     if (req.method === 'POST') { const origin = req.headers.get('origin'); if (origin && new URL(origin).host !== url.host) return json({ error: 'Bad origin' }, 403); }
+    const sus = await strikeOf(env, u);
+    if (sus && req.method === 'POST') return suspended(sus);
     const prof = async () => (await env.DB.prepare('SELECT * FROM seller_profile WHERE user_id=?').bind(u.id).first()) || { mode: 'manual', live: 0, step: 1 };
     if (path === '/api/seller/me') {
       const [p, acc, st] = [await prof(), (await env.DB.prepare('SELECT * FROM seller_accounts WHERE user_id=? ORDER BY created').bind(u.id).all()).results, (await env.DB.prepare('SELECT account,item,name,qty,price FROM seller_stock WHERE user_id=? ORDER BY name').bind(u.id).all()).results];
       const bots = (await env.DB.prepare('SELECT id,label,roblox_user,roblox_id,last_seen,current_order,delivered,failed,enabled FROM bots WHERE owner_id=?').bind(u.id).all()).results.map(b => ({ ...b, online: now() - (b.last_seen || 0) < BOT_OFFLINE_MS }));
       const app = await env.DB.prepare('SELECT shop_name FROM seller_apps WHERE user_id=?').bind(u.id).first();
-      return json({ profile: p, accounts: acc, stock: st, bots, shop: app ? app.shop_name : u.name, orders: [], earnings: { total: 0, pending: 0 } });
+      return json({ profile: p, accounts: acc, stock: st, bots, shop: app ? app.shop_name : u.name, orders: [], earnings: { total: 0, pending: 0 }, suspended: sus });
     }
     if (path === '/api/seller/profile') {
       const p = await prof(), mode = ['manual', 'bot'].includes(body.mode) ? body.mode : p.mode, step = Math.max(1, Math.min(4, Math.floor(+body.step) || p.step));
@@ -380,10 +426,11 @@ export async function delivery(req, env, url, ctx, me, limited) {
       return json({ ok: true, account: { roblox_user: real, roblox_id: ru.id || null } });
     }
     if (path === '/api/seller/stock') {
-      const a = await env.DB.prepare('SELECT * FROM seller_accounts WHERE user_id=? AND roblox_user=?').bind(u.id, String(body.account || '')).first();
-      if (!a) return json({ error: 'Pick one of your accounts first.' }, 400);
+      // account '' = "by hand": items the seller delivers themselves, not tied to any bot
+      const a = body.account ? await env.DB.prepare('SELECT * FROM seller_accounts WHERE user_id=? AND roblox_user=?').bind(u.id, String(body.account)).first() : { roblox_user: '', bot_id: null };
+      if (!a) return json({ error: 'That account isn’t in your shop any more. Refresh the page.' }, 400);
       const k = String(body.k || '').slice(0, 80), q = Math.max(0, Math.min(9999, Math.floor(+body.q || 0))), pr = body.price == null || body.price === '' ? null : Math.round(Math.max(0, Math.min(100000, +body.price)) * 100) / 100;
-      if (!/^mm2-[a-z0-9-]+$/.test(k)) return json({ error: 'Pick an MM2 item.' }, 400);
+      if (!/^[a-z0-9]+-[a-z0-9-]+$/.test(k)) return json({ error: 'Pick an item from the list.' }, 400);
       if (q === 0) await env.DB.prepare('DELETE FROM seller_stock WHERE user_id=? AND account=? AND item=?').bind(u.id, a.roblox_user, k).run();
       else await env.DB.prepare('INSERT INTO seller_stock(user_id,account,item,name,qty,price,updated) VALUES(?,?,?,?,?,?,?) ON CONFLICT(user_id,account,item) DO UPDATE SET qty=excluded.qty,price=COALESCE(excluded.price,seller_stock.price),name=excluded.name,updated=excluded.updated').bind(u.id, a.roblox_user, k, String(body.n || k).slice(0, 80), q, pr, now()).run();
       if (a.bot_id) {   // a bot account: keep what the delivery queue sees in step
@@ -391,6 +438,18 @@ export async function delivery(req, env, url, ctx, me, limited) {
         else await env.DB.prepare('INSERT INTO bot_stock(bot_id,item,name,qty) VALUES(?,?,?,?) ON CONFLICT(bot_id,item) DO UPDATE SET qty=excluded.qty').bind(a.bot_id, k, String(body.n || k).slice(0, 80), q).run();
       }
       return json({ ok: true });
+    }
+    if (path === '/api/seller/botpower') {   // switch one bot (or all of them) on or off; its items stay on sale, delivered by hand while off
+      const on = body.on ? 1 : 0;
+      if (body.all) await env.DB.prepare('UPDATE bots SET enabled=? WHERE owner_id=?').bind(on, u.id).run();
+      else {
+        const a = await env.DB.prepare('SELECT bot_id FROM seller_accounts WHERE user_id=? AND roblox_user=?').bind(u.id, String(body.account || '')).first();
+        if (!a || !a.bot_id) return json({ error: 'That account isn’t set up as a bot yet.' }, 400);
+        await env.DB.prepare('UPDATE bots SET enabled=? WHERE id=? AND owner_id=?').bind(on, a.bot_id, u.id).run();
+      }
+      const any = (await env.DB.prepare('SELECT COUNT(*) n FROM bots WHERE owner_id=? AND enabled=1').bind(u.id).first()).n;
+      await env.DB.prepare("INSERT INTO seller_profile(user_id,mode,live,step,updated) VALUES(?,?,0,1,?) ON CONFLICT(user_id) DO UPDATE SET mode=excluded.mode,updated=excluded.updated").bind(u.id, any ? 'bot' : 'manual', now()).run();
+      return json({ ok: true, mode: any ? 'bot' : 'manual' });
     }
     if (path === '/api/seller/price') {     // one price for an item across all the seller's accounts
       const k = String(body.k || ''), pr = Math.round(Math.max(0, Math.min(100000, +body.price || 0)) * 100) / 100;
@@ -548,22 +607,35 @@ export async function delivery(req, env, url, ctx, me, limited) {
       return json({ ok: true, id, email: u.email, bot: b.id, claim: ct });
     }
     if (path === '/api/admin/users') {
-      const r = (await env.DB.prepare(`SELECT u.id,u.email,u.name,u.role,u.created,(SELECT COUNT(*) FROM orders o WHERE o.user_id=u.id OR o.email=u.email) orders,(SELECT MAX(created) FROM sessions s WHERE s.user_id=u.id) last,(SELECT reason FROM suspensions x WHERE x.user_id=u.id) reason FROM users u ORDER BY u.created DESC LIMIT 500`).all()).results;
+      const r = (await env.DB.prepare(`SELECT u.id,u.email,u.name,u.role,u.created,(SELECT COUNT(*) FROM orders o WHERE o.user_id=u.id OR o.email=u.email) orders,(SELECT MAX(created) FROM sessions s WHERE s.user_id=u.id) last,(SELECT COUNT(*) FROM strikes x WHERE x.user_id=u.id AND x.lifted IS NULL) strikes FROM users u ORDER BY u.created DESC LIMIT 500`).all()).results;
+      for (const x of r) x.suspended = await strikeOf(env, x);
       return json({ users: r });
     }
     if (path === '/api/admin/user') {
-      const role = ['buyer', 'seller', 'admin', 'banned'].includes(body.role) ? body.role : null;
+      const role = ['buyer', 'seller', 'admin'].includes(body.role) ? body.role : null;
       if (!role) return json({ error: 'Unknown role' }, 400);
       if (body.id === u.id && role !== 'admin') return json({ error: 'You can’t remove your own admin access.' }, 409);
-      const uid = String(body.id || ''), reason = String(body.reason || '').trim().slice(0, 500);
-      if (role === 'banned' && reason.length < 8) return json({ error: 'Write the reason the person will see (which rule, and what happened).' }, 400);
-      await env.DB.prepare('UPDATE users SET role=? WHERE id=?').bind(role, uid).run();
-      if (role === 'banned') {
-        const held = Math.max(0, +body.held || 0), days = Math.max(0, Math.min(180, Math.floor(+body.days || 7)));
-        await env.DB.batch([env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(uid),
-          env.DB.prepare('INSERT INTO suspensions(user_id,reason,held,release_at,by,created) VALUES(?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET reason=excluded.reason,held=excluded.held,release_at=excluded.release_at,by=excluded.by,created=excluded.created').bind(uid, reason, held, now() + days * 864e5, u.name, now())]);
-      } else await env.DB.prepare('DELETE FROM suspensions WHERE user_id=?').bind(uid).run();
+      await env.DB.prepare('UPDATE users SET role=? WHERE id=?').bind(role, String(body.id || '')).run();
       return json({ ok: true });
+    }
+    if (path === '/api/admin/suspend') {
+      const uid = String(body.id || ''), x = await env.DB.prepare('SELECT id,role FROM users WHERE id=?').bind(uid).first();
+      if (!x) return json({ error: 'No such account' }, 404);
+      if (uid === u.id) return json({ error: 'You can’t suspend yourself.' }, 409);
+      if (body.lift) {
+        await env.DB.batch([env.DB.prepare('UPDATE strikes SET lifted=? WHERE user_id=? AND lifted IS NULL AND (until IS NULL OR until>?)').bind(now(), uid, now()),
+          env.DB.prepare("UPDATE users SET role='buyer' WHERE id=? AND role='banned'").bind(uid)]);
+        return json({ ok: true });
+      }
+      const lv = Math.max(0, Math.min(6, Math.floor(+body.level) || 0)), reason = String(body.reason || '').trim().slice(0, 500);
+      if (reason.length < 8) return json({ error: 'Write the reason they will see: which rule, and what happened.' }, 400);
+      const held = Math.max(0, Math.round((+body.held || 0) * 100) / 100), days = Math.max(0, Math.min(180, Math.floor(+body.days || 7)));
+      const until = LADDER[lv][0] ? now() + LADDER[lv][0] * 864e5 : null;
+      await env.DB.batch([
+        env.DB.prepare('INSERT INTO strikes(user_id,level,reason,held,release_at,until,by,created) VALUES(?,?,?,?,?,?,?,?)').bind(uid, lv, reason, held, now() + days * 864e5, until, u.name, now()),
+        env.DB.prepare('UPDATE seller_profile SET live=0,updated=? WHERE user_id=?').bind(now(), uid),      // listings pause
+        env.DB.prepare('UPDATE bots SET enabled=0 WHERE owner_id=?').bind(uid)]);                         // their bots stop taking orders
+      return json({ ok: true, until });
     }
     if (path === '/api/admin/sellers') {
       const r = (await env.DB.prepare('SELECT a.*,u.email,u.name FROM seller_apps a JOIN users u ON u.id=a.user_id ORDER BY CASE a.status WHEN \'pending\' THEN 0 ELSE 1 END, a.updated DESC').all()).results;
@@ -588,18 +660,22 @@ export async function delivery(req, env, url, ctx, me, limited) {
       return json({ ok: true, value: v });
     }
     if (path === '/api/admin/tickets') {
+      await autoClose(env);
       const ts = (await env.DB.prepare("SELECT * FROM tickets ORDER BY CASE status WHEN 'open' THEN 0 ELSE 1 END, updated DESC LIMIT 200").all()).results;
-      for (const t of ts) t.msgs = (await env.DB.prepare('SELECT who,name,body,t FROM ticket_msgs WHERE ticket_id=? ORDER BY t,id').bind(t.id).all()).results;
+      for (const t of ts) t.msgs = (await env.DB.prepare(MSGQ).bind(t.id).all()).results;
       return json({ tickets: ts });
     }
     if (path === '/api/admin/ticket') {
       const t = await env.DB.prepare('SELECT * FROM tickets WHERE id=?').bind(String(body.id || '')).first();
       if (!t) return json({ error: 'No such ticket' }, 404);
       const st = [];
-      const msg = String(body.message || '').trim().slice(0, 4000);
-      if (msg) st.push(env.DB.prepare('INSERT INTO ticket_msgs(ticket_id,who,name,body,t) VALUES(?,?,?,?,?)').bind(t.id, 'staff', 'Lootwyn support', msg, now()));
-      const status = ['open', 'waiting', 'closed'].includes(body.status) ? body.status : (msg ? 'waiting' : t.status);
-      st.push(env.DB.prepare('UPDATE tickets SET status=?,unread_staff=0,unread_user=?,updated=? WHERE id=?').bind(status, msg ? 1 : t.unread_user, now(), t.id));
+      let msg = String(body.message || '').trim().slice(0, 4000), fid = null;
+      try { fid = await saveFile(env, t.id, body.file); } catch (e) { return json({ error: e.message }, 400); }
+      if (msg === '(picture)' && fid) msg = '';
+      if (msg || fid) st.push(env.DB.prepare('INSERT INTO ticket_msgs(ticket_id,who,name,body,t,file_id) VALUES(?,?,?,?,?,?)').bind(t.id, 'staff', 'Lootwyn support', msg, now(), fid));
+      const status = ['open', 'waiting', 'closed'].includes(body.status) ? body.status : (msg || fid ? 'waiting' : t.status);
+      st.push(env.DB.prepare('UPDATE tickets SET status=?,unread_staff=0,unread_user=?,updated=? WHERE id=?').bind(status, msg || fid ? 1 : t.unread_user, now(), t.id));
+      if (status === 'closed') st.push(env.DB.prepare('DELETE FROM ticket_files WHERE ticket_id=?').bind(t.id));   // attachments go once it's done
       await env.DB.batch(st); return json({ ok: true });
     }
     if (path === '/api/admin/request') {
