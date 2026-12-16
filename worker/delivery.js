@@ -21,7 +21,7 @@ const tok = n => hex(crypto.getRandomValues(new Uint8Array(n)));
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
 const now = () => Date.now();
 const cleanUser = s => String(s || '').trim().replace(/^@/, '');
-const okUser = s => /^[A-Za-z0-9_]{3,20}$/.test(s);
+const okUser = s => /^[A-Za-z0-9_]{3,32}$/.test(s);
 
 async function event(env, id, status, who, msg) {
   await env.DB.prepare('INSERT INTO order_events(order_id,t,status,who,msg) VALUES(?,?,?,?,?)').bind(id, now(), status, who, msg || null).run();
