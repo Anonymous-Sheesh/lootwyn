@@ -5,6 +5,7 @@ import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync, statSync, createReadStream, cpSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { dirname, join, extname } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -92,6 +93,16 @@ const lastmod = (prices.updated || new Date().toISOString()).slice(0, 10);
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 writeFileSync(join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   urls.filter(u => u !== '/claim/').map(u => `<url><loc>${esc(SITE + u)}</loc><lastmod>${lastmod}</lastmod><changefreq>${u.split('/').length > 3 ? 'hourly' : 'daily'}</changefreq></url>`).join('\n') + '\n</urlset>\n');
+// the delivery-bot program sellers download from their dashboard (assisted driver only)
+try {
+  const tmp = join(DIST, '..', '.botzip', 'lootwyn-bot'); rmSync(join(tmp, '..'), { recursive: true, force: true }); mkdirSync(join(tmp, 'drivers'), { recursive: true });
+  for (const f of ['bot.mjs', 'package.json', 'bot.config.example.json', 'README.md']) cpSync(join(ROOT, 'bot', f), join(tmp, f));
+  for (const f of ['assisted.mjs', 'README.md']) cpSync(join(ROOT, 'bot', 'drivers', f), join(tmp, 'drivers', f));
+  writeFileSync(join(tmp, 'start.bat'), '@echo off\r\ncd /d %~dp0\r\nnode bot.mjs\r\npause\r\n');
+  mkdirSync(join(DIST, 'downloads'), { recursive: true });
+  execFileSync('zip', ['-qr', join(DIST, 'downloads', 'lootwyn-bot.zip'), 'lootwyn-bot'], { cwd: join(tmp, '..') });
+} catch (e) { console.log('bot zip skipped:', e.message); }
+
 if (/workers\.dev/.test(SITE)) writeFileSync(join(DIST, 'robots.txt'), 'User-agent: *\nDisallow: /\n');   // test address: keep it out of Google until lootwyn.gg is live
 else writeFileSync(join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /cart/\nDisallow: /orders/\nDisallow: /wallet/\nDisallow: /claim/\n\nSitemap: ${SITE}/sitemap.xml\n`);
 log(`sitemap.xml with ${urls.length} addresses for ${SITE}`);

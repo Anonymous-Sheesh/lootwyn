@@ -71,7 +71,7 @@ const newId = () => 'LW-' + tok(4).toUpperCase().replace(/(.{4})/, '$1-');
 // the bot (online, enabled, free) that holds every item of the order, least busy first
 async function pickBot(env, order) {
   const want = tradesFor(items(order)).slice(noteOf(order).td || 0).flat();
-  const bots = (await env.DB.prepare(`SELECT * FROM bots WHERE enabled=1 AND state='online' AND current_order IS NULL AND last_seen>? ORDER BY delivered ASC`).bind(now() - BOT_OFFLINE_MS).all()).results;
+  const bots = (await env.DB.prepare(`SELECT * FROM bots WHERE enabled=1 AND owner_id IS NULL AND state='online' AND current_order IS NULL AND last_seen>? ORDER BY delivered ASC`).bind(now() - BOT_OFFLINE_MS).all()).results;
   for (const b of bots) {
     const st = (await env.DB.prepare('SELECT item,qty FROM bot_stock WHERE bot_id=?').bind(b.id).all()).results;
     const has = Object.fromEntries(st.map(s => [s.item, s.qty]));
@@ -224,6 +224,83 @@ export async function delivery(req, env, url, ctx, me, limited) {
     return json({ orders: r.map(o => ({ id: o.id, status: o.status, items: items(o), total: o.total, created: o.created, email: o.email })) });
   }
 
+  // ---------- sellers: their accounts, stock with prices, delivery mode, going live ----------
+  if (path.startsWith('/api/seller/')) {
+    const u = await me(req, env);
+    if (!u) return json({ error: 'Sign in first.' }, 401);
+    if (u.role !== 'seller' && u.role !== 'admin') return json({ error: 'Your seller application hasn’t been approved yet.' }, 403);
+    if (req.method === 'POST') { const origin = req.headers.get('origin'); if (origin && new URL(origin).host !== url.host) return json({ error: 'Bad origin' }, 403); }
+    const prof = async () => (await env.DB.prepare('SELECT * FROM seller_profile WHERE user_id=?').bind(u.id).first()) || { mode: 'manual', live: 0, step: 1 };
+    if (path === '/api/seller/me') {
+      const [p, acc, st] = [await prof(), (await env.DB.prepare('SELECT * FROM seller_accounts WHERE user_id=? ORDER BY created').bind(u.id).all()).results, (await env.DB.prepare('SELECT account,item,name,qty,price FROM seller_stock WHERE user_id=? ORDER BY name').bind(u.id).all()).results];
+      const bots = (await env.DB.prepare('SELECT id,label,roblox_user,roblox_id,last_seen,current_order,delivered,failed,enabled FROM bots WHERE owner_id=?').bind(u.id).all()).results.map(b => ({ ...b, online: now() - (b.last_seen || 0) < BOT_OFFLINE_MS }));
+      const app = await env.DB.prepare('SELECT shop_name FROM seller_apps WHERE user_id=?').bind(u.id).first();
+      return json({ profile: p, accounts: acc, stock: st, bots, shop: app ? app.shop_name : u.name, orders: [], earnings: { total: 0, pending: 0 } });
+    }
+    if (path === '/api/seller/profile') {
+      const p = await prof(), mode = ['manual', 'bot'].includes(body.mode) ? body.mode : p.mode, step = Math.max(1, Math.min(4, Math.floor(+body.step) || p.step));
+      let live = body.live === undefined ? p.live : (body.live ? 1 : 0);
+      if (live) {
+        const n = (await env.DB.prepare('SELECT COUNT(*) n FROM seller_stock WHERE user_id=? AND qty>0 AND price>0').bind(u.id).first()).n;
+        if (!n) return json({ error: 'Add at least one item with a price before going live.' }, 400);
+      }
+      await env.DB.prepare('INSERT INTO seller_profile(user_id,mode,live,step,updated) VALUES(?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET mode=excluded.mode,live=excluded.live,step=excluded.step,updated=excluded.updated').bind(u.id, mode, live, step, now()).run();
+      return json({ ok: true });
+    }
+    if (path === '/api/seller/account') {
+      const name = cleanUser(body.robloxUser);
+      if (body.action === 'remove') {
+        const a = await env.DB.prepare('SELECT * FROM seller_accounts WHERE user_id=? AND roblox_user=?').bind(u.id, name).first();
+        if (!a) return json({ error: 'No such account' }, 404);
+        const st = [env.DB.prepare('DELETE FROM seller_stock WHERE user_id=? AND account=?').bind(u.id, name), env.DB.prepare('DELETE FROM seller_accounts WHERE user_id=? AND roblox_user=?').bind(u.id, name)];
+        if (a.bot_id) st.push(env.DB.prepare('DELETE FROM bot_stock WHERE bot_id=?').bind(a.bot_id), env.DB.prepare('DELETE FROM bots WHERE id=? AND owner_id=? AND current_order IS NULL').bind(a.bot_id, u.id));
+        await env.DB.batch(st); return json({ ok: true });
+      }
+      if (!okUser(name)) return json({ error: 'Roblox usernames are 3–32 letters, numbers or underscores (not the display name).' }, 400);
+      const n = (await env.DB.prepare('SELECT COUNT(*) n FROM seller_accounts WHERE user_id=?').bind(u.id).first()).n;
+      if (n >= 10) return json({ error: 'You can add up to 10 accounts.' }, 400);
+      const ru = await robloxUser(name);
+      if (!ru) return json({ error: `Roblox has no account called “${name}”. Check the spelling.` }, 400);
+      const real = ru.name || name;
+      await env.DB.prepare('INSERT OR IGNORE INTO seller_accounts(user_id,roblox_user,roblox_id,created) VALUES(?,?,?,?)').bind(u.id, real, ru.id || null, now()).run();
+      return json({ ok: true, account: { roblox_user: real, roblox_id: ru.id || null } });
+    }
+    if (path === '/api/seller/stock') {
+      const a = await env.DB.prepare('SELECT * FROM seller_accounts WHERE user_id=? AND roblox_user=?').bind(u.id, String(body.account || '')).first();
+      if (!a) return json({ error: 'Pick one of your accounts first.' }, 400);
+      const k = String(body.k || '').slice(0, 80), q = Math.max(0, Math.min(9999, Math.floor(+body.q || 0))), pr = body.price == null || body.price === '' ? null : Math.round(Math.max(0, Math.min(100000, +body.price)) * 100) / 100;
+      if (!/^mm2-[a-z0-9-]+$/.test(k)) return json({ error: 'Pick an MM2 item.' }, 400);
+      if (q === 0) await env.DB.prepare('DELETE FROM seller_stock WHERE user_id=? AND account=? AND item=?').bind(u.id, a.roblox_user, k).run();
+      else await env.DB.prepare('INSERT INTO seller_stock(user_id,account,item,name,qty,price,updated) VALUES(?,?,?,?,?,?,?) ON CONFLICT(user_id,account,item) DO UPDATE SET qty=excluded.qty,price=COALESCE(excluded.price,seller_stock.price),name=excluded.name,updated=excluded.updated').bind(u.id, a.roblox_user, k, String(body.n || k).slice(0, 80), q, pr, now()).run();
+      if (a.bot_id) {   // a bot account: keep what the delivery queue sees in step
+        if (q === 0) await env.DB.prepare('DELETE FROM bot_stock WHERE bot_id=? AND item=?').bind(a.bot_id, k).run();
+        else await env.DB.prepare('INSERT INTO bot_stock(bot_id,item,name,qty) VALUES(?,?,?,?) ON CONFLICT(bot_id,item) DO UPDATE SET qty=excluded.qty').bind(a.bot_id, k, String(body.n || k).slice(0, 80), q).run();
+      }
+      return json({ ok: true });
+    }
+    if (path === '/api/seller/price') {     // one price for an item across all the seller's accounts
+      const k = String(body.k || ''), pr = Math.round(Math.max(0, Math.min(100000, +body.price || 0)) * 100) / 100;
+      await env.DB.prepare('UPDATE seller_stock SET price=?,updated=? WHERE user_id=? AND item=?').bind(pr || null, now(), u.id, k).run();
+      return json({ ok: true });
+    }
+    if (path === '/api/seller/bot') {        // turn one of the seller's accounts into a delivery bot (they run bot/ on their own PC)
+      const a = await env.DB.prepare('SELECT * FROM seller_accounts WHERE user_id=? AND roblox_user=?').bind(u.id, String(body.account || '')).first();
+      if (!a) return json({ error: 'Pick one of your accounts.' }, 400);
+      const t = tok(32);
+      if (a.bot_id && await env.DB.prepare('SELECT id FROM bots WHERE id=?').bind(a.bot_id).first()) {
+        await env.DB.prepare('UPDATE bots SET token_hash=? WHERE id=? AND owner_id=?').bind(await sha(t), a.bot_id, u.id).run();
+      } else {
+        const id = 'b_' + tok(5);
+        await env.DB.prepare('INSERT INTO bots(id,label,roblox_user,roblox_id,token_hash,state,created,owner_id) VALUES(?,?,?,?,?,?,?,?)').bind(id, a.roblox_user.slice(0, 24), a.roblox_user, a.roblox_id, await sha(t), 'offline', now(), u.id).run();
+        await env.DB.prepare('UPDATE seller_accounts SET bot_id=? WHERE user_id=? AND roblox_user=?').bind(id, u.id, a.roblox_user).run();
+        const st = (await env.DB.prepare('SELECT item,name,qty FROM seller_stock WHERE user_id=? AND account=?').bind(u.id, a.roblox_user).all()).results;
+        for (const x of st) await env.DB.prepare('INSERT OR REPLACE INTO bot_stock(bot_id,item,name,qty) VALUES(?,?,?,?)').bind(id, x.item, x.name, x.qty).run();
+      }
+      return json({ ok: true, token: t });
+    }
+    return json({ error: 'Not found' }, 404);
+  }
+
   // ---------- admin ----------
   if (path.startsWith('/api/admin/')) {
     const u = await me(req, env);
@@ -234,7 +311,7 @@ export async function delivery(req, env, url, ctx, me, limited) {
       await dispatch(env);
       const [orders, bots, stock, log] = await Promise.all([
         env.DB.prepare('SELECT * FROM orders ORDER BY CASE WHEN status IN (\'retry_required\',\'queued\',\'bot_assigned\',\'connecting\',\'trading\',\'paid\') THEN 0 ELSE 1 END, created DESC LIMIT 200').all(),
-        env.DB.prepare('SELECT id,label,roblox_user,roblox_id,state,current_order,server_link,last_seen,delivered,failed,enabled,created,test FROM bots ORDER BY test, created').all(),
+        env.DB.prepare('SELECT id,label,roblox_user,roblox_id,state,current_order,server_link,last_seen,delivered,failed,enabled,created,test,owner_id FROM bots ORDER BY test, owner_id IS NOT NULL, created').all(),
         env.DB.prepare('SELECT * FROM bot_stock ORDER BY bot_id,name').all(),
         env.DB.prepare('SELECT * FROM bot_log ORDER BY t DESC LIMIT 150').all(),
       ]);

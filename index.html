@@ -443,6 +443,68 @@ body.adm #admBtn{display:none}
 @media(max-width:640px){.igrid.six{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-sub{font-size:15.5px}}
 
 #gTabs[hidden]{display:none}
+
+/* account menu */
+#signin[hidden],.acct[hidden],.acctm[hidden]{display:none!important}
+#admBtn{display:inline-flex;align-items:center;gap:6px}
+.acct{position:relative}
+.acctb{display:flex;align-items:center;gap:8px;height:40px;padding:0 10px 0 4px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-weight:600;font-size:14px;max-width:200px}
+.acctb:hover{border-color:var(--blue)}.acctb[aria-expanded="true"]{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.acctb:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.acctn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.acctb .chev{flex:none;color:var(--mute);transition:transform .15s}.acctb[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.av{width:32px;height:32px;border-radius:50%;background:#5b2fb3;color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}.av.big{width:44px;height:44px;font-size:18px}
+.acctm{position:absolute;right:0;top:calc(100% + 8px);width:290px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 44px -12px rgb(20 10 50/.28);z-index:80;overflow:hidden}
+.amh{display:flex;gap:12px;align-items:center;padding:16px}.amh>div{flex:1;min-width:0;display:grid}.amh b{font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.amh span{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.role{font-style:normal;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:3px 8px;border-radius:99px;background:var(--soft);color:var(--mute);align-self:flex-start}.role.admin{background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue)}.role.seller{background:color-mix(in srgb,var(--save) 14%,transparent);color:var(--save)}
+.amg{border-top:1px solid var(--line);padding:6px}
+.ami{display:flex;gap:12px;align-items:center;width:100%;padding:10px 12px;border-radius:8px;color:var(--ink);font:inherit;font-size:14.5px;font-weight:500;background:none;border:0;cursor:pointer;text-align:left;text-decoration:none}
+.ami svg{color:var(--mute);flex:none}.ami:hover,.ami:focus-visible{background:var(--soft);text-decoration:none;outline:none}.ami:hover svg{color:var(--ink)}
+.ami.out,.ami.out svg{color:var(--warn)}
+.amsure{padding:8px 10px 10px;display:grid;gap:10px}.amsure b{font-size:14.5px}.amsure div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.amsure .btn{height:38px}
+@media(max-width:640px){.acctn,.acctb .chev{display:none}.acctb{padding:0 3px;border:0}.acctm{position:fixed;left:10px;right:10px;width:auto;top:62px}}
+
+/* seller dashboard */
+.slempty{text-align:center;max-width:520px;margin:40px auto}.slempty .big{font-size:44px}.slempty.sm{margin:20px auto}
+.slhead{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}.slhead>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.slhead h1{margin:0}
+.pill{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--soft);color:var(--mute)}.pill.on{background:color-mix(in srgb,var(--save) 15%,transparent);color:var(--save)}
+.slsteps{list-style:none;padding:0;margin:0 0 16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.slsteps li{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.slsteps li>span{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;border:2px solid var(--line);color:var(--mute)}
+.slsteps li.done>span{background:var(--save);border-color:var(--save);color:#fff}.slsteps li.now{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}.slsteps li.now>span{border-color:var(--blue);color:var(--blue)}
+.slsteps b{display:block;font-size:14.5px}.slsteps em{font-style:normal;font-size:12.5px;color:var(--mute)}
+.slgo{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:color-mix(in srgb,var(--save) 10%,var(--card));border:1.5px solid var(--save);border-radius:12px;padding:14px 16px;margin-bottom:16px}.slgo>div{display:grid}.slgo span{color:var(--mute);font-size:14px}
+.sltabs{border-bottom:1px solid var(--line);margin-bottom:16px}
+.slaccs{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin-bottom:6px}
+.slacc{display:flex;gap:10px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px 14px 8px 8px;cursor:pointer;font:inherit;color:var(--ink);text-align:left}
+.slacc img{width:44px;height:44px;border-radius:50%;background:var(--soft)}.slacc>div{display:grid}.slacc b{font-size:14.5px}.slacc span{font-size:12.5px;color:var(--mute)}
+.slacc.on{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.sladd{display:flex;gap:8px;align-items:center}.sladd input{height:44px;border:1px dashed var(--line);border-radius:12px;padding:0 12px;background:var(--card);color:var(--ink);font:inherit;min-width:220px}.sladd .btn{height:44px}
+.slh{font-size:18px;margin:22px 0 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.slh .mute{font-size:14px;font-weight:500}
+.linkbtn{margin-left:auto;background:none;border:0;color:var(--mute);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline}
+.slhint{background:var(--soft);border-radius:10px;padding:12px 14px;font-size:14.5px;margin:10px 0}
+.slgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.slit{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:8px;justify-items:center;text-align:center}
+.slit img,.slit .ph{width:96px;height:96px;object-fit:contain;border-radius:10px;background:var(--soft)}.slit b{font-size:14.5px}
+.qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:99px;overflow:hidden}.qty button{width:36px;height:34px;border:0;background:var(--soft);color:var(--ink);font-size:18px;cursor:pointer}.qty button:hover{background:var(--line)}.qty span{min-width:40px;font-weight:800;font-size:16px}
+.slprice{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;padding-left:10px;background:var(--card);width:100%;max-width:140px}.slprice span{color:var(--mute)}.slprice input{border:0;background:none;height:36px;width:100%;padding:0 8px;font:inherit;font-weight:700;color:var(--ink);outline:none}
+.slprice:focus-within{border-color:var(--blue)}
+.slmk{font-size:12px;color:var(--mute);line-height:1.4}.slmk em{font-style:normal;color:var(--save);font-weight:700}
+.slsearch{width:100%;max-width:420px;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);color:var(--ink);font:inherit;margin-bottom:12px}
+.slpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.slpk{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:4px;justify-items:center;text-align:center;cursor:pointer;font:inherit;color:var(--ink)}
+.slpk:hover{border-color:var(--blue)}.slpk img,.slpk .ph{width:72px;height:72px;object-fit:contain;border-radius:8px;background:var(--soft)}.slpk b{font-size:13.5px}.slpk span{font-size:12px;color:var(--mute)}
+.slpk.have{border-color:var(--save)}.slpk.have span{color:var(--save);font-weight:700}
+.slk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.slk div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center}.slk b{display:block;font-size:26px}.slk span{color:var(--mute);font-size:13.5px}
+.slmode{display:grid;grid-template-columns:1fr 1fr;gap:12px}.slmode button{text-align:left;display:grid;gap:6px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:18px;cursor:pointer;font:inherit;color:var(--ink)}
+.slmode button[aria-pressed="true"]{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}.slmode .big{font-size:30px}.slmode b{font-size:17px}.slmode span:last-child{color:var(--mute);font-size:14px}
+.slbots{display:grid;gap:10px}.slbot{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}.slbot img{width:44px;height:44px;border-radius:50%;background:var(--soft)}.slbot>div{flex:1;display:grid}.slbot span{font-size:13px;color:var(--mute)}
+.slkey{border:1.5px dashed var(--blue);border-radius:12px;padding:14px;margin-top:12px;display:grid;gap:10px}.slkey ol{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px}
+@media(max-width:800px){.slsteps{grid-template-columns:1fr 1fr}.slmode,.slk{grid-template-columns:1fr}.sladd{width:100%}.sladd input{flex:1;min-width:0}}
+@media(max-width:480px){.slgrid{grid-template-columns:1fr 1fr}.slit img,.slit .ph{width:72px;height:72px}}
+
+.wrap.sec{padding-left:16px;padding-right:16px}
+.slgo .btn{width:auto;flex:none;padding:0 28px}
+.curb{white-space:nowrap}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("lw_theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 </head>
@@ -461,7 +523,9 @@ body.adm #admBtn{display:none}
           <div class="atabs" id="atabs"><button data-t="all" class="on">All</button><button data-t="buy">Buying</button><button data-t="sell">Selling</button></div>
           <div class="alist" id="alist"></div><div class="afoot"><a href="#" id="aread">Mark all as read</a><a href="#orders">All orders</a></div></div></div>
       <a class="cartb" href="#cart" aria-label="Cart"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="20.5" r="1.3"/><circle cx="18" cy="20.5" r="1.3"/><path d="M2 3h2.2l2.5 11.6a2 2 0 0 0 2 1.6h9.4a2 2 0 0 0 1.95-1.55L21.6 7H5.3"/></svg><i id="cc">0</i></a>
-      <a class="btn sec" id="admBtn" href="#admin" hidden>Admin</a><button class="btn" id="signin">Sign in</button>
+      <a class="btn sec" id="admBtn" href="#admin" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg>Admin</a><button class="btn" id="signin">Sign in</button>
+      <div class="acct" id="acct" hidden><button type="button" class="acctb" id="acctB" aria-haspopup="menu" aria-expanded="false" aria-controls="acctM"><span class="av" id="acctAv"></span><span class="acctn" id="acctN"></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="acctm" id="acctM" role="menu" hidden></div></div>
     </nav>
   </div>
   <div class="gbar"><div class="wrap" id="gbar"></div></div>
@@ -592,6 +656,7 @@ body.adm #admBtn{display:none}
   <p class="proto">Prototype: orders, chat and activity are stored in this browser. The other side's replies are simulated.</p>
 </div></div>
 <div class="view" id="v-claim"><div class="wrap sec"><div id="clBody"></div></div></div>
+<div class="view" id="v-seller"><div class="wrap sec"><div id="slBody"></div></div></div>
 <div class="view" id="v-admin"><div class="wrap sec"><div id="admBody"></div></div></div>
 <div class="view" id="v-delivery"><div class="wrap sec"><div id="dvBody"></div></div></div>
 <div class="view" id="v-order"><div class="wrap" id="ordBody"></div></div>
@@ -1420,7 +1485,7 @@ $('#q').placeholder='Search games and items   ( / )';
 /* accounts: the live site keeps them on Cloudflare (email + password now; Discord and Google next) */
 let ME=null,AUTHMODE='in',ME_KNOWN=false;
 const api=(path,body)=>fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.error||'Something went wrong'),{code:d.code});return d});
-function drawMe(){const b=$('#signin');if(!b)return;if(ME_KNOWN&&PATHMODE){const want=!!(ME&&ME.role==='admin');if(want!==STAFF_VIEW){let ok=false;try{if(want)localStorage.setItem('lw_staff','1');else localStorage.removeItem('lw_staff');ok=(localStorage.getItem('lw_staff')==='1')===want}catch(e){}if(ok){location.reload();return}}}{const was=document.body.classList.contains('staff'),now=!!(ME&&ME.role==='admin');document.body.classList.toggle('staff',now);if(was!==now&&curRoute()!=='admin')setTimeout(route,0)}const ab=$('#admBtn');if(ab)ab.hidden=!(ME&&ME.role==='admin');if(curRoute()==='admin')renderAdmin();drawAdmBar();if(ME){b.textContent=ME.name;b.classList.add('sec');b.title='Signed in as '+ME.email+' · click to sign out'}else{b.textContent='Sign in';b.classList.remove('sec');b.title=''}if(curRoute()==='sell')renderBecome()}
+function drawMe(){const b=$('#signin');if(!b)return;if(ME_KNOWN&&PATHMODE){const want=!!(ME&&ME.role==='admin');if(want!==STAFF_VIEW){let ok=false;try{if(want)localStorage.setItem('lw_staff','1');else localStorage.removeItem('lw_staff');ok=(localStorage.getItem('lw_staff')==='1')===want}catch(e){}if(ok){location.reload();return}}}{const was=document.body.classList.contains('staff'),now=!!(ME&&ME.role==='admin');document.body.classList.toggle('staff',now);if(was!==now&&curRoute()!=='admin')setTimeout(route,0)}const ab=$('#admBtn');if(ab)ab.hidden=!(ME&&ME.role==='admin');if(curRoute()==='admin')renderAdmin();drawAdmBar();b.hidden=!!ME;$('#acct').hidden=!ME;if(ME){$('#acctAv').textContent=(ME.name||'?').trim().charAt(0).toUpperCase();$('#acctN').textContent=ME.name}else closeAcct();if(curRoute()==='sell')renderBecome();if(curRoute()==='seller')renderSeller()}
 function openAuth(mode){if(!PATHMODE){toast('Accounts open on the live site (lootwyn.ibaddie.workers.dev).');return}AUTHMODE=mode||'in';const up=AUTHMODE==='up';
   $('#authT').textContent=up?'Create your account':'Welcome back';$('#authS').textContent=up?'Free, takes 20 seconds. You can buy right away and apply to sell.':'Sign in to buy, chat with sellers and track orders.';
   $('#authNameL').hidden=!up;$('#authLegal').hidden=!up;$('#authGo').textContent=up?'Create account':'Sign in';$('#authPw').autocomplete=up?'new-password':'current-password';
@@ -1438,8 +1503,25 @@ $('#authF').onsubmit=async e=>{e.preventDefault();const up=AUTHMODE==='up',btn=$
   if(up&&$('#authPw').value!==$('#authPw2').value){$('#authErr').textContent=$('#authPw2').value?'The two passwords don’t match.':'Type your password a second time to make sure it’s right.';$('#authErr').hidden=false;$('#authPw2').focus();return}btn.disabled=true;
   try{const d=await api(up?'/api/auth/signup':'/api/auth/login',{email:$('#authEmail').value,password:$('#authPw').value,name:$('#authName').value});ME=d.user;closeAuth();drawMe();if(curRoute()==='delivery')renderDelivery();toast(up?`Welcome to Lootwyn, ${ME.name}!`:`Signed in as ${ME.name}`)}
   catch(er){const E=$('#authErr');if(!up&&er.code==='no_account'){E.innerHTML=`There’s no Lootwyn account with that email yet. <a href="#" id="authMake">Create it now</a>`;E.hidden=false;$('#authMake').onclick=ev=>{ev.preventDefault();openAuth('up');pwSync();$('#authPw2').focus()}}else{E.textContent=er.message;E.hidden=false}}finally{btn.disabled=false}};
-$('#signin').onclick=async()=>{if(!ME)return openAuth('in');if(confirmOut()){await api('/api/auth/logout',{}).catch(()=>{});ME=null;drawMe();toast('Signed out')}};
-function confirmOut(){const b=$('#signin');if(b.dataset.sure){delete b.dataset.sure;return true}b.dataset.sure='1';b.textContent='Sign out?';setTimeout(()=>{delete b.dataset.sure;drawMe()},2500);return false}
+$('#signin').onclick=()=>openAuth('in');
+/* account menu: everything about "me" in one place; logging out only from its own item, with a confirm */
+const AICO={orders:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>',msg:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',claim:'<path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',sell:'<path d="M3 9l1-5h16l1 5M3 9v11h18V9M3 9h18M9 13h6"/>',admin:'<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'};
+const aico=k=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AICO[k]}</svg>`;
+function drawAcctMenu(sure){const M=$('#acctM');if(!ME)return;const seller=ME.role==='seller'||ME.role==='admin',role={admin:'Admin',seller:'Seller',buyer:'Buyer'}[ME.role]||'';
+  const it=(href,k,t)=>`<a role="menuitem" href="${href}" class="ami">${aico(k)}<span>${t}</span></a>`;
+  M.innerHTML=`<div class="amh"><span class="av big">${esc((ME.name||'?').charAt(0).toUpperCase())}</span><div><b>${esc(ME.name)}</b><span>${esc(ME.email)}</span></div>${role?`<em class="role ${ME.role}">${role}</em>`:''}</div>
+    <div class="amg">${it('#orders','orders','My orders')}${it('#messages','msg','Messages')}${it('#claim','claim','Claim an order')}${seller&&typeof renderSeller==='function'?it('#seller','sell','Seller dashboard'):it('#sell','sell','Become a seller')}${ME.role==='admin'?it('#admin','admin','Admin'):''}</div>
+    <div class="amg">${sure?`<div class="amsure"><b>Log out of Lootwyn?</b><div><button type="button" class="btn" id="amYes">Log out</button><button type="button" class="btn sec" id="amNo">Stay</button></div></div>`:`<button type="button" role="menuitem" class="ami out" id="amOut">${aico('out')}<span>Log out</span></button>`}</div>`;
+  M.querySelectorAll('a.ami').forEach(a=>a.addEventListener('click',()=>closeAcct()));
+  const o=$('#amOut');if(o)o.onclick=e=>{e.stopPropagation();drawAcctMenu(true);$('#amYes').focus()};
+  const n=$('#amNo');if(n)n.onclick=e=>{e.stopPropagation();drawAcctMenu(false);$('#amOut').focus()};
+  const y=$('#amYes');if(y)y.onclick=async e=>{e.stopPropagation();y.disabled=true;await api('/api/auth/logout',{}).catch(()=>{});closeAcct();ME=null;drawMe();toast('You’re logged out')}}
+function openAcct(){drawAcctMenu(false);$('#acctM').hidden=false;$('#acctB').setAttribute('aria-expanded','true');const f=$('#acctM .ami');f&&f.focus()}
+function closeAcct(){const m=$('#acctM');if(!m||m.hidden)return;m.hidden=true;$('#acctB').setAttribute('aria-expanded','false')}
+$('#acctB').onclick=e=>{e.stopPropagation();$('#acctM').hidden?openAcct():closeAcct()};
+document.addEventListener('click',e=>{if(!e.target.closest('#acct'))closeAcct()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#acctM').hidden){closeAcct();$('#acctB').focus()}
+  if(!$('#acctM').hidden&&(e.key==='ArrowDown'||e.key==='ArrowUp')){const l=[...$$('#acctM .ami,#acctM .amsure button')],i=l.indexOf(document.activeElement);e.preventDefault();(l[(i+(e.key==='ArrowDown'?1:l.length-1))%l.length]||l[0]).focus()}});
 // Google / Discord sign-in: buttons switch on once the keys are set on the server
 if(PATHMODE){fetch('/api/auth/providers').then(r=>r.ok?r.json():{}).then(pv=>{$$('[data-oauth]').forEach(b=>{const on=!!pv[b.dataset.oauth];b.disabled=!on;b.title=on?'':'Coming soon';const sm=b.querySelector('.soon');if(sm)sm.hidden=on;
     b.onclick=()=>{b.disabled=true;location.href=`/api/auth/oauth/${b.dataset.oauth}/start?back=${encodeURIComponent(location.pathname)}`}})}).catch(()=>{});
@@ -1451,6 +1533,7 @@ function renderBecome(){const el=$('#becomeSeller');if(!el)return;
   const games=Object.entries(G).map(([k,g])=>`<label class="chk2"><input type="checkbox" value="${k}"> ${esc(g.n)}</label>`).join('');
   if(!ME){el.innerHTML=`<div class="become"><div><b>Become a seller</b><p class="mute">Create a free account, tell us what you sell, and start listing once you're approved (usually within 24 hours). Fees from 2.5%, paid out after each delivery.</p></div><div class="bctas"><button class="btn big" id="bcUp">Create a seller account</button><button class="btn sec big" id="bcIn">I already have an account</button></div></div>`;
     $('#bcUp').onclick=()=>openAuth('up');$('#bcIn').onclick=()=>openAuth('in');return}
+  if(ME.role==='seller'||ME.role==='admin'){el.innerHTML=`<div class="become"><div><b>You’re a Lootwyn seller</b><p class="mute">Add your items, set your prices and choose how you deliver — all from your dashboard.</p></div><div class="bctas"><a class="btn big" href="#seller">Open my seller dashboard</a></div></div>`;return}
   const sl=ME.seller;
   if(sl&&sl.status==='pending'){el.innerHTML=`<div class="become ok"><div><b>Application received: ${esc(sl.shop)}</b><p class="mute">We're reviewing it now and usually reply within 24 hours. You'll see the answer here and in Activity.</p></div></div>`;return}
   if(sl&&sl.status==='approved'){el.innerHTML=`<div class="become ok"><div><b>You're a Lootwyn seller: ${esc(sl.shop)}</b><p class="mute">Listing tools are being switched on next. Your orders and chats are in Messages.</p></div><a class="btn big" href="#messages">Open Messages</a></div>`;return}
@@ -1641,7 +1724,7 @@ function deskStep(b,o){const tr=tradesOf(o.items),n=noteJ(o),td=Math.min(n.td||0
   if(!sent)return {n:2,title:`Send ${who} a trade${of}`,body:`<p>In MM2, trade <b>${who}</b> and put in exactly:</p><div class="dk-items">${tr[k].map(bigItem).join('')}</div>`,go:['trading','I sent the trade'],t:k+1};
   return {n:3,title:`Did ${who} accept${of}?`,body:`<p>Wait for them to accept, then accept on your side.</p><div class="dk-items dim">${tr[k].map(bigItem).join('')}</div>`,go:[last?'delivered':'trade_done',last?'Yes — done ✓':'Yes — next trade'],t:k+1}}
 function admDesk(){const d=ADM.d;if(!d)return'<p class="mute">Loading…</p>';
-  const bots=d.bots.filter(b=>b.enabled),busy=bots.filter(b=>b.current_order),idle=bots.filter(b=>!b.current_order);
+  const bots=d.bots.filter(b=>b.enabled&&!b.owner_id),busy=bots.filter(b=>b.current_order),idle=bots.filter(b=>!b.current_order);
   const waiting=d.orders.filter(o=>o.status==='queued'||o.status==='retry_required');
   const job=b=>{const o=d.orders.find(x=>x.id===b.current_order);if(!o)return'';const s=deskStep(b,o);
     return `<div class="dk"><div class="dk-top">${avatar(ridOf(o))}<div><div class="dk-who">${esc(o.roblox_user||'')}</div><div class="mute">${esc(o.id)} · bot ${esc(b.label)}${o.test?' · <span class="st w">test</span>':''}</div></div><ol class="dk-dots">${[1,2,3].map(i=>`<li class="${i<s.n?'done':i===s.n?'now':''}"></li>`).join('')}</ol></div>
@@ -1714,12 +1797,75 @@ function bindSite(){const prev=()=>{$('#bnPrev').innerHTML=bannerHTML({on:true,t
 function drawBanner(b){let el=$('#lwBanner');if(!el){el=document.createElement('div');el.id='lwBanner';document.querySelector('header').after(el)}el.innerHTML=bannerHTML(b)}
 // everyone: the announcement bar + the House rules saved by an admin
 if(PATHMODE)fetch('/api/settings').then(r=>r.ok?r.json():{}).then(s=>{ADM.set=s||{};drawBanner(ADM.set.banner);if(ADM.set.pricing){PR=Object.assign({},PRDEF,ADM.set.pricing);if(PFEED){applyPrices(PFEED);if(/^(p-|g-|home|pricing)/.test(curRoute()))route()}}}).catch(()=>{});
+/* ---------- seller dashboard: accounts, stock with pictures, prices vs the market, delivery, go live ---------- */
+const SL={d:null,err:'',tab:'stock',q:'',pick:null,acc:'',tok:null,busy:false};
+const slItem=k=>ITEMS.find(i=>i.k===k);
+const slPic=k=>{const s=IMG('p:'+k);return s?`<img src="${s}" alt="" loading="lazy">`:'<span class="ph"></span>'};
+const rivalLow=it=>{const c=it&&it.cmp;if(!c||!c.comps||!c.comps.length)return null;return Math.min(...c.comps.map(x=>x[1]).filter(x=>x>0))};
+const suggest=it=>{const r=rivalLow(it);return r?Math.max(.01,Math.floor(r*.97*100)/100):null};   // 3% under the cheapest other site
+async function slLoad(){try{SL.d=await api('/api/seller/me');SL.err='';if(!SL.acc&&SL.d.accounts[0])SL.acc=SL.d.accounts[0].roblox_user}catch(e){SL.err=e.message}drawSeller()}
+async function slDo(path,body,ok){SL.busy=true;try{const r=await api(path,body);if(ok)toast(ok);return r}catch(e){toast(e.message);return null}finally{SL.busy=false;await slLoad()}}
+function renderSeller(){if(!PATHMODE){$('#slBody').innerHTML='<h1>Seller dashboard</h1><p class="mute">The seller dashboard runs on the live site.</p>';return}drawSeller();if(ME&&(ME.role==='seller'||ME.role==='admin'))slLoad()}
+function drawSeller(){const B=$('#slBody');if(!B)return;
+  if(!ME){B.innerHTML=`<div class="slempty"><h1>Seller dashboard</h1><p class="mute">Sign in with your seller account.</p><button class="btn big" id="slIn">Sign in</button></div>`;$('#slIn').onclick=()=>openAuth('in');return}
+  if(ME.role!=='seller'&&ME.role!=='admin'){B.innerHTML=`<div class="slempty"><h1>Seller dashboard</h1><p class="mute">This opens once your seller application is approved.</p><a class="btn big" href="#sell">Apply or check my application</a></div>`;return}
+  const d=SL.d;if(!d){B.innerHTML=`<div class="slempty"><p class="mute">${esc(SL.err||'Loading…')}</p></div>`;return}
+  const p=d.profile,acc=d.accounts,st=d.stock,priced=st.filter(x=>x.qty>0&&x.price>0),done=[acc.length>0,priced.length>0,!!p.mode&&(p.mode==='manual'||d.bots.length>0)];
+  const tabs=[['stock','My stock'],['orders','Orders'],['earnings','Earnings'],['delivery','Delivery']];
+  B.innerHTML=`<div class="slhead"><div><h1>${esc(d.shop)}</h1><span class="pill ${p.live?'on':''}">${p.live?'● Live':'Not live yet'}</span></div>
+    ${p.live?`<button class="btn sec" id="slPause">Pause my shop</button>`:''}</div>
+    ${p.live?'':`<ol class="slsteps">${[['Add your Roblox account','The account that holds your items.'],['Add your items','Pick them by picture, set how many and the price.'],['Choose how you deliver','Trade by hand, or let your bot do it.'],['Go live','Your items go on sale.']].map(([t,s],n)=>`<li class="${n<3&&done[n]?'done':n===done.indexOf(false)||(n===3&&done.every(Boolean))?'now':''}"><span>${n<3&&done[n]?'✓':n+1}</span><div><b>${t}</b><em>${s}</em></div></li>`).join('')}</ol>
+      ${done.every(Boolean)?`<div class="slgo"><div><b>Everything’s ready.</b><span>${priced.length} item${priced.length>1?'s':''} with a price, ${acc.length} account${acc.length>1?'s':''}, ${p.mode==='bot'?'bot delivery':'delivery by hand'}.</span></div><button class="btn big" id="slLive">Go live</button></div>`:''}`}
+    <nav class="tabs sltabs">${tabs.map(([k,n])=>`<a href="#seller" data-st="${k}" class="${SL.tab===k?'on':''}">${n}</a>`).join('')}</nav>
+    <div class="slp">${({stock:slStock,orders:slOrders,earnings:slEarn,delivery:slDeliv})[SL.tab]()}</div>`;
+  B.querySelectorAll('[data-st]').forEach(a=>a.onclick=e=>{e.preventDefault();SL.tab=a.dataset.st;drawSeller()});
+  const lv=$('#slLive');if(lv)lv.onclick=()=>slDo('/api/seller/profile',{live:1},'You’re live! Buyers will see your items as soon as checkout opens.');
+  const ps=$('#slPause');if(ps)ps.onclick=()=>{if(confirm('Pause your shop? Your items stop showing until you go live again.'))slDo('/api/seller/profile',{live:0},'Shop paused')};
+  ({stock:bindStock,orders:()=>{},earnings:()=>{},delivery:bindDeliv})[SL.tab]()}
+function accCardS(a){const b=SL.d.bots.find(x=>x.id===a.bot_id);return `<button type="button" class="slacc ${SL.acc===a.roblox_user?'on':''}" data-acc="${esc(a.roblox_user)}">${avatar(a.roblox_id)}<div><b>${esc(a.roblox_user)}</b><span>${SL.d.stock.filter(x=>x.account===a.roblox_user).reduce((s,x)=>s+x.qty,0)} items${b?` · bot ${b.online?'<i class="on-d y"></i>online':'offline'}`:''}</span></div></button>`}
+function slStock(){const d=SL.d,a=d.accounts.find(x=>x.roblox_user===SL.acc);
+  const accs=`<div class="slaccs">${d.accounts.map(accCardS).join('')}<form class="sladd" id="slAddAcc"><input id="slAccU" placeholder="${d.accounts.length?'Add another account':'Your Roblox username'}" maxlength="32" autocomplete="off" spellcheck="false"><button class="btn">${d.accounts.length?'Add':'Add account'}</button></form></div>`;
+  if(!a)return `<div class="slhint"><b>Start here:</b> type the Roblox username of the account that holds the items you’ll sell. We check it exists, and show its avatar so you know it’s right.</div>${accs}`;
+  const mine=d.stock.filter(x=>x.account===a.roblox_user);
+  const card=x=>{const it=slItem(x.item),r=rivalLow(it),sg=suggest(it);return `<div class="slit">${slPic(x.item)}<b>${esc(x.name)}</b>
+    <div class="qty"><button type="button" data-dq="${esc(x.item)}" data-v="-1" aria-label="One less">−</button><span>${x.qty}</span><button type="button" data-dq="${esc(x.item)}" data-v="1" aria-label="One more">+</button></div>
+    <label class="slprice"><span>$</span><input type="number" min="0" step="0.01" value="${x.price!=null?x.price:''}" placeholder="price" data-pr="${esc(x.item)}" aria-label="Price for ${esc(x.name)}"></label>
+    <div class="slmk">${r?`Cheapest elsewhere ${$f(r)}`:'No other site sells it'}${sg&&(!x.price||x.price>sg)?` · <a href="#" data-sg="${esc(x.item)}" data-v="${sg}">use ${$f(sg)}</a>`:''}${x.price&&r&&x.price<=r?' · <em>cheapest ✓</em>':''}</div></div>`};
+  const q=SL.q.trim().toLowerCase(),pool=ITEMS.filter(i=>i.g==='mm2'&&(!q||i.n.toLowerCase().includes(q))).sort((x,y)=>popScore(y)-popScore(x)).slice(0,q?36:18);
+  return `${accs}
+    <h2 class="slh">On ${esc(a.roblox_user)} <span class="mute">${mine.length?`${mine.reduce((s,x)=>s+x.qty,0)} items`:''}</span>${d.accounts.length?`<button type="button" class="linkbtn" id="slRmAcc">Remove this account</button>`:''}</h2>
+    ${mine.length?`<div class="slgrid">${mine.map(card).join('')}</div>`:`<div class="slhint">No items on this account yet. Tap the items you have below 👇</div>`}
+    <h2 class="slh">Add items</h2><input class="slsearch" id="slQ" type="search" placeholder="Search MM2 items, e.g. Harvester" value="${esc(SL.q)}">
+    <div class="slpick">${pool.map(i=>{const have=mine.find(x=>x.item===i.k);return `<button type="button" class="slpk ${have?'have':''}" data-add="${i.k}">${slPic(i.k)}<b>${esc(dispName(i.n))}</b><span>${have?`✓ ${have.qty} added`:esc(i.rar||'')}</span></button>`}).join('')||'<p class="mute">No item matches.</p>'}</div>`}
+function bindStock(){const d=SL.d;
+  $$('[data-acc]').forEach(b=>b.onclick=()=>{SL.acc=b.dataset.acc;drawSeller()});
+  $('#slAddAcc').onsubmit=async e=>{e.preventDefault();const v=$('#slAccU').value.trim();if(!v)return;const r=await slDo('/api/seller/account',{robloxUser:v},'Account added');if(r&&r.account)SL.acc=r.account.roblox_user,drawSeller()};
+  const rm=$('#slRmAcc');if(rm)rm.onclick=()=>{if(confirm(`Remove ${SL.acc} and its stock list from your shop?`)){const a=SL.acc;SL.acc='';slDo('/api/seller/account',{action:'remove',robloxUser:a},'Account removed')}};
+  const q=$('#slQ');if(q){q.oninput=()=>{SL.q=q.value;const pos=q.selectionStart;drawSeller();const n=$('#slQ');n.focus();n.setSelectionRange(pos,pos)}}
+  const row=k=>d.stock.find(x=>x.account===SL.acc&&x.item===k);
+  $$('[data-add]').forEach(b=>b.onclick=()=>{const it=slItem(b.dataset.add),x=row(it.k);slDo('/api/seller/stock',{account:SL.acc,k:it.k,n:it.n,q:(x?x.qty:0)+1,price:x?undefined:suggest(it)},`${dispName(it.n)} added`)});
+  $$('[data-dq]').forEach(b=>b.onclick=()=>{const x=row(b.dataset.dq);if(!x)return;const nq=x.qty+(+b.dataset.v);if(nq===0&&!confirm(`Remove ${x.name} from this account?`))return;x.qty=nq;slDo('/api/seller/stock',{account:SL.acc,k:x.item,n:x.name,q:nq})});
+  $$('[data-pr]').forEach(i=>i.onchange=()=>{const x=row(i.dataset.pr);slDo('/api/seller/stock',{account:SL.acc,k:x.item,n:x.name,q:x.qty,price:i.value},'Price saved')});
+  $$('[data-sg]').forEach(a=>a.onclick=e=>{e.preventDefault();const x=row(a.dataset.sg);slDo('/api/seller/stock',{account:SL.acc,k:x.item,n:x.name,q:x.qty,price:+a.dataset.v},'Price saved')})}
+function slOrders(){return `<div class="slempty sm"><div class="big">📦</div><h2>No orders yet</h2><p class="mute">When someone buys your items you’ll hear a ding and see a card here: the buyer’s Roblox name and avatar, big pictures of exactly what to give, and one <b>Mark as delivered</b> button.</p></div>`}
+function slEarn(){const e=SL.d.earnings;return `<div class="slk"><div><b>${$f(e.total)}</b><span>earned so far</span></div><div><b>${$f(e.pending)}</b><span>waiting (paid out after delivery)</span></div><div><b>${SL.d.stock.filter(x=>x.qty>0&&x.price>0).length}</b><span>items for sale</span></div></div><p class="mute" style="text-align:center;margin-top:16px">Your earnings appear here after each delivered order.</p>`}
+function slDeliv(){const p=SL.d.profile,d=SL.d;
+  return `<h2 class="slh">How do you want to deliver?</h2><div class="slmode">
+    <button type="button" data-mode="manual" aria-pressed="${p.mode==='manual'}"><span class="big">🤝</span><b>I trade by hand</b><span>You get a ding when someone buys. We show you exactly what to give and to whom. You trade in MM2 and press <i>Mark as delivered</i>.</span></button>
+    <button type="button" data-mode="bot" aria-pressed="${p.mode==='bot'}"><span class="big">🤖</span><b>My bot delivers</b><span>Run the Lootwyn bot program on your PC, logged in to your alt account. Orders go to it automatically and you just confirm each trade.</span></button></div>
+    ${p.mode==='bot'?`<h2 class="slh">Your bot accounts</h2>${d.accounts.length?`<div class="slbots">${d.accounts.map(a=>{const b=d.bots.find(x=>x.id===a.bot_id);return `<div class="slbot">${avatar(a.roblox_id)}<div><b>${esc(a.roblox_user)}</b><span>${b?(b.online?'<i class="on-d y"></i>Online — ready for orders':'<i class="on-d"></i>Offline — start the bot program'):'Not a bot yet'}</span></div><button class="btn ${b?'sec':''}" data-bot="${esc(a.roblox_user)}">${b?'New key':'Make it a bot'}</button></div>`}).join('')}</div>`:'<div class="slhint">Add a Roblox account in <b>My stock</b> first.</div>'}
+      ${SL.tok?`<div class="slkey"><b>Your bot key for ${esc(SL.tok.a)}</b> — copy it now, it’s only shown once.<div class="tokbox">${esc(SL.tok.t)}</div>
+        <ol><li><a href="/downloads/lootwyn-bot.zip" download>Download the Lootwyn bot</a>, unzip it, and install Node.js from nodejs.org (the LTS button).</li><li>In the folder, copy <code>bot.config.example.json</code> to <code>bot.config.json</code>, open it in Notepad, paste this key after <code>"token":</code> and your MM2 private-server link after <code>"serverLink":</code>.</li><li>Double-click <b>start.bat</b>. This page shows <i>Online</i> within 10 seconds.</li></ol><button class="btn sec" id="slTokX">I’ve saved it</button></div>`:''}`:''}
+    <p class="mute" style="margin-top:18px">We never ask for your Roblox password or cookies. Your account stays logged in on your own PC only.</p>`}
+function bindDeliv(){$$('[data-mode]').forEach(b=>b.onclick=()=>slDo('/api/seller/profile',{mode:b.dataset.mode},b.dataset.mode==='bot'?'Bot delivery chosen':'Delivery by hand chosen'));
+  $$('[data-bot]').forEach(b=>b.onclick=async()=>{const r=await slDo('/api/seller/bot',{account:b.dataset.bot});if(r&&r.token){SL.tok={a:b.dataset.bot,t:r.token};drawSeller()}});
+  const x=$('#slTokX');if(x)x.onclick=()=>{SL.tok=null;drawSeller()}}
 /* ---------- addresses: real paths on the live site (/mm2/harvester/), #routes inside the Claude preview ---------- */
 const slugify=n=>String(n).toLowerCase().replace(/['’.]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'item';
 let SLUG={},BYSLUG={};
 function buildSlugs(){SLUG={};BYSLUG={};const given=window.LW_SLUGS||{};
   ITEMS.forEach(it=>{let s=given[it.k];if(!s){const base=slugify(it.n);s=base;if(BYSLUG[it.g+'/'+s])s=base+'-'+slugify(it.rar||it.sub||'item');let i=2;while(BYSLUG[it.g+'/'+s])s=base+'-'+i++}SLUG[it.k]=s;BYSLUG[it.g+'/'+s]=it.k})}
-const FIXED={home:'/',messages:'/messages/',terms:'/terms/',privacy:'/privacy/',refunds:'/refunds/',cookies:'/cookies/',orders:'/orders/',cart:'/cart/',sell:'/sell/',support:'/support/',request:'/request-a-game/',wallet:'/wallet/',images:'/admin/images/',pricing:'/admin/pricing/',claim:'/claim/',delivery:'/admin/delivery/',admin:'/admin/'};
+const FIXED={home:'/',messages:'/messages/',terms:'/terms/',privacy:'/privacy/',refunds:'/refunds/',cookies:'/cookies/',orders:'/orders/',cart:'/cart/',sell:'/sell/',support:'/support/',request:'/request-a-game/',wallet:'/wallet/',images:'/admin/images/',pricing:'/admin/pricing/',claim:'/claim/',delivery:'/admin/delivery/',admin:'/admin/',seller:'/seller/'};
 function R2P(r){r=String(r).replace(/^#/,'');if(FIXED[r])return FIXED[r];let m;
   if(m=r.match(/^g-([a-z0-9]+)-([a-z]+)$/))return G[m[1]]&&m[2]!==G[m[1]].cats[0]?`/${m[1]}/${m[2]}/`:`/${m[1]}/`;
   if(m=r.match(/^p-(.+)$/)){const it=ITEMS.find(i=>i.k===m[1]);if(it){if(!SLUG[it.k])buildSlugs();return `/${it.g}/${SLUG[it.k]}/`}}
@@ -1762,13 +1908,13 @@ function metaFor(h){let m;const usd=n=>'$'+(+n).toFixed(2);
   if(m=h.match(/^g-([a-z0-9]+)-([a-z]+)$/)){const g=G[m[1]];if(g){const what={items:'Items',accounts:'Accounts',currency:'Money',giftcards:'Gift Cards'}[m[2]]||'';
     return [`Buy ${g.n} ${what} – Cheaper than Eldorado, Live Prices | Lootwyn`,`Buy ${g.n} ${what.toLowerCase()} at live prices checked against Eldorado, G2G and other shops every 15 minutes. Instant trade delivery and money-back protection.`,null]}}
   const fixed={home:['Lootwyn – Buy MM2 Items Cheaper Than Eldorado','Buy Murder Mystery 2 godlys, ancients, chromas and sets for less. Prices checked live against Eldorado, G2G and StarPets; delivered in game by our own bots.'],
-    cart:['Cart | Lootwyn','Your cart.'],claim:['Claim Your Order – Live Delivery Tracking | Lootwyn','Claim your Lootwyn order and watch our delivery bot trade your items in Murder Mystery 2, live.'],delivery:['Deliveries | Lootwyn','Staff only.'],admin:['Admin | Lootwyn','Staff only.'],sell:['Sell Game Items & Accounts – Low Fees | Lootwyn','Sell on Lootwyn with fees from 2.5% and payouts after delivery.'],support:['Support – Help From a Real Person | Lootwyn','Get help with an order from a real person, any time.'],
+    cart:['Cart | Lootwyn','Your cart.'],claim:['Claim Your Order – Live Delivery Tracking | Lootwyn','Claim your Lootwyn order and watch our delivery bot trade your items in Murder Mystery 2, live.'],delivery:['Deliveries | Lootwyn','Staff only.'],admin:['Admin | Lootwyn','Staff only.'],seller:['Seller dashboard | Lootwyn','Your Lootwyn shop.'],sell:['Sell Game Items & Accounts – Low Fees | Lootwyn','Sell on Lootwyn with fees from 2.5% and payouts after delivery.'],support:['Support – Help From a Real Person | Lootwyn','Get help with an order from a real person, any time.'],
     request:['Request a Game | Lootwyn','Ask us to add a game.'],messages:['Messages | Lootwyn','Your conversations with buyers and sellers.'],terms:['Terms of Service | Lootwyn','How buying and selling on Lootwyn works.'],privacy:['Privacy Policy | Lootwyn','What data Lootwyn collects and why.'],refunds:['Refunds and Buyer Protection | Lootwyn','When and how you get your money back on Lootwyn.'],cookies:['Cookies | Lootwyn','The one cookie Lootwyn uses.'],orders:['Your Orders | Lootwyn','Your purchases and sales.'],wallet:['Wallet | Lootwyn','Your balance and payouts.']};
   const f=fixed[h]||['Lootwyn','Lootwyn game item marketplace.'];return [f[0],f[1],h==='home'?{'@context':'https://schema.org','@type':'WebSite',name:'Lootwyn',url:SITE_URL+'/'}:null]}
 window.__LW={routes:()=>['home','terms','privacy','refunds','cookies',...Object.keys(G).flatMap(g=>G[g].cats.map(c=>`g-${g}-${c}`)),...ITEMS.map(i=>'p-'+i.k),...L.map(l=>'o-'+l.id),'sell','support','request','claim'],path:R2P,nav,ready:()=>!!PFEED};
 function route(){
   const h=curRoute();try{drawGbar()}catch(e){}{const [t,d,ld]=metaFor(h);setMeta(t,d,ld);
-   const rb=document.head.querySelector('meta[name="robots"]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'robots'}));rb.content=/^(cart|orders|messages|msg-|wallet|images|pricing|ord-|missing|claim|delivery|admin)/.test(h)?'noindex,follow':'index,follow'}$('#sug').style.display='none';
+   const rb=document.head.querySelector('meta[name="robots"]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'robots'}));rb.content=/^(cart|orders|messages|msg-|wallet|images|pricing|ord-|missing|claim|delivery|admin|seller)/.test(h)?'noindex,follow':'index,follow'}$('#sug').style.display='none';
   if(h!=='game')$$('#gbar a').forEach(a=>a.classList.remove('on'));
   let m;
   if(m=h.match(/^g-([a-z0-9]+)-([a-z]+)$/)){if(!G[m[1]])return show('home');const key=m[1]+m[2];if(key!==lastGame){F.q='';F.acc.clear();F.attr={};F.rar=new Set();F.sort='rec';lastGame=key}show('game');renderGame(m[1],G[m[1]].cats.includes(m[2])?m[2]:G[m[1]].cats[0]);return}
@@ -1777,7 +1923,7 @@ function route(){
   if(m=h.match(/^ord-(.+)$/)){show('order');renderOrder(m[1]);return}
   if(h==='messages'||(m=h.match(/^msg-(.+)$/))){show('messages');renderMessages(m&&m[1]);return}
   if(h==='missing'){show('offer');notFound();return}
-  const map={terms:()=>{},privacy:()=>{},refunds:()=>{},cookies:()=>{},orders:renderOrders,cart:renderCart,sell:()=>{calc();renderBecome()},request:renderReq,images:renderImages,pricing:renderPricing,claim:renderClaim,delivery:renderDelivery,admin:renderAdmin,support:()=>{},wallet:()=>{},home:renderHome};
+  const map={terms:()=>{},privacy:()=>{},refunds:()=>{},cookies:()=>{},orders:renderOrders,cart:renderCart,sell:()=>{calc();renderBecome()},request:renderReq,images:renderImages,pricing:renderPricing,claim:renderClaim,delivery:renderDelivery,admin:renderAdmin,seller:renderSeller,support:()=>{},wallet:()=>{},home:renderHome};
   const v=map[h]?h:'home';show(v);map[v]();drawAdmBar();
 }
 if(!PATHMODE)addEventListener('hashchange',()=>{route();scrollTo(0,0)});

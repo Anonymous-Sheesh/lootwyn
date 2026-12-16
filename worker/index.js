@@ -294,7 +294,7 @@ export default {
     if (url.pathname === '/api/geo') {          // the visitor's country, for the currency suggestion (no location permission)
       return Response.json({ country: (req.cf && req.cf.country) || null }, { headers: { 'cache-control': 'private, no-store' } });
     }
-    if (/^\/api\/(me|auth\/|seller\/)/.test(url.pathname)) {
+    if (/^\/api\/(me|auth\/|seller\/apply)/.test(url.pathname)) {
       if (!env.DB) return Response.json({ error: 'Accounts are not switched on yet.' }, { status: 503 });
       try { return await api(req, env, url); } catch (e) { return Response.json({ error: 'Something went wrong. Please try again.' }, { status: 500 }); }
     }
@@ -308,7 +308,7 @@ export default {
       } catch (e) {}
       return new Response(null, { status: 404 });
     }
-    if (/^\/api\/(bot\/|admin\/|claim$|order$|my-orders$|settings$)/.test(url.pathname)) {
+    if (/^\/api\/(bot\/|admin\/|seller\/(?!apply)|claim$|order$|my-orders$|settings$)/.test(url.pathname)) {
       if (!env.DB) return Response.json({ error: 'Not switched on yet.' }, { status: 503 });
       try { return (await delivery(req, env, url, ctx, me, limited)) || Response.json({ error: 'Not found' }, { status: 404 }); }
       catch (e) { return Response.json({ error: 'Something went wrong. Please try again.' }, { status: 500 }); }
