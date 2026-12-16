@@ -1936,7 +1936,7 @@ function drawSupportForm(){const l=$('#tEmailL');if(l)l.hidden=!!ME}
 
 /* requests (real votes) */
 let RQ={requests:[],mine:[]};
-async function renderReq(){if(PATHMODE){try{RQ=await api('/api/requests')}catch(e){}}
+async function renderReq(){if(PATHMODE){try{const d=await api('/api/requests');if(d&&Array.isArray(d.requests))RQ={requests:d.requests,mine:d.mine||[]}}catch(e){}}
   const has=(id,k)=>RQ.mine.some(m=>m.req_id===id&&m.kind===k),st={collecting:'Collecting votes',review:'In review',added:'Added ✓',declined:'Not this time'};
   const mx=Math.max(1,...RQ.requests.map(r=>r.votes));
   $('#reqList').innerHTML=RQ.requests.length?RQ.requests.map(r=>`<div class="reqc"><div class="reqt"><b>${esc(r.game)}</b><span class="pill ${r.status==='added'?'on':''}">${st[r.status]||r.status}</span></div>
@@ -1958,14 +1958,14 @@ function renderWallet(){const B=$('#walBody');if(!B)return;
 /* my orders (real) */
 async function renderOrders(){const B=$('#ordList');if(!B)return;
   if(!ME){B.innerHTML=`<div class="box pad ctr"><p class="mute">Sign in to see your orders, or claim one with your order number.</p><div class="pair"><button class="btn" id="ordIn">Sign in</button><a class="btn sec" href="#claim">Claim an order</a></div></div>`;$('#ordIn').onclick=()=>openAuth('in');return}
-  B.innerHTML='<p class="mute">Loading…</p>';let os=[];try{os=(await api('/api/my-orders')).orders}catch(e){}
+  B.innerHTML='<p class="mute">Loading…</p>';let os=[];try{os=(await api('/api/my-orders')).orders||[]}catch(e){}
   if(!os.length){B.innerHTML=`<div class="box pad ctr"><b>No orders yet</b><p class="mute" style="margin:6px 0 12px">When you buy something it shows up here with live delivery tracking.</p><div class="pair"><a class="btn" href="#g-mm2-items">Shop MM2 items</a><a class="btn sec" href="#claim">Claim an order</a></div></div>`;return}
   B.innerHTML=`<div class="olist2">${os.map(o=>{const w=o.items[0],it=ITEMS.find(i=>i.k===w.k),src=it&&IMG('p:'+it.k);return `<div class="ord2">${src?`<img src="${src}" alt="">`:'<span class="ph"></span>'}<div><b>${esc(o.items.map(x=>`${x.n} ×${x.q}`).join(', '))}</b><span class="mute sm">${esc(o.id)} · ${new Date(o.created).toLocaleDateString()} · ${$f(o.total)}</span></div><span class="st ${stCls(o.status)}">${stName(o.status)}</span><button class="btn sec" data-oc="${esc(o.id)}" data-oe="${esc(o.email)}">${['paid'].includes(o.status)?'Claim':'Track'}</button></div>`}).join('')}</div>`;
   B.querySelectorAll('[data-oc]').forEach(b=>b.onclick=()=>{CL.id=b.dataset.oc;CL.email=b.dataset.oe;CL.c='';CL.order=null;try{localStorage.setItem('lw_claim',JSON.stringify({id:CL.id,email:CL.email}))}catch(e){}nav('claim')})}
 
 /* messages = your conversations with Lootwyn support (order chats join here once checkout opens) */
 const MS={t:[],sel:null};
-async function loadTickets(){if(!PATHMODE||!ME){MS.t=[];return}try{MS.t=(await api('/api/support/mine')).tickets}catch(e){}drawMsgN()}
+async function loadTickets(){if(!PATHMODE||!ME){MS.t=[];return}try{MS.t=(await api('/api/support/mine')).tickets||[]}catch(e){}drawMsgN()}
 function drawMsgN(){const n=MS.t.filter(t=>t.unread_user).length,b=$('#msgn');if(b){b.textContent=n||'';b.dataset.z=n?'':'1'}}
 async function renderMessages(id){const B=$('#msgBody');if(!B)return;
   if(!ME){B.innerHTML=`<div class="pagehead"><h1>Messages</h1></div><div class="box pad ctr"><p class="mute">Sign in to see your conversations with Lootwyn support.</p><div class="pair"><button class="btn" id="msIn">Sign in</button><a class="btn sec" href="#support">Open a ticket</a></div></div>`;$('#msIn').onclick=()=>openAuth('in');return}
