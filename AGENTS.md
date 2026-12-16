@@ -37,7 +37,7 @@ If it fails with "Authentication error [code: 10000]", that permission is missin
 |---|---|
 | `index.html` | The whole front end: one file (HTML + CSS + JS). Hash routes in previews (`#g-mm2-items`), real paths on the live site (`/mm2/items/`): `PATHMODE` comes from `<meta name="lw-mode">` that the build adds. |
 | `worker/index.js` | Cloudflare Worker: serves `dist/`, plus all `/api/*`: `check` (live price check), `quote` (server-side House price for checkout), `geo` (currency from country), auth (email + password with PBKDF2, `lw_s` HttpOnly session cookie, Google/Discord OAuth), seller applications. |
-| `worker/delivery.js` | Orders, claim page API, delivery bots, stock, the delivery queue, admin APIs (`/api/admin/*`), test orders, site settings. |
+| `worker/delivery.js` | Orders, claim page API, delivery bots, stock, the delivery queue, admin APIs (`/api/admin/*`), test orders, site settings, seller dashboard (`/api/seller/*`), support tickets (`/api/support/*`, shown in Messages; staff reply in Admin → Support), game requests with real votes (`/api/requests`). |
 | `checker/collectors.mjs` | Scrapers per site (BHOPP API `api.sublimelistings.com:5000`, Eldorado APIs, G2G `sls.g2g.com`, Shopify shops, BloxCart, StarPets). |
 | `checker/merge.mjs`, `run.mjs` | Merge offers per item, images (`clean.mjs` removes backgrounds), 7/30-day sales, trade values (BHOPP values feed), currency rates. |
 | `checker/build.mjs` | Prerenders every page with Playwright into `dist/`, plus sitemap, robots, icons. |
@@ -54,7 +54,7 @@ If it fails with "Authentication error [code: 10000]", that permission is missin
 - **Which games buyers see:** `LIVE_GAMES=['mm2']` in index.html. Other games stay hidden from buyers and from the sitemap.
   Admins see all games marked "hidden". To launch a game, finish it, then add it to `LIVE_GAMES`. The home page, top menu and
   rows reshape themselves for 1, 2, 3… live games.
-- **Honesty on the live site:** no fake reviews, ratings, orders or sales counts. New store = "no reviews yet".
+- **Honesty on the live site:** no fake reviews, ratings, orders, votes, balances or sales counts. New store = "no reviews yet". Wallet, Orders, Messages and Request a game all read real data.
 - **Staff-only data** (BHOPP cost, profit) is only rendered when `body.staff` is set (admin signed in). Never put it in prerendered HTML.
 - **Delivery:** MM2 trades hold 4 different items per side, so orders are split into trades of 4 (`tradesFor`), all from one bot
   that holds every item. Failed deliveries go back to the queue; after 3 failures they show as "Needs a person".
@@ -72,11 +72,11 @@ If it fails with "Authentication error [code: 10000]", that permission is missin
 
 ## Open work (as of Dec 2026)
 
-1. **Payments** (card + crypto). Checkout currently says "Checkout opens soon". Must price through `/api/quote`, create the order
+1. **Payments** (card + crypto) — the one blocker for selling to the public. Checkout currently says "Checkout opens soon". Must price through `/api/quote`, create the order
    (`orders` table, status `paid`) and email the buyer their claim link (`/claim/?c=<claim_token>`).
 2. **Google/Discord sign-in**: code is done. It switches on when the owner adds the 4 Worker secrets. Redirect URIs:
    `https://lootwyn.ibaddie.workers.dev/api/auth/oauth/google/callback` and `.../discord/callback`.
-3. **Seller listings**: approved sellers can't list items yet; seller-owned delivery bots (token per seller) after that.
+3. **Seller items in the shop**: the seller dashboard (/seller/: accounts, stock by picture, prices, delivery mode, go-live) is done; seller stock still needs to appear as offers on item pages, and seller order cards need checkout.
 4. **lootwyn.gg**: move the domain to Cloudflare, uncomment `routes` in wrangler.toml, build for https://lootwyn.gg
    (`prices.yml` and `deploy.yml` pass the site URL to build.mjs), allow robots (build.mjs blocks robots on workers.dev).
 5. **Business**: register an ABN / business name in Australia before taking payments.
