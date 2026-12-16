@@ -42,3 +42,10 @@ not a template. Every decision below has a reason; keep them unless you have a b
 ## Check before shipping
 Desktop 1440px and phone 390px, light and dark. Equal-size pairs, no clipped text, no emoji, focus rings visible,
 keyboard works (Tab, arrows, Escape) in menus and dropdowns.
+
+## Header order
+Logo · Search · **Sell** (purple outline pill) · one preferences pill (currency | theme) · icon group (Messages, Activity, Cart) · Admin (staff only) · Account or Sign in.
+Orders and Support are not top links: Orders is in the account menu and Support is the help button. On phones the search drops to its own row, Sell and the theme toggle move out (Sell lives in the account menu), and signed-out visitors don't see Messages or Activity.
+
+## Prices in other currencies
+Marketplaces convert US dollars with their own rate, not the bank's. The checker records each site's real rate (`sfx` in `img/prices.json`): Eldorado from its `exchangeRate` per currency, G2G by comparing the same offers in USD and the other currency, StarPets from its own rate table (euros only). With a rate, the price check shows exactly what that site shows. Shops that only charge in US dollars get "≈" and a line saying so. Never mix the two without saying which is which.

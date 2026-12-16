@@ -16,7 +16,7 @@ There is nothing to run by hand. **Push to `main` and GitHub Actions does the re
 | Workflow | File | When | What it does |
 |---|---|---|---|
 | Publish site | `.github/workflows/deploy.yml` | every push that touches `index.html`, `worker/**`, `wrangler.toml` or `checker/build.mjs` (or "Run workflow") | builds `dist/` (one page per item, via Playwright) and deploys the Worker + pages to Cloudflare. ~5 min |
-| Live MM2 prices | `.github/workflows/prices.yml` | every ~15 min (cron) | scrapes BHOPP, Eldorado, G2G, StarPets, etc., writes `img/prices.json` + images/history, commits them, rebuilds and deploys |
+| Live MM2 prices | `.github/workflows/prices.yml` | every ~15 min (cron) | scrapes BHOPP, Eldorado, G2G, StarPets, etc., writes `img/prices.json` (prices, our FX rates and each site's own rates as `sfx`) + images/history, commits them, rebuilds and deploys |
 | Database change | `.github/workflows/db.yml` | "Run workflow" only | runs one SQL file from `db/migrations/` on the **live** D1 database |
 
 Both deploy workflows use the repo secret `CLOUDFLARE_API_TOKEN`. It already exists. You never need to see it.

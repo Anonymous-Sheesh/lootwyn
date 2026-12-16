@@ -222,5 +222,37 @@ export const COLLECT = async ({ site, keys, sets }) => {
     };
     await Promise.all([worker(), worker(), worker(), worker()]);
   }
+  // Each marketplace converts USD with its own rate (usually a few % worse than the bank's). Record the rate it really uses
+  // for every currency it offers, checking the answer is in that currency before keeping it. Shops that only sell in USD get nothing.
+  const PROBE = ['EUR', 'GBP', 'CAD', 'AUD', 'NZD', 'CHF', 'SEK', 'NOK', 'DKK', 'PLN', 'CZK', 'HUF', 'RON', 'TRY', 'UAH', 'PKR', 'INR', 'AED', 'SAR', 'QAR', 'KWD', 'JPY', 'KRW', 'CNY', 'HKD', 'SGD', 'MYR', 'PHP', 'IDR', 'THB', 'BRL', 'MXN', 'ARS', 'ZAR', 'NGN', 'EGP'];
+  const fx = {};
+  try {
+    if (site === 'eldorado') {
+      const ck = v => { for (const d of ['', ';domain=.eldorado.gg', ';domain=www.eldorado.gg']) document.cookie = `eldoradogg_currencyPreference=${v};path=/${d}${v ? ';max-age=900' : ';max-age=0'}`; };
+      for (const C of PROBE) {
+        ck(''); ck(C);
+        const r = await fetch('/api/v1/item-management/offers?gameId=204&category=CustomItem&pageIndex=1&pageSize=1').then(r => r.json()).catch(() => null);
+        const x = r && r.results && r.results[0] && r.results[0].offer.exchangeRate;
+        if (x && x.currency === C && x.exchangeRate > 0) fx[C] = +x.exchangeRate;
+        await sleep(200);
+      }
+      ck(''); ck('USD');
+    } else if (site === 'g2g') {
+      const q = C => fetch(`https://sls.g2g.com/offer/search?seo_term=rbl-item&q=murder+mystery+2&filter_attr=b08c318c:928871b7&page_size=20&sort=highest_price&currency=${C}&country=US`).then(r => r.json()).then(r => (r.payload && r.payload.results) || []).catch(() => []);
+      const usd = new Map((await q('USD')).filter(o => +o.display_price >= 20).map(o => [o.offer_id || o.offer_group, +o.display_price]));
+      for (const C of PROBE) {
+        const v = (await q(C)).filter(o => o.display_currency === C && usd.has(o.offer_id || o.offer_group)).map(o => +o.display_price / usd.get(o.offer_id || o.offer_group)).sort((a, b) => a - b);
+        if (v.length) fx[C] = Math.round(v[v.length >> 1] * 1e6) / 1e6;
+        await sleep(250);
+      }
+    } else if (site === 'starpets') {
+      const st = document.querySelector('#__nuxt').__vue_app__.config.globalProperties.$pinia.state.value;
+      st.selectedCurrency.currency = 'eur'; await sleep(5000);
+      const r = (st['currency-rate'] || {}).rates || {};
+      if (r['usd-eur'] > 0) fx.EUR = +r['usd-eur'];
+      st.selectedCurrency.currency = 'usd'; await sleep(1500);
+    }
+  } catch (e) {}
+  if (Object.keys(fx).length) rows.push(['__fx__', 0, '', { rates: fx }]);
   return rows;
 };

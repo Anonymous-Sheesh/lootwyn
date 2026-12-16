@@ -17,7 +17,7 @@ const ctx = await browser.newContext({
 });
 await ctx.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => undefined }));
 
-const raw = {}, sites = {};
+const raw = {}, sites = {}, SFX = {};
 for (const [site, s] of Object.entries(SITES)) {
   const page = await ctx.newPage();
   const t0 = Date.now();
@@ -29,6 +29,8 @@ for (const [site, s] of Object.entries(SITES)) {
     const sets = site === 'eldorado' ? (raw.bhopp || []).filter(r => r[3] && r[3].cat === 'bundles').map(r => ({ n: r[0] })) : [];
     raw[site] = await Promise.race([page.evaluate(COLLECT, { site, keys, sets }),
       new Promise((_, no) => setTimeout(() => no(new Error(`took longer than ${cap} min`)), cap * 60000))]);
+    const fxRow = raw[site].find(r => r[0] === '__fx__');           // that site's own exchange rates (see collectors.mjs)
+    if (fxRow) { SFX[site] = fxRow[3].rates; raw[site] = raw[site].filter(r => r !== fxRow); log(`${s.name}: its own rates for ${Object.keys(SFX[site]).length} currencies`); }
     sites[site] = { name: s.name, base: s.base, ok: raw[site].length > 0, n: raw[site].length };
     log(`${s.name}: ${raw[site].length} prices in ${Math.round((Date.now() - t0) / 1000)}s`);
   } catch (e) {
@@ -107,6 +109,8 @@ try {
   if (fx && fx.rates) data.fx = { at: fx.time_last_update_utc, rates: fx.rates };
 } catch (e) { if (prev && prev.fx) data.fx = prev.fx; }
 if (!data.fx && prev && prev.fx) data.fx = prev.fx;
+// each marketplace's own conversion rates (kept from the last run for a site that didn't answer this time)
+data.sfx = { ...((prev && prev.sfx) || {}), ...SFX };
 // trade values per House item: [value, value a week ago, date]
 const CATS = { ancient: 'ancients', godly: 'godlies', chroma: 'chromas', unique: 'uniques', vintage: 'vintages', legendary: 'legendaries', rare: 'rares', uncommon: 'uncommons', common: 'commons' };
 if (svVals && Object.keys(svVals).length > 100) {
