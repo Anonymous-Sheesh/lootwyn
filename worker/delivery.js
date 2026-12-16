@@ -224,6 +224,43 @@ export async function delivery(req, env, url, ctx, me, limited) {
     return json({ orders: r.map(o => ({ id: o.id, status: o.status, items: items(o), total: o.total, created: o.created, email: o.email })) });
   }
 
+  // ---------- profiles: a picture and a short bio for everyone; public page /profile/?id= ----------
+  if (path === '/api/profile') {
+    const u = await me(req, env); if (!u) return json({ error: 'Sign in first.' }, 401);
+    const cur = await env.DB.prepare('SELECT bio,avatar,updated FROM profiles WHERE user_id=?').bind(u.id).first();
+    if (req.method === 'GET') return json({ bio: cur && cur.bio || '', avatar: cur && cur.avatar ? `/api/avatar/${u.id}?v=${cur.updated}` : null });
+    if (await limited(env, 'pf:' + u.id, 40, 3600e3)) return json({ error: 'Too many changes in a row. Try again in a while.' }, 429);
+    const bio = 'bio' in body ? String(body.bio || '').replace(/[\u0000-\u0009\u000b-\u001f]/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, 300) : (cur && cur.bio || '');
+    if (/(https?:\/\/|www\.|discord\.gg|t\.me\/|\.(com|gg|net|io)\b)/i.test(bio)) return json({ error: 'Links can’t go in a bio. It keeps scam links off Lootwyn.' }, 400);
+    let av = cur && cur.avatar || null;
+    if (body.avatar === null) av = null;
+    else if (typeof body.avatar === 'string') {
+      if (!/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(body.avatar) || body.avatar.length > 140000) return json({ error: 'That picture didn’t work. Try a different photo.' }, 400);
+      av = body.avatar;
+    }
+    const t = now();
+    await env.DB.prepare('INSERT INTO profiles(user_id,bio,avatar,updated) VALUES(?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET bio=excluded.bio,avatar=excluded.avatar,updated=excluded.updated').bind(u.id, bio || null, av, t).run();
+    return json({ ok: true, bio, avatar: av ? `/api/avatar/${u.id}?v=${t}` : null });
+  }
+  {
+    const am = path.match(/^\/api\/avatar\/(u_[A-Za-z0-9_-]{3,40})$/);
+    if (am) {
+      const p = await env.DB.prepare('SELECT avatar FROM profiles WHERE user_id=?').bind(am[1]).first();
+      const m = p && p.avatar && p.avatar.match(/^data:(image\/(?:webp|jpeg|png));base64,(.+)$/);
+      if (!m) return new Response('Not found', { status: 404 });
+      const bin = Uint8Array.from(atob(m[2]), c => c.charCodeAt(0));
+      return new Response(bin, { headers: { 'content-type': m[1], 'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'" } });
+    }
+    const pm = path.match(/^\/api\/people\/(u_[A-Za-z0-9_-]{3,40})$/);
+    if (pm) {
+      const x = await env.DB.prepare('SELECT u.id,u.name,u.role,u.created,p.bio,p.avatar IS NOT NULL has,p.updated FROM users u LEFT JOIN profiles p ON p.user_id=u.id WHERE u.id=?').bind(pm[1]).first();
+      if (!x || x.role === 'banned') return json({ error: 'This profile isn’t available.' }, 404);
+      const sp = x.role === 'seller' || x.role === 'admin' ? await env.DB.prepare('SELECT live FROM seller_profile WHERE user_id=?').bind(x.id).first() : null;
+      const listed = sp ? (await env.DB.prepare('SELECT COUNT(DISTINCT item) n FROM seller_stock WHERE user_id=? AND qty>0').bind(x.id).first()).n : 0;
+      return json({ profile: { id: x.id, name: x.name, role: x.role === 'admin' ? 'team' : x.role, joined: x.created, bio: x.bio || '', avatar: x.has ? `/api/avatar/${x.id}?v=${x.updated}` : null, seller: sp ? { live: !!sp.live, listed } : null, reviews: [] } });
+    }
+  }
+
   // ---------- support tickets: a real conversation with the Lootwyn team (Messages page) ----------
   if (path.startsWith('/api/support/')) {
     const u = await me(req, env);
@@ -234,6 +271,14 @@ export async function delivery(req, env, url, ctx, me, limited) {
       return ts;
     };
     if (path === '/api/support/mine') return json({ tickets: await mine(), signedIn: !!u });
+    if (path === '/api/support/eta') {          // honest wait time: the measured median of the last 30 days, else the time staff set
+      const cfg = await env.DB.prepare("SELECT value FROM settings WHERE key='support'").first().catch(() => null);
+      const set = cfg ? JSON.parse(cfg.value) : {};
+      const r = (await env.DB.prepare("SELECT (SELECT MIN(m.t) FROM ticket_msgs m WHERE m.ticket_id=t.id AND m.who='staff')-t.created d FROM tickets t WHERE t.created>?").bind(now() - 30 * 864e5).all()).results.map(x => x.d).filter(d => d > 0).sort((a, b) => a - b);
+      const measured = r.length >= 5 ? Math.max(1, Math.round(r[r.length >> 1] / 60e3)) : null;
+      const waiting = (await env.DB.prepare("SELECT COUNT(*) n FROM tickets WHERE status='open' AND unread_staff=1").first()).n;
+      return Response.json({ mins: measured || set.eta || 180, measured: !!measured, waiting }, { headers: { 'cache-control': 'public, max-age=60' } });
+    }
     if (req.method !== 'POST') return json({ error: 'Use POST' }, 405);
     if (path === '/api/support/ticket') {
       if (await limited(env, 'tk:' + ip, 8, 3600e3)) return json({ error: 'Too many tickets from here. Wait an hour, or reply in your open ticket.' }, 429);
@@ -242,9 +287,12 @@ export async function delivery(req, env, url, ctx, me, limited) {
       const topic = String(body.topic || 'Something else').slice(0, 80), msg = String(body.message || '').trim().slice(0, 4000);
       if (msg.length < 5) return json({ error: 'Tell us what happened (a sentence is enough).' }, 400);
       const id = 'TCK-' + tok(3).toUpperCase(), order = String(body.order || '').trim().toUpperCase().slice(0, 20) || null;
+      const t0 = now(), log = Array.isArray(body.transcript) ? body.transcript.slice(0, 30) : [];
       await env.DB.batch([
-        env.DB.prepare('INSERT INTO tickets(id,user_id,email,name,topic,order_id,status,unread_user,unread_staff,created,updated) VALUES(?,?,?,?,?,?,?,0,1,?,?)').bind(id, u ? u.id : null, email, u ? u.name : null, topic, order, 'open', now(), now()),
-        env.DB.prepare('INSERT INTO ticket_msgs(ticket_id,who,name,body,t) VALUES(?,?,?,?,?)').bind(id, 'user', u ? u.name : email, msg, now()),
+        env.DB.prepare('INSERT INTO tickets(id,user_id,email,name,topic,order_id,status,unread_user,unread_staff,created,updated) VALUES(?,?,?,?,?,?,?,0,1,?,?)').bind(id, u ? u.id : null, email, u ? u.name : null, topic, order, 'open', t0, t0),
+        // what the assistant already said and what they picked, so nobody has to repeat themselves
+        ...log.map((m, i) => env.DB.prepare('INSERT INTO ticket_msgs(ticket_id,who,name,body,t) VALUES(?,?,?,?,?)').bind(id, m && m.who === 'bot' ? 'bot' : 'user', m && m.who === 'bot' ? 'Lootwyn Assistant' : (u ? u.name : email), String(m && m.body || '').slice(0, 1500), t0 - (log.length - i))),
+        env.DB.prepare('INSERT INTO ticket_msgs(ticket_id,who,name,body,t) VALUES(?,?,?,?,?)').bind(id, 'user', u ? u.name : email, msg, t0),
       ]);
       return json({ ok: true, id });
     }
@@ -500,15 +548,21 @@ export async function delivery(req, env, url, ctx, me, limited) {
       return json({ ok: true, id, email: u.email, bot: b.id, claim: ct });
     }
     if (path === '/api/admin/users') {
-      const r = (await env.DB.prepare(`SELECT u.id,u.email,u.name,u.role,u.created,(SELECT COUNT(*) FROM orders o WHERE o.user_id=u.id OR o.email=u.email) orders,(SELECT MAX(created) FROM sessions s WHERE s.user_id=u.id) last FROM users u ORDER BY u.created DESC LIMIT 500`).all()).results;
+      const r = (await env.DB.prepare(`SELECT u.id,u.email,u.name,u.role,u.created,(SELECT COUNT(*) FROM orders o WHERE o.user_id=u.id OR o.email=u.email) orders,(SELECT MAX(created) FROM sessions s WHERE s.user_id=u.id) last,(SELECT reason FROM suspensions x WHERE x.user_id=u.id) reason FROM users u ORDER BY u.created DESC LIMIT 500`).all()).results;
       return json({ users: r });
     }
     if (path === '/api/admin/user') {
       const role = ['buyer', 'seller', 'admin', 'banned'].includes(body.role) ? body.role : null;
       if (!role) return json({ error: 'Unknown role' }, 400);
       if (body.id === u.id && role !== 'admin') return json({ error: 'You can’t remove your own admin access.' }, 409);
-      await env.DB.prepare('UPDATE users SET role=? WHERE id=?').bind(role, String(body.id || '')).run();
-      if (role === 'banned') await env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(String(body.id || '')).run();
+      const uid = String(body.id || ''), reason = String(body.reason || '').trim().slice(0, 500);
+      if (role === 'banned' && reason.length < 8) return json({ error: 'Write the reason the person will see (which rule, and what happened).' }, 400);
+      await env.DB.prepare('UPDATE users SET role=? WHERE id=?').bind(role, uid).run();
+      if (role === 'banned') {
+        const held = Math.max(0, +body.held || 0), days = Math.max(0, Math.min(180, Math.floor(+body.days || 7)));
+        await env.DB.batch([env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(uid),
+          env.DB.prepare('INSERT INTO suspensions(user_id,reason,held,release_at,by,created) VALUES(?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET reason=excluded.reason,held=excluded.held,release_at=excluded.release_at,by=excluded.by,created=excluded.created').bind(uid, reason, held, now() + days * 864e5, u.name, now())]);
+      } else await env.DB.prepare('DELETE FROM suspensions WHERE user_id=?').bind(uid).run();
       return json({ ok: true });
     }
     if (path === '/api/admin/sellers') {
@@ -525,9 +579,10 @@ export async function delivery(req, env, url, ctx, me, limited) {
     }
     if (path === '/api/admin/settings') {
       const k = String(body.key || '');
-      if (!['banner', 'pricing'].includes(k)) return json({ error: 'Unknown setting' }, 400);
+      if (!['banner', 'pricing', 'support'].includes(k)) return json({ error: 'Unknown setting' }, 400);
       let v = body.value;
       if (k === 'banner') v = { on: !!(v && v.on), text: String(v && v.text || '').slice(0, 200), tone: ['info', 'sale', 'warn'].includes(v && v.tone) ? v.tone : 'info', link: /^(#|\/|https:\/\/)/.test(v && v.link || '') ? String(v.link).slice(0, 200) : '' };
+      if (k === 'support') v = { eta: Math.max(5, Math.min(2880, Math.floor(+(v && v.eta)) || 180)) };
       if (k === 'pricing') { const d = { minMarkup: 10, goodMarkup: 25, undercut: 1, defMarkup: 30, share: 25 }; v = Object.fromEntries(Object.keys(d).map(x => [x, Math.max(0, Math.min(x === 'share' ? 90 : 500, +(v && v[x]) >= 0 ? +v[x] : d[x]))])); }
       await env.DB.prepare('INSERT INTO settings(key,value,updated,by) VALUES(?,?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated=excluded.updated,by=excluded.by').bind(k, JSON.stringify(v), now(), u.name).run();
       return json({ ok: true, value: v });

@@ -21,3 +21,5 @@ CREATE TABLE IF NOT EXISTS ticket_msgs (id INTEGER PRIMARY KEY AUTOINCREMENT, ti
 CREATE INDEX IF NOT EXISTS ticket_msgs_t ON ticket_msgs(ticket_id, t);
 CREATE TABLE IF NOT EXISTS game_requests (id INTEGER PRIMARY KEY AUTOINCREMENT, game TEXT NOT NULL, cat TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'collecting', note TEXT, by_user TEXT, created INTEGER NOT NULL, UNIQUE(game, cat));
 CREATE TABLE IF NOT EXISTS game_votes (req_id INTEGER NOT NULL, user_id TEXT NOT NULL, kind TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY(req_id, user_id, kind));
+CREATE TABLE IF NOT EXISTS profiles (user_id TEXT PRIMARY KEY, bio TEXT, avatar TEXT, updated INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS suspensions (user_id TEXT PRIMARY KEY, reason TEXT NOT NULL, held REAL, release_at INTEGER, by TEXT, created INTEGER NOT NULL);

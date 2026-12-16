@@ -43,6 +43,10 @@ If it fails with "Authentication error [code: 10000]", that permission is missin
 | `checker/build.mjs` | Prerenders every page with Playwright into `dist/`, plus sitemap, robots, icons. |
 | `bot/` | The delivery-bot program for the PC where a bot Roblox account plays (`node bot.mjs`). See `bot/README.md`. |
 | `db/schema.sql` | What the live D1 database looks like (tables: users, sessions, seller_apps, login_attempts, orders, order_events, bots, bot_stock, bot_log, settings). |
+| `DESIGN.md` | **Read before any visual or copy change.** Voice (leader tone, never name rivals in headlines), type (Figtree + Bricolage Grotesque, self-hosted in `fonts/`), colours, icons (no emoji), components. |
+| Help assistant | `HT` in index.html: tap-only answers; "No, I still need help" creates a labelled ticket with the transcript (`/api/support/ticket` + `transcript`). Wait time comes from `/api/support/eta` (measured median, else Admin → Support "Typical reply time"). |
+| Profiles | `/profile/` (own, editable) and `/profile/?id=u_…` (public). API: `/api/profile` (GET/POST bio + avatar data URL, max ~100 KB), `/api/avatar/<id>`, `/api/people/<id>`. Names containing lootwyn/admin/support/staff are reserved. |
+| Suspensions | Admin → Users → role "suspended" asks for a written reason, amount held for refunds and release days (`suspensions` table). The person sees all of it when they try to sign in, with an Appeal button. |
 | `brand/` | Logo (purple #5b2fb3 rounded square, white slanted L, gold crown #f5b82e). |
 
 ## Key rules in the code (don't break these)

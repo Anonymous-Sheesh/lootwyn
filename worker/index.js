@@ -182,19 +182,29 @@ async function oauth(req, env, url, p, step) {
       if (u.pass_hash && u.role !== 'admin') await env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(u.id).run();
     } else {
       let name = String(prof.name || email.split('@')[0]).replace(/[^A-Za-z0-9_. -]/g, '').trim().slice(0, 32);
-      if (name.length < 3) name = 'Player' + rand(2).replace(/[^0-9a-z]/gi, '').slice(0, 4);
+      if (name.length < 3 || RESERVED.test(name)) name = 'Player' + rand(2).replace(/[^0-9a-z]/gi, '').slice(0, 4);
       const nid = 'u_' + rand(9);
       await env.DB.prepare(`INSERT INTO users(id,email,name,role,created,${col}) VALUES(?,?,?,?,?,?)`).bind(nid, email, name, 'buyer', Date.now(), String(prof.pid)).run();
       u = { id: nid, role: 'buyer' }; fresh = true;
     }
   }
-  if (u.role === 'banned') return fail('This account is suspended. Email lootwyn@gmail.com.');
+  if (u.role === 'banned') return fail((await suspendedMsg(env, u)).error);
   const c = await newSession(env, u.id);
   const h = new Headers({ location: `${back}${sep}signin=${fresh ? 'new' : 'ok'}`, 'cache-control': 'no-store' });
   h.append('set-cookie', c); h.append('set-cookie', 'lw_o=x; Path=/api/auth/oauth; Max-Age=0');
   return new Response(null, { status: 302, headers: h });
 }
-const publicUser = (u, app) => ({ id: u.id, email: u.email, name: u.name, role: u.role, seller: app ? { status: app.status, shop: app.shop_name, note: app.note || null } : null });
+const publicUser = (u, app, pf) => ({ id: u.id, email: u.email, name: u.name, role: u.role, seller: app ? { status: app.status, shop: app.shop_name, note: app.note || null } : null,
+  avatar: pf && pf.has ? `/api/avatar/${u.id}?v=${pf.updated}` : null, bio: pf && pf.bio || '' });
+const profileOf = (env, id) => env.DB.prepare('SELECT bio,avatar IS NOT NULL has,updated FROM profiles WHERE user_id=?').bind(id).first().catch(() => null);
+// names that would let someone pose as staff are kept for the team
+const RESERVED = /lootwyn|admin|support|staff|moderator|official/i;
+// a suspended account always gets its reason in writing, what is held and until when, and how to appeal
+async function suspendedMsg(env, u) {
+  const s = await env.DB.prepare('SELECT reason,held,release_at FROM suspensions WHERE user_id=?').bind(u.id).first().catch(() => null);
+  const when = s && s.release_at ? new Date(s.release_at).toISOString().slice(0, 10) : null;
+  return { error: `This account is suspended. Reason: ${s && s.reason ? s.reason.replace(/[.\s]+$/, '') : 'not recorded yet — ask support and we will put it in writing'}.` + (s && s.held > 0 ? ` $${(+s.held).toFixed(2)} is held to refund buyers on affected orders${when ? `; anything not needed is paid out by ${when}` : ''}.` : ''), code: 'suspended', reason: s && s.reason || null, held: s && s.held || 0, release: when };
+}
 
 async function api(req, env, url) {
   const path = url.pathname, ip = req.headers.get('cf-connecting-ip') || 'x';
@@ -202,7 +212,7 @@ async function api(req, env, url) {
   if (path === '/api/me') {
     const u = await me(req, env); if (!u) return json({ user: null });
     const app = await env.DB.prepare('SELECT status,shop_name,note FROM seller_apps WHERE user_id=?').bind(u.id).first();
-    return json({ user: publicUser(u, app) });
+    return json({ user: publicUser(u, app, await profileOf(env, u.id)) });
   }
   if (path === '/api/auth/providers') return json({ google: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET), discord: !!(env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET) });
   const om = path.match(/^\/api\/auth\/oauth\/(google|discord)\/(start|callback)$/);
@@ -214,6 +224,7 @@ async function api(req, env, url) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ error: 'That email address doesn’t look right.' }, 400);
     if (pw.length < 8) return json({ error: 'Use at least 8 characters for your password.' }, 400);
     if (!/^[A-Za-z0-9_. -]{3,32}$/.test(name)) return json({ error: 'Pick a username of 3–32 letters, numbers, spaces, dots or underscores.' }, 400);
+    if (RESERVED.test(name)) return json({ error: 'That name is kept for the Lootwyn team, so nobody can pose as staff. Pick another.' }, 400);
     if (await limited(env, 'signup:' + ip, 10, 3600e3)) return json({ error: 'Too many sign-ups from here. Try again in an hour.' }, 429);
     if (await env.DB.prepare('SELECT 1 FROM users WHERE email=?').bind(email).first()) return json({ error: 'There’s already an account with that email. Sign in instead.' }, 409);
     const id = 'u_' + rand(9), salt = rand(16);
@@ -226,10 +237,10 @@ async function api(req, env, url) {
     if (await limited(env, 'login:' + ip, 20, 900e3) || await limited(env, 'login:' + email, 8, 900e3)) return json({ error: 'Too many tries. Wait 15 minutes and try again.' }, 429);
     const u = await env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();
     if (!u) return json({ error: 'There’s no account with that email yet.', code: 'no_account' }, 404);
-    if (u.role === 'banned') return json({ error: 'This account is suspended. Email lootwyn@gmail.com.' }, 403);
+    if (u.role === 'banned') return json(await suspendedMsg(env, u), 403);
     if (!u.pass_hash || !safeEq(await hashPass(pw, u.pass_salt), u.pass_hash)) return json({ error: 'That password is wrong. Check caps lock, or use the eye to see what you typed.' }, 401);
     const app = await env.DB.prepare('SELECT status,shop_name,note FROM seller_apps WHERE user_id=?').bind(u.id).first();
-    return json({ user: publicUser(u, app) }, 200, { 'set-cookie': await newSession(env, u.id) });
+    return json({ user: publicUser(u, app, await profileOf(env, u.id)) }, 200, { 'set-cookie': await newSession(env, u.id) });
   }
   if (path === '/api/auth/logout') {
     const t = getTok(req); if (t) await env.DB.prepare('DELETE FROM sessions WHERE token=?').bind(t).run();
@@ -308,7 +319,7 @@ export default {
       } catch (e) {}
       return new Response(null, { status: 404 });
     }
-    if (/^\/api\/(bot\/|admin\/|seller\/(?!apply)|support\/|requests$|claim$|order$|my-orders$|settings$)/.test(url.pathname)) {
+    if (/^\/api\/(bot\/|admin\/|seller\/(?!apply)|support\/|requests$|claim$|order$|my-orders$|settings$|profile$|avatar\/|people\/)/.test(url.pathname)) {
       if (!env.DB) return Response.json({ error: 'Not switched on yet.' }, { status: 503 });
       try { return (await delivery(req, env, url, ctx, me, limited)) || Response.json({ error: 'Not found' }, { status: 404 }); }
       catch (e) { return Response.json({ error: 'Something went wrong. Please try again.' }, { status: 500 }); }

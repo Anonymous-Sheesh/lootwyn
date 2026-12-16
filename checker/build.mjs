@@ -39,12 +39,14 @@ writeFileSync(join(DIST, 'img', 'prices.json'), readFileSync(join(ROOT, 'img', '
 // brand: icons Google and phones look for at the site root
 for (const [src, dst] of [['icon.svg', 'favicon.svg'], ['favicon-48.png', 'favicon-48.png'], ['apple-touch-icon.png', 'apple-touch-icon.png'], ['icon-512.png', 'icon-512.png'], ['logo.svg', 'logo.svg']])
   if (existsSync(join(ROOT, 'brand', src))) writeFileSync(join(DIST, dst), readFileSync(join(ROOT, 'brand', src)));
+// self-hosted fonts (Figtree + Bricolage Grotesque, SIL Open Font License)
+if (existsSync(join(ROOT, 'fonts'))) cpSync(join(ROOT, 'fonts'), join(DIST, 'fonts'), { recursive: true, filter: f => !/\.txt$/.test(f) });
 if (existsSync(join(ROOT, 'img', 'svh.json'))) writeFileSync(join(DIST, 'img', 'svh.json'), readFileSync(join(ROOT, 'img', 'svh.json')));
 for (const d of ['bh', 'hist']) if (existsSync(join(ROOT, 'img', d))) cpSync(join(ROOT, 'img', d), join(DIST, 'img', d), { recursive: true, filter: f => !/\/_[^/]*$/.test(f) });
 log(`${Object.keys(mm2.items).length} item images written, plus BHOPP pictures and history`);
 
 // 3) serve dist locally (every unknown path gets the shell, like the live host) and render each page
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.xml': 'application/xml', '.txt': 'text/plain' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.xml': 'application/xml', '.txt': 'text/plain', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
 const server = createServer((req, res) => {
   const p = decodeURIComponent(req.url.split('?')[0]);
   const f = join(DIST, p);
@@ -70,6 +72,11 @@ for (const r of routes) {
     const d = document.documentElement.cloneNode(true);
     d.querySelectorAll('#toast,.apanel .alist').forEach(n => { n.innerHTML = ''; n.classList.remove('on'); });
     d.querySelectorAll('#curask,.curm,.apanel').forEach(n => n.classList.remove('on'));
+    // live-only widgets: the help button/panel and the branded dropdowns are rebuilt by the script on every visit
+    d.querySelectorAll('#hlp,#hlpBtn,.fs-btn,.fs-pop').forEach(n => n.remove());
+    d.querySelectorAll('#hlInline').forEach(n => { n.innerHTML = ''; });
+    d.querySelectorAll('select[data-fs]').forEach(n => { n.removeAttribute('data-fs'); n.classList.remove('fs-native'); n.removeAttribute('aria-hidden'); n.removeAttribute('tabindex'); if (!n.className) n.removeAttribute('class'); });
+    d.querySelector('body').classList.remove('hl-open');
     d.removeAttribute('data-theme');
     return '<!DOCTYPE html>\n' + d.outerHTML;
   });
