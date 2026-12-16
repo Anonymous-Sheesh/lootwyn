@@ -205,7 +205,7 @@ export async function delivery(req, env, url, ctx, me, limited) {
     if (o.status === 'payment_pending') return json({ error: 'This order hasn’t been paid yet.' }, 409);
     if (!['paid', 'queued', 'retry_required'].includes(o.status)) return json({ order: await publicOrder(env, o) });   // already under way
     const name = cleanUser(body.robloxUser), method = body.method === 'friend' ? 'friend' : 'server';
-    if (!okUser(name)) return json({ error: 'Roblox usernames are 3–20 letters, numbers or underscores (not your display name).' }, 400);
+    if (!okUser(name)) return json({ error: 'Roblox usernames are 3–32 letters, numbers or underscores (not your display name).' }, 400);
     const ru = await robloxUser(name);
     if (!ru) return json({ error: `Roblox has no account called “${name}”. Check the spelling — it’s your username, not your display name.` }, 400);
     const real = ru.name || name, note = JSON.stringify({ rid: ru.id || null, display: ru.display || null });
