@@ -886,7 +886,7 @@ button.hl-card{cursor:pointer}
 .tkside span{min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--blue);color:#fff;font-size:12px;display:inline-grid;place-items:center}
 .msg-empty{max-width:640px;margin:0 auto;display:grid;justify-items:center;gap:6px;padding:28px 22px!important}
 .msg-empty .bigi{margin:0 0 4px}.msg-empty b{font:700 19px/1.2 var(--fd)}.msg-empty p{margin:2px 0 10px;max-width:46ch}
-.msg-empty .pair{width:100%}.msg-empty .pair .btn{gap:7px}
+.msg-empty .pair{width:100%;max-width:460px}.msg-empty .pair .btn{gap:7px;white-space:nowrap}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("lw_theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 </head>
@@ -2371,7 +2371,7 @@ async function renderMessages(){const B=$('#msgBody');if(!B)return;
   <div class="offnote">${sv('shield',18,2)}<span>${OFFSITE_NOTE}</span></div>
   <div class="box pad ctr msg-empty"><span class="bigi">${sv('chat',26)}</span><b>No conversations yet</b>
     <p class="mute">When you buy from a seller, or someone buys from you, the chat about that order appears here, with the order’s pictures and status beside it.</p>
-    <div class="pair"><button type="button" class="btn sec" id="msHelp">${sv('user',16)}Talk to Lootwyn support</button><a class="btn" href="#g-mm2-items">Browse items</a></div>
+    <div class="pair"><button type="button" class="btn sec" id="msHelp">${sv('user',16)}Talk to support</button><a class="btn" href="#g-mm2-items">Browse items</a></div>
     <p class="mute sm" style="margin:14px 0 0">Lootwyn support lives in the help button at the bottom right of every page.</p></div>`;
   $('#msHelp').onclick=()=>openHelp()}
 // one support conversation for the admin view: who wrote it, pictures, off-site flags
