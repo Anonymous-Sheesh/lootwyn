@@ -54,7 +54,15 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .hl .actb:hover,.hl .cartb:hover,.hl .thb:hover{background:var(--soft);text-decoration:none}
 .hl .badge,.hl .cartb i{top:1px;right:1px}.cartb i:empty,.cartb i[data-z]{display:none}.cartb i{position:absolute;top:2px;right:0;background:var(--blue);color:#fff;font:700 11px/16px inherit;font-style:normal;min-width:16px;height:16px;border-radius:8px;text-align:center;padding:0 4px}
 .gbar{border-top:1px solid var(--line);background:var(--card)}
-.gbar .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.gbar #gbar{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth;overscroll-behavior-x:contain}.gbar #gbar::-webkit-scrollbar{display:none}
+.gbw{position:relative}
+.gba{position:absolute;top:0;bottom:0;z-index:3;width:64px;border:0;padding:0;cursor:pointer;display:flex;align-items:center;color:var(--ink);background:none}
+.gba[hidden]{display:none}
+.gba.l{left:0;justify-content:flex-start;padding-left:6px;background:linear-gradient(90deg,var(--card) 45%,transparent)}
+.gba.r{right:0;justify-content:flex-end;padding-right:6px;background:linear-gradient(270deg,var(--card) 45%,transparent)}
+.gba svg{width:30px;height:30px;padding:6px;border-radius:50%;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 8px rgba(20,10,50,.12);transition:transform .15s,border-color .15s,color .15s}
+.gba:hover svg{border-color:var(--blue);color:var(--blue);transform:scale(1.08)}
+.gba:focus-visible{outline:none}.gba:focus-visible svg{outline:2px solid var(--blue);outline-offset:2px}
 .gbar a{flex:none;display:flex;align-items:center;gap:8px;padding:9px 10px;color:var(--ink);white-space:nowrap;font-size:14.5px;border-bottom:2px solid transparent}
 .gbar a.on{border-bottom-color:var(--blue)}.gbar a:hover{text-decoration:none;background:var(--soft)}
 .im{position:relative;overflow:hidden;background:var(--soft);display:flex;align-items:center;justify-content:center;flex:none}
@@ -1093,7 +1101,7 @@ tr.lwrow.us td{background:color-mix(in srgb,var(--blue) 10%,var(--card))}
         <div class="acctm" id="acctM" role="menu" hidden></div></div>
     </nav>
   </div>
-  <div class="gbar"><div class="wrap" id="gbar"></div></div>
+  <div class="gbar"><div class="wrap gbw"><button type="button" class="gba l" id="gbL" aria-label="Show earlier games" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><div id="gbar"></div><button type="button" class="gba r" id="gbR" aria-label="Show more games" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div></div>
 </header>
 
 <main>
@@ -1503,7 +1511,12 @@ function itemCard(it){const sv=it.save&&it.min?it.save:null,show=sv&&sv.amt>=0.5
 function accCard(x){return `<a class="ac" href="#o-${x.id}">${im('l:'+x.id,x.t)}<div class="b"><span class="t">${esc(x.t)}</span><div class="attrs">${accAttr(x.acc)}${Object.values(x.f).map(v=>`<span class="at">${esc(v)}</span>`).join('')}${x.house?'<span class="at house">Sold by Lootwyn</span>':''}</div><div class="sel"><b>${esc(x.s)}</b> ${stars(x.r,x.c)}</div><div class="row"><span class="price num">${$f(ALL(x.p))}</span><span class="dl">${esc(x.d)}</span></div></div></a>`}
 
 /* header */
-function drawGbar(){const bar=$('#gbar'),games=Object.keys(G),one=games.length===1;bar.classList.toggle('one',one);
+function gbArrows(){const b=$('#gbar'),L=$('#gbL'),R=$('#gbR');if(!b||!L)return;const max=b.scrollWidth-b.clientWidth;L.hidden=b.scrollLeft<=4;R.hidden=b.scrollLeft>=max-4}
+(function(){const b=$('#gbar');if(!b)return;const step=d=>b.scrollBy({left:d*Math.max(160,b.clientWidth*.7),behavior:'smooth'});
+  $('#gbL').onclick=()=>step(-1);$('#gbR').onclick=()=>step(1);b.addEventListener('scroll',gbArrows,{passive:true});addEventListener('resize',gbArrows);
+  b.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&b.scrollWidth>b.clientWidth){e.preventDefault();b.scrollBy({left:e.deltaY})}},{passive:false});
+  if('ResizeObserver' in window)new ResizeObserver(gbArrows).observe(b)})();
+function drawGbar(){setTimeout(gbArrows,0);const bar=$('#gbar'),games=Object.keys(G),one=games.length===1;bar.classList.toggle('one',one);
   if(one){const g=games[0],h=curRoute(),onShop=h===`g-${g}-items`,sel=onShop&&F.rar&&F.rar.size===1?[...F.rar][0]:onShop&&F.rar&&!F.rar.size?'':null;
     bar.innerHTML=`<a href="#g-${g}-items" class="gname" data-g="${g}">${gIco(g)}<b>${esc(G[g].n)}</b></a><span class="gsep"></span><a href="#g-${g}-items" data-r2="${g}|" class="${sel===''?'on':''}">All items</a>${rarsOf(g).slice(0,7).map(([r])=>`<a href="#g-${g}-items" data-r2="${g}|${r}" class="${sel===r?'on':''}">${RAR_PL[r]}</a>`).join('')}<span style="flex:1"></span><a href="#claim" class="gclaim">Claim an order</a>`;
     $$('#gbar [data-r2]').forEach(a=>a.onclick=e=>{e.preventDefault();const [gg,r]=a.dataset.r2.split('|');shopRar(gg,r)});return}
