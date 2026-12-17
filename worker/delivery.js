@@ -573,7 +573,13 @@ export async function delivery(req, env, url, ctx, me, limited) {
           await env.DB.prepare(`UPDATE bots SET delivered=delivered+1 WHERE id=?`).bind(o.bot_id).run();
         }
         await freeBot(); await setStatus(env, o.id, 'delivered', who, body.msg ? String(body.msg).slice(0, 300) : 'Items delivered');
-      } else if (a === 'cancel' || a === 'refunded') { await freeBot(); await setStatus(env, o.id, a === 'cancel' ? 'cancelled' : 'refunded', who, a === 'cancel' ? 'Order cancelled' : 'Payment refunded', { bot_id: null }); }
+      } else if (a === 'cancel' || a === 'refunded') {
+        await freeBot(); await setStatus(env, o.id, a === 'cancel' ? 'cancelled' : 'refunded', who, a === 'cancel' ? 'Order cancelled' : 'Refunded to store credit', { bot_id: null });
+        // a paid order that is cancelled or refunded goes back to the buyer as store credit (once, never for test orders)
+        if (o.user_id && !o.test && !['payment_pending', 'cancelled', 'refunded'].includes(o.status)
+            && !(await env.DB.prepare("SELECT 1 FROM ledger WHERE user_id=? AND ref=? AND kind IN ('refund','cancel')").bind(o.user_id, o.id).first()))
+          await env.DB.prepare('INSERT INTO ledger(user_id,amount,kind,ref,note,created,avail) VALUES(?,?,?,?,?,?,?)').bind(o.user_id, o.total, a === 'cancel' ? 'cancel' : 'refund', o.id, a === 'cancel' ? 'Order cancelled' : 'Order refunded', now(), now()).run();
+      }
       else return json({ error: 'Unknown action' }, 400);
       return json({ ok: true });
     }
@@ -743,4 +749,4 @@ export async function delivery(req, env, url, ctx, me, limited) {
   return null;
 }
 
-export { dispatch };
+export { dispatch, event, newId, tok };

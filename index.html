@@ -1037,6 +1037,39 @@ tr.lwrow.us td{background:color-mix(in srgb,var(--blue) 10%,var(--card))}
 .sl2fa{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:14px 16px;border-radius:14px;margin-bottom:16px;background:color-mix(in srgb,#dc2626 7%,var(--card));border:1px solid color-mix(in srgb,#dc2626 30%,var(--line))}
 .sl2fa b{display:block}.sl2fa span{font-size:13.5px;color:var(--mute)}
 @media(max-width:640px){.tf-qrw{grid-template-columns:1fr;justify-items:center}.tf-apps{grid-template-columns:1fr}.tf-codes{grid-template-columns:repeat(2,1fr)}.sl2fa{flex-direction:column;align-items:stretch}}
+/* ===== Store credit ===== */
+.credb{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 12px;border-radius:10px;background:color-mix(in srgb,var(--blue) 9%,transparent);color:var(--blue)!important;font-weight:700;font-size:14.5px;white-space:nowrap}
+.credb:hover{background:color-mix(in srgb,var(--blue) 15%,transparent)}.credb b{font-variant-numeric:tabular-nums}.credb[hidden]{display:none}
+.amcred{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 8px 6px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--blue) 8%,transparent);color:var(--ink)!important}
+.amcred span{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:14px;color:var(--blue)}.amcred b{font-size:15px;font-variant-numeric:tabular-nums}
+.wl-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;margin-bottom:18px}
+.wl-bal{display:flex;flex-direction:column;gap:6px;padding:24px;border-radius:18px;color:#fff;background:radial-gradient(120% 140% at 100% 0%,#7c4ddb 0%,#5b2fb3 45%,#3f1f86 100%);box-shadow:0 12px 34px color-mix(in srgb,#5b2fb3 30%,transparent)}
+.wl-k{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.wl-bal>b{font-family:'Bricolage Grotesque',var(--font,inherit);font-weight:700;font-size:44px;line-height:1.05;letter-spacing:-.02em;margin-top:4px}.wl-hold{font-size:13.5px;opacity:.85}
+.wl-acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.wl-acts .btn{background:#fff;color:#4a23a0;border-color:#fff}.wl-acts .btn.sec{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
+.wl-how{list-style:none;margin:0;padding:6px 18px;border:1px solid var(--line);border-radius:18px;background:var(--card);display:flex;flex-direction:column}
+.wl-how li{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.wl-how li:first-child{border-top:0}.wl-how li>svg{color:var(--blue);flex:none;margin-top:2px}
+.wl-how b{display:block;font-size:14.5px}.wl-how span{font-size:13.5px;color:var(--mute)}
+.wl-card{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:4px 20px 10px;margin-bottom:16px}.wl-card h2{font-size:17px;margin:14px 0 4px}
+.wl-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.wl-card h2+.wl-row{border-top:0}
+.wl-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}.wl-ic.in{background:color-mix(in srgb,#16a34a 12%,transparent);color:#16a34a}.wl-ic.out{background:var(--soft);color:var(--mute)}
+.wl-l{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.wl-l b{font-size:14.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.wl-l span{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.wl-amt{font-variant-numeric:tabular-nums;font-size:15px}.wl-amt.in{color:#16a34a}
+.wl-held{font-style:normal;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:20px;background:color-mix(in srgb,#d97706 14%,transparent);color:#b45309}
+.wl-st{font-style:normal;font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap}.wl-st.wait{background:color-mix(in srgb,#d97706 14%,transparent);color:#b45309}.wl-st.ok{background:color-mix(in srgb,#16a34a 14%,transparent);color:#16a34a}.wl-st.bad{background:var(--soft);color:var(--mute)}
+.wl-empty{display:flex;flex-direction:column;align-items:center;gap:4px;padding:26px 10px;text-align:center;color:var(--mute)}.wl-empty b{color:var(--ink)}.wl-empty svg{color:var(--blue)}
+.wl-wd{display:flex;flex-direction:column;gap:12px;padding-bottom:16px}.wl-wd label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+.wl-wd input{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;background:var(--bg);color:var(--ink)}
+.wd-amt{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding-left:12px;max-width:300px}.wd-amt input{border:0;flex:1;font-size:18px;font-weight:700}.wd-amt .linkbtn{background:none;border:0;color:var(--blue);font:inherit;font-weight:700;padding:0 12px;cursor:pointer}
+.wd-m{align-self:flex-start;flex-wrap:wrap}.wl-wd .pair{max-width:420px}.wl-wd .tf-code{max-width:240px}
+.cpay{display:flex;gap:12px;margin-top:14px;padding:14px;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--blue) 35%,var(--line));background:color-mix(in srgb,var(--blue) 6%,var(--card))}
+.cpay>span{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue);flex:none}
+.cpay>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.cpay p{margin:0;font-size:13.5px;color:var(--mute)}.cpay form{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.cpay.off{border-color:var(--line);background:var(--card)}.tf-code.sm{height:46px;font-size:20px;max-width:none;letter-spacing:.2em}
+.wa{margin-bottom:16px}.wa h2{margin:0 0 8px;font-size:17px}.wa-row{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}.wa-row>div:first-child{display:flex;flex-direction:column;gap:2px;min-width:0}.wa-a{display:flex;gap:8px;flex:none}
+.wa-give{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}.wa-g{display:grid;grid-template-columns:1.2fr .8fr 1.6fr auto;gap:8px}.wa-g input{height:40px;border:1px solid var(--line);border-radius:9px;padding:0 10px;font:inherit;background:var(--bg);color:var(--ink)}
+@media(max-width:860px){.wl-hero{grid-template-columns:1fr}}
+@media(max-width:640px){.credb{display:none!important}.wl-bal>b{font-size:38px}.wa-g{grid-template-columns:1fr}.wa-row{flex-direction:column;align-items:stretch}.wl-card{padding:4px 14px 10px}}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("lw_theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 </head>
@@ -1055,7 +1088,7 @@ tr.lwrow.us td{background:color-mix(in srgb,var(--blue) 10%,var(--card))}
           <div class="atabs" id="atabs"><button data-t="all" class="on">All</button><button data-t="buy">Buying</button><button data-t="sell">Selling</button></div>
           <div class="alist" id="alist"></div><div class="afoot"><a href="#" id="aread">Mark all as read</a><a href="#orders">All orders</a></div></div></div>
       <a class="cartb" href="#cart" aria-label="Cart"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="20.5" r="1.3"/><circle cx="18" cy="20.5" r="1.3"/><path d="M2 3h2.2l2.5 11.6a2 2 0 0 0 2 1.6h9.4a2 2 0 0 0 1.95-1.55L21.6 7H5.3"/></svg><i id="cc">0</i></a></div>
-      <a class="btn sec" id="admBtn" href="#admin" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg>Admin</a><button class="btn" id="signin">Sign in</button>
+      <a class="credb" id="credb" href="#wallet" hidden aria-label="Store credit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H18v3"/><path d="M3 7.5V17a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5.5A2.5 2.5 0 0 1 3 7.5z"/><circle cx="16" cy="13.5" r="1.3"/></svg><b></b></a><a class="btn sec" id="admBtn" href="#admin" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg>Admin</a><button class="btn" id="signin">Sign in</button>
       <div class="acct" id="acct" hidden><button type="button" class="acctb" id="acctB" aria-haspopup="menu" aria-expanded="false" aria-controls="acctM"><span class="av" id="acctAv"></span><span class="acctn" id="acctN"></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
         <div class="acctm" id="acctM" role="menu" hidden></div></div>
     </nav>
@@ -1174,7 +1207,7 @@ tr.lwrow.us td{background:color-mix(in srgb,var(--blue) 10%,var(--card))}
     <div><h2 style="margin-top:0">Most wanted</h2><div id="reqList"></div></div>
   </div>
 </div></div>
-<div class="view" id="v-wallet"><div class="wrap sec"><div class="pagehead"><h1>Wallet</h1><p class="mute">Your Lootwyn balance: money from sales, refunds you chose to keep as balance, and payouts.</p></div><div id="walBody"></div></div></div>
+<div class="view" id="v-wallet"><div class="wrap sec"><div class="pagehead"><h1>Store credit</h1><p class="mute">One balance for everything: refunds and cancelled orders come back here, sellers’ earnings land here, and you can spend it on anything Lootwyn sells.</p></div><div id="walBody"></div></div></div>
 <div class="view" id="v-orders"><div class="wrap sec"><div class="pagehead"><h1>My orders</h1><p class="mute">Every Lootwyn order you’ve made, with its live delivery status.</p></div><div id="ordList"></div></div></div>
 <div class="view" id="v-claim"><div class="wrap sec"><div id="clBody"></div></div></div>
 <div class="view" id="v-seller"><div class="wrap sec"><div id="slBody"></div></div></div>
@@ -1794,8 +1827,9 @@ function renderCart(){
   if(!CART.length){$('#cartBody').innerHTML='<h1>Your cart is empty</h1><p><a href="#home">Keep shopping</a></p>';return}
   const sub=CART.reduce((s,x)=>s+x.p,0),fee=CART.reduce((s,x)=>s+(x.nofee?0:FEE(x.p)),0);
   $('#cartBody').innerHTML=`<h1>Cart</h1><div class="op" style="padding-top:0"><div class="box">${CART.map((x,i)=>`<div style="display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)">${im(x.img,x.t,'ico').replace('class="im ico"','class="im" style="width:56px;height:56px;border-radius:6px"')}<div style="flex:1"><b>${esc(x.t)}</b><div class="mute sm">Seller: ${esc(x.s)}</div></div><span class="num"><b>${$f(x.p)}</b></span><button class="btn sec" data-rm="${i}" aria-label="Remove">Remove</button></div>`).join('')}</div>
-   <div class="buy box pad"><div class="line"><span>Items</span><span class="num">${$f(sub)}</span></div><div class="line"><span>Payment fees</span><span class="num">${$f(fee)}</span></div><div class="line tot"><span>Total</span><span class="num">${$f(sub+fee)}</span></div>${PATHMODE?`<button class="btn big" id="checkout" style="margin-top:12px" disabled>Checkout opens soon</button><p class="proto">We're switching on card and crypto payments now. Nothing is charged before then. ${ME?'We\'ll let you know at '+esc(ME.email)+' the moment checkout opens.':'<a href="#" id="notifyMe">Create a free account</a> and we\'ll tell you the moment it opens.'}</p>`:`<button class="btn big" id="checkout" style="margin-top:12px">Place order</button><p class="proto">Preview: no payment is taken. Placing the order opens the order page with seller chat.</p>`}</div></div>`;
+   <div class="buy box pad"><div class="line"><span>Items</span><span class="num">${$f(sub)}</span></div><div class="line"><span>Payment fees</span><span class="num">${$f(fee)}</span></div><div class="line tot"><span>Total</span><span class="num">${$f(sub+fee)}</span></div>${PATHMODE?`${credPayHTML(sub+fee)}<button class="btn big${CRED.a>0?' sec':''}" id="checkout" style="margin-top:12px" disabled>Card and crypto checkout opens soon</button><p class="proto">We're switching on card and crypto payments now. Nothing is charged before then. ${ME?'We\'ll let you know at '+esc(ME.email)+' the moment checkout opens.':'<a href="#" id="notifyMe">Create a free account</a> and we\'ll tell you the moment it opens.'}</p>`:`<button class="btn big" id="checkout" style="margin-top:12px">Place order</button><p class="proto">Preview: no payment is taken. Placing the order opens the order page with seller chat.</p>`}</div></div>`;
   $$('[data-rm]').forEach(b=>b.onclick=()=>{CART.splice(+b.dataset.rm,1);saveCart();renderCart()});
+  bindCredPay(sub+fee);if(PATHMODE&&ME&&CRED.a==null)loadCredit().then(()=>{if(curRoute()==='cart'&&CRED.a>0)renderCart()});
   $('#checkout').onclick=placeOrders;const nm=$('#notifyMe');if(nm)nm.onclick=e=>{e.preventDefault();openAuth('up')};
 }
 
@@ -1998,9 +2032,9 @@ document.addEventListener('keydown',e=>{const t=e.target,typing=/^(INPUT|TEXTARE
   if(((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')||(e.key==='/'&&!typing)){e.preventDefault();const q=$('#q');q.focus();q.select()}});
 $('#q').placeholder='Search games and items   ( / )';
 /* accounts: the live site keeps them on Cloudflare (email + password now; Discord and Google next) */
-let ME=null,AUTHMODE='in',ME_KNOWN=false;
+let ME=null,AUTHMODE='in',ME_KNOWN=false;const CRED={a:null,h:0,d:null,uid:undefined};
 const api=(path,body)=>fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.error||'Something went wrong'),{code:d.code});return d});
-function drawMe(){const b=$('#signin');if(!b)return;if(ME_KNOWN&&PATHMODE){const want=!!(ME&&ME.role==='admin');if(want!==STAFF_VIEW){let ok=false;try{if(want)localStorage.setItem('lw_staff','1');else localStorage.removeItem('lw_staff');ok=(localStorage.getItem('lw_staff')==='1')===want}catch(e){}if(ok){location.reload();return}}}{const was=document.body.classList.contains('staff'),now=!!(ME&&ME.role==='admin');document.body.classList.toggle('staff',now);if(was!==now&&curRoute()!=='admin')setTimeout(route,0)}const ab=$('#admBtn');if(ab)ab.hidden=!(ME&&ME.role==='admin');if(curRoute()==='admin')renderAdmin();drawAdmBar();b.hidden=!!ME;$('#acct').hidden=!ME;if(ME){drawAcctAv();$('#acctN').textContent=ME.name}else closeAcct();drawSus();if(curRoute()==='profile')renderProfile();if(curRoute()==='settings')renderSettings();if(curRoute()==='sell')renderBecome();if(curRoute()==='seller')renderSeller()}
+function drawMe(){const b=$('#signin');if(!b)return;if(ME_KNOWN&&((ME&&ME.id)||null)!==CRED.uid){CRED.uid=(ME&&ME.id)||null;CRED.d=null;CRED.a=null;setTimeout(loadCredit,0)}if(ME_KNOWN&&PATHMODE){const want=!!(ME&&ME.role==='admin');if(want!==STAFF_VIEW){let ok=false;try{if(want)localStorage.setItem('lw_staff','1');else localStorage.removeItem('lw_staff');ok=(localStorage.getItem('lw_staff')==='1')===want}catch(e){}if(ok){location.reload();return}}}{const was=document.body.classList.contains('staff'),now=!!(ME&&ME.role==='admin');document.body.classList.toggle('staff',now);if(was!==now&&curRoute()!=='admin')setTimeout(route,0)}const ab=$('#admBtn');if(ab)ab.hidden=!(ME&&ME.role==='admin');if(curRoute()==='admin')renderAdmin();drawAdmBar();b.hidden=!!ME;$('#acct').hidden=!ME;if(ME){drawAcctAv();$('#acctN').textContent=ME.name}else closeAcct();drawSus();if(curRoute()==='profile')renderProfile();if(curRoute()==='settings')renderSettings();if(curRoute()==='sell')renderBecome();if(curRoute()==='seller')renderSeller()}
 function openAuth(mode){if(!PATHMODE){toast('Accounts open on the live site (lootwyn.ibaddie.workers.dev).');return}AUTHMODE=mode||'in';const up=AUTHMODE==='up';
   $('#authT').textContent=up?'Create your account':'Welcome back';$('#authS').textContent=up?'Free, takes 20 seconds. You can buy right away and apply to sell.':'Sign in to buy, chat with sellers and track orders.';
   $('#authNameL').hidden=!up;$('#authLegal').hidden=!up;$('#authGo').textContent=up?'Create account':'Sign in';$('#authPw').autocomplete=up?'new-password':'current-password';
@@ -2026,7 +2060,7 @@ AICO.help='<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 0 1 5 .9c0
 const aico=k=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AICO[k]}</svg>`;
 function drawAcctMenu(sure){const M=$('#acctM');if(!ME)return;const seller=ME.role==='seller'||ME.role==='admin',role=ME.suspended?'Suspended':{admin:'Admin',seller:'Seller',buyer:'Buyer'}[ME.role]||'';
   const it=(href,k,t)=>`<a role="menuitem" href="${href}" class="ami">${aico(k)}<span>${t}</span></a>`;
-  M.innerHTML=`<a class="amh" href="#profile" role="menuitem" title="Your profile">${pav(ME,'big')}<div><b>${esc(ME.name)}</b><span>${esc(ME.email)}</span><small>View and edit profile</small></div>${role?`<em class="role ${ME.suspended?'sus':ME.role}">${role}</em>`:''}</a>
+  M.innerHTML=`<a class="amh" href="#profile" role="menuitem" title="Your profile">${pav(ME,'big')}<div><b>${esc(ME.name)}</b><span>${esc(ME.email)}</span><small>View and edit profile</small></div>${role?`<em class="role ${ME.suspended?'sus':ME.role}">${role}</em>`:''}</a><a class="amcred" href="#wallet" role="menuitem"><span>${sv('wallet2',17)}Store credit</span><b id="amCred">${CRED.a!=null?$f(CRED.a):'…'}</b></a>
     <div class="amg">${it('#orders','orders','My orders')}${seller?it('#seller','sell','My offers'):''}${it('#messages','msg','Messages')}${it('#claim','claim','Claim an order')}<button type="button" role="menuitem" class="ami" id="amHelp">${aico('help')}<span>Help &amp; support</span></button><button type="button" role="menuitemcheckbox" aria-checked="${SND.on}" class="ami" id="amSnd">${sv(SND.on?'bell':'belloff',18)}<span>Notification sounds</span><em class="snd-st">${SND.on?'On':'Off'}</em></button>${seller?'':it('#sell','sell','Become a seller')}${it('#settings','gear','Settings')}${ME.role==='admin'?it('#admin','admin','Admin'):''}</div>
     <div class="amg">${sure?`<div class="amsure"><b>Log out of Lootwyn?</b><div><button type="button" class="btn" id="amYes">Log out</button><button type="button" class="btn sec" id="amNo">Stay</button></div></div>`:`<button type="button" role="menuitem" class="ami out" id="amOut">${aico('out')}<span>Log out</span></button>`}</div>`;
   M.querySelectorAll('a.ami,a.amh').forEach(a=>a.addEventListener('click',()=>closeAcct()));
@@ -2332,7 +2366,8 @@ function bindSellers(){$('#admBody').querySelectorAll('[data-sa]').forEach(x=>x.
 /* users: roles, and suspensions that climb a ladder (staff can pick any step, or permanent straight away) */
 const LADDER=['1 day','3 days','1 week','1 month','6 months','1 year','Permanent'];
 const susTxt=s=>s?(s.until?`${s.label}, until ${new Date(s.until).toLocaleDateString([], {day:'numeric',month:'short',year:'numeric'})}`:'permanent'):'';
-function admUsers(){const u=ADM.users;if(!u)return'<p class="mute">Loading…</p>';
+function admUsers(){const u=ADM.users;if(!u)return'<p class="mute">Loading…</p>';return admMoney()+admUsers0()}
+function admUsers0(){const u=ADM.users;
   return `<p class="mute" style="margin:12px 0">${u.length} account${u.length===1?'':'s'}. Suspended people can still sign in to read the reason and appeal, but can’t buy, sell, withdraw or change their profile, and their listings pause. Each new suspension suggests the next step: ${LADDER.join(', ')}.</p>
   <div class="box dvwrap"><table class="dvt"><thead><tr><th>User</th><th>Role</th><th>Status</th><th>Orders</th><th>Joined</th><th>Last sign-in</th></tr></thead><tbody>${u.map(x=>{const nx=Math.min(6,x.strikes||0);return `<tr><td><a href="#profile" data-pfn="${esc(x.name)}"><b>${esc(x.name)}</b></a><div class="mute">${esc(x.email)}</div>
     ${ADM.susp===x.id?`<form class="suspf" data-susp="${esc(x.id)}"><b>Suspend ${esc(x.name)}</b><span class="mute sm">${x.strikes?`${x.strikes} earlier suspension${x.strikes>1?'s':''}, so the next step is ${LADDER[nx].toLowerCase()}.`:'First suspension: the first step is 1 day.'}</span>
@@ -2343,7 +2378,7 @@ function admUsers(){const u=ADM.users;if(!u)return'<p class="mute">Loading…</p
     <td><select class="mini" data-role="${x.id}" ${x.id===ME.id?'disabled':''}>${['buyer','seller','admin'].map(r=>`<option value="${r}" ${x.role===r?'selected':''}>${r}</option>`).join('')}</select></td>
     <td>${x.suspended?`<span class="pill warn">Suspended · ${esc(susTxt(x.suspended))}</span><div class="mute sm" style="max-width:280px;margin:4px 0">${esc(x.suspended.reason)}</div><button class="mini" data-lift="${esc(x.id)}">Lift suspension</button>`:x.id===ME.id?'<span class="mute">You</span>':`<span class="pill on">Active</span>${x.strikes?` <span class="mute sm">${x.strikes} past</span>`:''}<div style="margin-top:4px"><button class="mini" data-sus="${esc(x.id)}">Suspend…</button></div>`}</td>
     <td>${x.orders}</td><td>${new Date(x.created).toLocaleDateString()}</td><td>${x.last?dvAgo(x.last):'–'}</td></tr>`}).join('')}</tbody></table></div>`}
-function bindUsers(){const B=$('#admBody');
+function bindUsers(){const B=$('#admBody');bindMoney();
   B.querySelectorAll('[data-pfn]').forEach(a=>a.onclick=e=>{e.preventDefault();openProfile(a.dataset.pfn)});
   B.querySelectorAll('[data-sus]').forEach(b=>b.onclick=()=>{ADM.susp=b.dataset.sus;drawAdmin()});
   B.querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>{ADM.susp=null;drawAdmin()});
@@ -2505,12 +2540,6 @@ $('#reqList').onclick=async e=>{const v=e.target.dataset.rv,c=e.target.dataset.r
 $('#reqForm').onsubmit=async e=>{e.preventDefault();if(!ME)return openAuth('in');try{await api('/api/requests',{game:$('#rGame').value,cat:$('#rCat').value});e.target.reset();toast('Requested. Your vote is counted.')}catch(x){toast(x.message)}renderReq()};
 
 /* wallet (real) */
-function renderWallet(){const B=$('#walBody');if(!B)return;
-  if(!ME){B.innerHTML=`<div class="box pad ctr"><p class="mute">Sign in to see your balance.</p><button class="btn" id="walIn">Sign in</button></div>`;$('#walIn').onclick=()=>openAuth('in');return}
-  const seller=ME.role==='seller'||ME.role==='admin';
-  B.innerHTML=`<div class="g3"><div class="statc"><span>Available</span><b class="num">${$f(0)}</b></div><div class="statc"><span>On hold (orders still in protection)</span><b class="num">${$f(0)}</b></div><div class="statc"><span>Paid out so far</span><b class="num">${$f(0)}</b></div></div>
-    <div class="box pad ctr" style="margin-top:14px"><b>No transactions yet</b><p class="mute" style="margin:6px 0 0">${seller?'Money from your sales appears here line by line, each with its order number and the reason for any hold. Payouts open together with checkout.':'Refunds you choose to keep as balance will appear here.'}</p>${seller?'<a class="btn sec" style="margin-top:12px" href="#seller">Open my seller dashboard</a>':''}</div>`}
-
 /* my orders (real) */
 async function renderOrders(){const B=$('#ordList');if(!B)return;
   if(!ME){B.innerHTML=`<div class="box pad ctr"><p class="mute">Sign in to see your orders, or claim one with your order number.</p><div class="pair"><button class="btn" id="ordIn">Sign in</button><a class="btn sec" href="#claim">Claim an order</a></div></div>`;$('#ordIn').onclick=()=>openAuth('in');return}
@@ -2595,7 +2624,7 @@ function metaFor(h){let m;const usd=n=>'$'+(+n).toFixed(2);
     return [`Buy ${g.n} ${what} Below Market Price – Live Prices | Lootwyn`,`${g.n} ${what.toLowerCase()} priced below the biggest marketplaces, rechecked every 15 minutes. Delivered in game by our own bots, and your money is held until the trade arrives.`,null]}}
   const fixed={home:['Lootwyn – MM2 Items Below Market Price, Delivered in Minutes','Murder Mystery 2 godlys, ancients, chromas and sets, priced below the biggest marketplaces and rechecked every 15 minutes. Delivered in game by our own bots; your money is held until the trade arrives.'],
     cart:['Cart | Lootwyn','Your cart.'],profile:['Profile | Lootwyn','A Lootwyn member’s profile and feedback.'],settings:['Settings | Lootwyn','Your Lootwyn account: username, sign-in, devices, preferences, standing and your data.'],claim:['Claim Your Order – Live Delivery Tracking | Lootwyn','Claim your Lootwyn order and watch our delivery bot trade your items in Murder Mystery 2, live.'],delivery:['Deliveries | Lootwyn','Staff only.'],admin:['Admin | Lootwyn','Staff only.'],seller:['My offers | Lootwyn','Your offers, prices and delivery on Lootwyn.'],sell:['Sell Game Items & Accounts – Low Fees | Lootwyn','Sell on Lootwyn with fees from 2.5% and payouts after delivery.'],support:['Help – Answers in Seconds, a Person When You Need One | Lootwyn','Get answers about orders, delivery, refunds and selling in seconds. When it needs a person, they see your whole conversation and reply in writing.'],
-    request:['Request a Game | Lootwyn','Ask us to add a game.'],messages:['Messages | Lootwyn','Your conversations with buyers and sellers.'],terms:['Terms of Service | Lootwyn','How buying and selling on Lootwyn works.'],privacy:['Privacy Policy | Lootwyn','What data Lootwyn collects and why.'],refunds:['Refunds and Buyer Protection | Lootwyn','When and how you get your money back on Lootwyn.'],cookies:['Cookies | Lootwyn','The one cookie Lootwyn uses.'],orders:['Your Orders | Lootwyn','Your purchases and sales.'],wallet:['Wallet | Lootwyn','Your balance and payouts.']};
+    request:['Request a Game | Lootwyn','Ask us to add a game.'],messages:['Messages | Lootwyn','Your conversations with buyers and sellers.'],terms:['Terms of Service | Lootwyn','How buying and selling on Lootwyn works.'],privacy:['Privacy Policy | Lootwyn','What data Lootwyn collects and why.'],refunds:['Refunds and Buyer Protection | Lootwyn','When and how you get your money back on Lootwyn.'],cookies:['Cookies | Lootwyn','The one cookie Lootwyn uses.'],orders:['Your Orders | Lootwyn','Your purchases and sales.'],wallet:['Store credit | Lootwyn','Your Lootwyn store credit: refunds, cancellations and sellers’ earnings in one balance.']};
   const f=fixed[h]||['Lootwyn','Lootwyn game item marketplace.'];return [f[0],f[1],h==='home'?{'@context':'https://schema.org','@type':'WebSite',name:'Lootwyn',url:SITE_URL+'/'}:null]}
 window.__LW={routes:()=>['home','terms','privacy','refunds','cookies',...Object.keys(G).flatMap(g=>G[g].cats.map(c=>`g-${g}-${c}`)),...ITEMS.map(i=>'p-'+i.k),...L.map(l=>'o-'+l.id),'sell','support','request','claim','profile','settings','seller','orders','messages','wallet'],path:R2P,nav,ready:()=>!!PFEED};
 function route(){
@@ -2958,6 +2987,64 @@ async function renderProfile(){const B=$('#pfBody');if(!B)return;const id=new UR
   if(own&&id!==ME.name&&PATHMODE)history.replaceState(history.state,'','/profile/?id='+encodeURIComponent(ME.name));
   try{PF.view=(await api('/api/people/'+encodeURIComponent(key))).profile}catch(e){B.innerHTML='<div class="box pad ctr"><b>This profile isn’t available</b><p class="mute">It may have been removed.</p><a class="btn" href="#home">Back to the shop</a></div>';return}
   drawProfile(own)}
+/* ===== Store credit: one balance for refunds, cancellations and sellers' earnings ===== */
+SV.wallet2='<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H18v3"/><path d="M3 7.5V17a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5.5A2.5 2.5 0 0 1 3 7.5z"/><circle cx="16" cy="13.5" r="1.3"/>';
+SV.plus='<path d="M12 5v14M5 12h14"/>';SV.minus='<path d="M5 12h14"/>';SV.refund2='<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>';
+const WK={refund:['Refund','refund2'],cancel:['Order cancelled','refund2'],sale:['Sale','store'],purchase:['Bought with credit','bag'],withdrawal:['Withdrawal','wallet2'],withdrawal_back:['Withdrawal returned','refund2'],adjust:['From Lootwyn','info']};
+async function loadCredit(){if(!PATHMODE||!ME){CRED.a=null;drawCredit();return}try{const d=await api('/api/wallet');CRED.d=d;CRED.a=d.available;CRED.h=d.held}catch(e){}drawCredit()}
+function drawCredit(){const b=$('#credb');if(!b)return;const on=!!(ME&&CRED.a!=null);b.hidden=!on;if(on){b.querySelector('b').textContent=$f(CRED.a);b.title='Store credit: '+$f(CRED.a)+(CRED.h?' · '+$f(CRED.h)+' on hold':'')}
+  const m=$('#amCred');if(m)m.textContent=CRED.a!=null?$f(CRED.a):''}
+function renderWallet(){const B=$('#walBody');if(!B)return;
+  if(!ME){B.innerHTML=`<div class="box pad ctr"><p class="mute">Sign in to see your store credit.</p><button class="btn" id="walIn">Sign in</button></div>`;$('#walIn').onclick=()=>openAuth('in');return}
+  if(!CRED.d)B.innerHTML='<p class="mute ctr">Loading…</p>';
+  loadCredit().then(drawWallet)}
+const WL={wd:false,m:'paypal',code:false};
+function drawWallet(){const B=$('#walBody'),d=CRED.d;if(!B||!d)return;const seller=d.seller;
+  const row=x=>{const k=WK[x.kind]||['Change','info'],pos=x.amount>0,held=x.avail>now();return `<div class="wl-row"><span class="wl-ic ${pos?'in':'out'}">${sv(k[1],17)}</span><div class="wl-l"><b>${k[0]}${held?'<em class="wl-held">on hold until '+new Date(x.avail).toLocaleDateString(undefined,{day:'numeric',month:'short'})+'</em>':''}</b><span>${esc(x.note||'')}${x.ref&&/^LW-/.test(x.ref)?' · '+esc(x.ref):''} · ${new Date(x.created).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}</span></div><b class="wl-amt ${pos?'in':'out'}">${pos?'+':'−'}${$f(Math.abs(x.amount))}</b></div>`};
+  const wst={requested:['Waiting','wait'],sent:['Sent','ok'],rejected:['Returned to your credit','bad']};
+  B.innerHTML=`<div class="wl-hero"><div class="wl-bal"><span class="wl-k">${sv('wallet2',16)}Store credit</span><b class="num">${$f(d.available)}</b>${d.held?`<span class="wl-hold">+ ${$f(d.held)} on hold until buyers’ protection ends</span>`:'<span class="wl-hold">Ready to spend</span>'}
+      <div class="wl-acts"><a class="btn" href="#g-mm2-items">${sv('bag',16)}Shop with it</a>${seller?`<button class="btn sec" type="button" id="wlWd">${sv('wallet2',16)}Withdraw</button>`:''}</div></div>
+    <ul class="wl-how"><li>${sv('refund2',18)}<div><b>Refunds and cancellations</b><span>If an order is cancelled or refunded, the money comes back here straight away.</span></div></li>
+      <li>${sv('store',18)}<div><b>Sellers’ earnings</b><span>Every sale lands here once the buyer’s protection ends. Spend it on other sellers’ items, or withdraw it.</span></div></li>
+      <li>${sv('shield',18)}<div><b>Protected by your code</b><span>${d.twofa?'With 2-step verification on, spending or withdrawing asks for your app’s code.':'Turn on <a href="#settings">2-step verification</a> so nobody else can spend it.'}</span></div></li></ul></div>
+    ${WL.wd&&seller?wdForm(d):''}
+    ${d.withdrawals.length?`<section class="wl-card"><h2>Withdrawals</h2>${d.withdrawals.map(w=>`<div class="wl-row"><span class="wl-ic out">${sv('wallet2',17)}</span><div class="wl-l"><b>${$f(w.amount)} to ${esc((d.methods||{})[w.method]||w.method)}</b><span>${esc(w.dest)} · ${new Date(w.created).toLocaleDateString()}${w.note?' · '+esc(w.note):''}</span></div><em class="wl-st ${(wst[w.status]||[])[1]}">${(wst[w.status]||[w.status])[0]}</em></div>`).join('')}</section>`:''}
+    <section class="wl-card"><h2>History</h2>${d.history.length?d.history.map(row).join(''):`<div class="wl-empty">${sv('wallet2',24)}<b>Nothing yet</b><span>${seller?'Your sales, refunds and withdrawals will show here, each with its order number.':'Refunds and cancelled orders will show here, each with its order number.'}</span></div>`}</section>`;
+  const w=$('#wlWd');if(w)w.onclick=()=>{WL.wd=!WL.wd;drawWallet();const f=$('#wdAmt');f&&f.focus()};bindWd(d)}
+function wdForm(d){if(!d.twofa)return `<section class="wl-card wl-wd"><h2>Withdraw</h2><div class="tf-pitch must"><span>${sv('shield',24)}</span><div><b>Turn on 2-step verification first</b><p>Every withdrawal asks for a code from your phone, so only you can take money out.</p></div></div><a class="btn st-wide" href="#settings">Set it up in Settings</a></section>`;
+  const ph={paypal:'Your PayPal email',usdt:'Your TRC20 address (starts with T)',wise:'Your Wise email'}[WL.m];
+  return `<form class="wl-card wl-wd" id="wdF"><h2>Withdraw</h2><p class="mute sm">Available: <b>${$f(d.available)}</b> · smallest withdrawal ${$f(d.min)} · we send it by hand, usually within 1 business day.</p>
+    <label>Amount (US dollars)<div class="wd-amt"><span>$</span><input id="wdAmt" inputmode="decimal" placeholder="0.00" required><button type="button" class="linkbtn" id="wdMax">All</button></div></label>
+    <div class="st-seg wd-m" role="radiogroup" aria-label="Payout method">${Object.entries(d.methods).map(([k,v])=>`<button type="button" role="radio" aria-checked="${WL.m===k}" data-wdm="${k}">${esc(v)}</button>`).join('')}</div>
+    <label>Send it to<input id="wdTo" placeholder="${ph}" autocomplete="off" required></label>
+    <label>Code from your authenticator app<input class="tf-code" id="wdCode" inputmode="numeric" autocomplete="one-time-code" maxlength="9" placeholder="000000" required></label>
+    <p class="st-err" id="wdErr" hidden></p><div class="pair"><button class="btn" type="submit">Request withdrawal</button><button class="btn sec" type="button" id="wdX">Cancel</button></div></form>`}
+function bindWd(d){const f=$('#wdF');if(!f)return;
+  $$('[data-wdm]').forEach(b=>b.onclick=()=>{WL.m=b.dataset.wdm;const a=$('#wdAmt').value,t=$('#wdTo').value;drawWallet();$('#wdAmt').value=a;$('#wdTo').value=t});
+  $('#wdMax').onclick=()=>{$('#wdAmt').value=d.available.toFixed(2)};$('#wdX').onclick=()=>{WL.wd=false;drawWallet()};
+  f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('[type=submit]'),E=$('#wdErr');b.disabled=true;E.hidden=true;
+    try{await api('/api/wallet/withdraw',{amount:+$('#wdAmt').value.replace(',','.'),method:WL.m,to:$('#wdTo').value,code:$('#wdCode').value});WL.wd=false;toast('Withdrawal requested. You’ll see it marked “Sent” here.');renderWallet()}
+    catch(x){E.textContent=x.message;E.hidden=false;b.disabled=false}}}
+/* paying with store credit in the cart (Lootwyn's own items, priced on the server) */
+function credPayHTML(total){if(!PATHMODE||!ME||CRED.a==null)return '';const house=CART.every(x=>x.s===HOUSE&&/-h$/.test(x.k||''));
+  if(!house)return CRED.a>0?`<div class="cpay off"><span>${sv('wallet2',18)}</span><div><b>Store credit: ${$f(CRED.a)}</b><p>Store credit works on Lootwyn’s own items for now. Remove the others to pay with it.</p></div></div>`:'';
+  if(CRED.a<=0)return '';const enough=CRED.a+1e-9>=total;
+  return `<div class="cpay${enough?'':' off'}"><span>${sv('wallet2',18)}</span><div><b>Store credit: ${$f(CRED.a)}</b><p>${enough?`Pay the whole order with it. ${$f(CRED.a-total)} stays after.`:`You need ${$f(total-CRED.a)} more to pay with store credit.`}</p>
+    ${enough?`<form id="cpF">${ME.twofa?'<input class="tf-code sm" id="cpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="9" placeholder="Code from your app" aria-label="Code from your authenticator app" required>':''}<button class="btn big st-wide" type="submit">${sv('wallet2',17)}Pay ${$f(total)} with store credit</button><p class="st-err" id="cpErr" hidden></p></form>`:''}</div></div>`}
+function bindCredPay(total){const f=$('#cpF');if(!f)return;const c=$('#cpCode');if(c)c.oninput=()=>{c.value=c.value.replace(/\D/g,'').slice(0,6)};
+  f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('[type=submit]'),E=$('#cpErr');b.disabled=true;E.hidden=true;
+    try{const r=await api('/api/wallet/pay',{items:CART.map(x=>{const it=ITEMS.find(i=>i.k===x.k.replace(/-h$/,''));return {k:it&&it.pk||x.k.replace(/-h$/,''),n:x.t}}),expect:Math.round(total*100)/100,code:c?c.value:''});
+      CART=[];saveCart();CRED.a=r.available;drawCredit();CL.id=r.id;CL.email=ME.email;CL.c='';CL.order=null;CL.mine=null;try{localStorage.setItem('lw_claim',JSON.stringify({id:r.id,email:ME.email}))}catch(x){}
+      toast('Paid with store credit. Now tell us your Roblox username.');nav('claim')}
+    catch(x){E.textContent=x.message+(x.code==='price'?' Refresh the page to see it.':'');E.hidden=false;b.disabled=false;if(c)c.select()}}}
+/* admin: withdrawals waiting to be sent, and giving store credit */
+const WA={list:null};
+function admMoney(){return `<section class="box pad wa"><h2>Store credit and withdrawals</h2><div id="waList"><p class="mute">Loading…</p></div>
+  <form class="wa-give" id="waF"><b>Give or correct store credit</b><div class="wa-g"><input id="waWho" placeholder="Email or username" required><input id="waAmt" inputmode="decimal" placeholder="Amount, e.g. 5 or -5" required><input id="waNote" placeholder="Reason (they see it)" required><button class="btn" type="submit">Add</button></div></form></section>`}
+async function bindMoney(){const L=$('#waList');if(!L)return;try{WA.list=(await api('/api/wallet/admin/list',{})).withdrawals}catch(e){L.innerHTML='<p class="mute">'+esc(e.message)+'</p>';return}
+  L.innerHTML=WA.list.length?WA.list.map(w=>`<div class="wa-row"><div><b>$${(+w.amount).toFixed(2)} · ${esc(w.name)}</b><span class="mute sm">${esc({paypal:'PayPal',usdt:'USDT TRC20',wise:'Wise'}[w.method]||w.method)}: <code>${esc(w.dest)}</code> · ${new Date(w.created).toLocaleString()}</span>${w.note?`<span class="mute sm">${esc(w.note)}</span>`:''}</div>${w.status==='requested'?`<div class="wa-a"><button class="btn" data-wa="sent" data-id="${w.id}">I’ve sent it</button><button class="btn sec" data-wa="reject" data-id="${w.id}">Return to credit</button></div>`:`<em class="wl-st ${w.status==='sent'?'ok':'bad'}">${w.status==='sent'?'Sent':'Returned'}</em>`}</div>`).join(''):'<p class="mute">No withdrawal requests yet.</p>';
+  L.querySelectorAll('[data-wa]').forEach(b=>b.onclick=async()=>{let note='';if(b.dataset.wa==='reject'){note=prompt('Why? The seller sees this.')||'';if(!note)return}b.disabled=true;try{await api('/api/wallet/admin/withdrawal',{id:+b.dataset.id,action:b.dataset.wa,note});toast('Done');bindMoney()}catch(e){toast(e.message);b.disabled=false}});
+  const f=$('#waF');if(f)f.onsubmit=async e=>{e.preventDefault();try{await api('/api/wallet/admin/credit',{who:$('#waWho').value,amount:+$('#waAmt').value,note:$('#waNote').value});toast('Store credit updated');f.reset();if(ME)loadCredit()}catch(x){toast(x.message)}}}
 /* ===== Settings (/settings/): everything about your account in one calm place ===== */
 SV.phone='<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>';
 SV.monitor='<rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8 20.5h8M12 16.5v4"/>';

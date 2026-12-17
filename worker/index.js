@@ -8,7 +8,7 @@
 // re-checked at most once a minute: everyone pressing the button in that minute gets the same answer,
 // so the other sites never see more than one lookup per item per minute from us.
 
-import { delivery, strikeOf } from './delivery.js';
+import { delivery, strikeOf, event as dEvent, newId, tok as dTok } from './delivery.js';
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const BH_API = 'https://api.sublimelistings.com:5000';
@@ -336,6 +336,10 @@ export default {
     if (url.pathname === '/api/geo') {          // the visitor's country, for the currency suggestion (no location permission)
       return Response.json({ country: (req.cf && req.cf.country) || null }, { headers: { 'cache-control': 'private, no-store' } });
     }
+    if (url.pathname === '/api/wallet' || url.pathname.startsWith('/api/wallet/')) {
+      if (!env.DB) return Response.json({ error: 'Accounts are not switched on yet.' }, { status: 503 });
+      try { const b = req.method === 'POST' ? await req.json().catch(() => ({})) : {}; if (req.method === 'POST') { const o = req.headers.get('origin'); if (o && new URL(o).host !== url.host) return Response.json({ error: 'Bad origin' }, { status: 403 }); } return await wallet(req, env, url, url.pathname, b); } catch (e) { return Response.json({ error: 'Something went wrong. Please try again.' }, { status: 500 }); }
+    }
     if (/^\/api\/(me|auth\/|seller\/apply|account)/.test(url.pathname)) {
       if (!env.DB) return Response.json({ error: 'Accounts are not switched on yet.' }, { status: 503 });
       try { return await api(req, env, url); } catch (e) { return Response.json({ error: 'Something went wrong. Please try again.' }, { status: 500 }); }
@@ -514,4 +518,99 @@ async function twoStep(req, env, what, b, u, x) {
   if (what === 'disable') { await env.DB.prepare('UPDATE users SET totp_secret=NULL,totp_last=NULL,totp_codes=NULL WHERE id=?').bind(u.id).run(); return json({ ok: true }); }
   if (what === 'codes') { const codes = newCodes(); await env.DB.prepare('UPDATE users SET totp_codes=? WHERE id=?').bind(JSON.stringify(await Promise.all(codes.map(sha))), u.id).run(); return json({ ok: true, codes }); }
   return json({ error: 'Unknown setting.' }, 404);
+}
+
+// ---------------- store credit (/wallet/): one balance for refunds, cancellations and sellers' earnings ----------------
+// Every change is a row in `ledger`. A row counts once `avail` has passed (sellers' earnings wait out the buyer's protection).
+const WD_MIN = 10, WD_METHODS = { paypal: 'PayPal', usdt: 'USDT (TRC20)', wise: 'Wise' };
+async function balanceOf(env, uid) {
+  const t = Date.now(), r = await env.DB.prepare('SELECT COALESCE(SUM(CASE WHEN avail<=? THEN amount END),0) a, COALESCE(SUM(CASE WHEN avail>? AND amount>0 THEN amount END),0) h FROM ledger WHERE user_id=?').bind(t, t, uid).first();
+  return { available: r2(r.a), held: r2(r.h) };
+}
+const needCode = x => x.totp_secret ? json({ error: 'Type the 6-digit code from your authenticator app.', code: 'need_code' }, 401) : null;
+async function wallet(req, env, url, path, b) {
+  const u = await me(req, env); if (!u) return json({ error: 'Sign in first.' }, 401);
+  const x = await env.DB.prepare('SELECT * FROM users WHERE id=?').bind(u.id).first();
+  const seller = x.role === 'seller' || x.role === 'admin';
+  if (path === '/api/wallet' && req.method === 'GET') {
+    const hist = (await env.DB.prepare('SELECT id,amount,kind,ref,note,created,avail FROM ledger WHERE user_id=? ORDER BY created DESC,id DESC LIMIT 100').bind(u.id).all()).results;
+    const wds = (await env.DB.prepare('SELECT id,amount,method,dest,status,note,created,updated FROM withdrawals WHERE user_id=? ORDER BY created DESC LIMIT 20').bind(u.id).all()).results;
+    return json({ ...(await balanceOf(env, u.id)), seller, twofa: !!x.totp_secret, history: hist, withdrawals: wds, min: WD_MIN, methods: WD_METHODS });
+  }
+  if (req.method !== 'POST') return json({ error: 'Use POST' }, 405);
+  if (path.startsWith('/api/wallet/admin/')) {
+    if (x.role !== 'admin') return json({ error: 'Admins only.' }, 403);
+    if (path === '/api/wallet/admin/list') {
+      const r = (await env.DB.prepare("SELECT w.*,u.name,u.email FROM withdrawals w JOIN users u ON u.id=w.user_id ORDER BY CASE w.status WHEN 'requested' THEN 0 ELSE 1 END, w.created DESC LIMIT 60").all()).results;
+      return json({ withdrawals: r });
+    }
+    if (path === '/api/wallet/admin/withdrawal') {
+      const w = await env.DB.prepare("SELECT * FROM withdrawals WHERE id=? AND status='requested'").bind(+b.id || 0).first();
+      if (!w) return json({ error: 'That request isn’t waiting any more.' }, 409);
+      const note = String(b.note || '').trim().slice(0, 200);
+      if (b.action === 'sent') await env.DB.prepare("UPDATE withdrawals SET status='sent',note=?,updated=? WHERE id=?").bind(note || null, Date.now(), w.id).run();
+      else if (b.action === 'reject') {
+        if (!note) return json({ error: 'Write the reason, so the seller knows what to fix.' }, 400);
+        await env.DB.batch([env.DB.prepare("UPDATE withdrawals SET status='rejected',note=?,updated=? WHERE id=?").bind(note, Date.now(), w.id),
+          env.DB.prepare("INSERT INTO ledger(user_id,amount,kind,ref,note,created,avail) VALUES(?,?,'withdrawal_back',?,?,?,?)").bind(w.user_id, w.amount, 'W' + w.id, note, Date.now(), Date.now())]);
+      } else return json({ error: 'Unknown action' }, 400);
+      return json({ ok: true });
+    }
+    if (path === '/api/wallet/admin/credit') {                   // goodwill credit or a correction, always with a reason the member sees
+      const t = await env.DB.prepare('SELECT id FROM users WHERE lower(email)=lower(?) OR lower(name)=lower(?)').bind(String(b.who || '').trim(), String(b.who || '').trim()).first();
+      const amt = r2(+b.amount || 0), note = String(b.note || '').trim().slice(0, 200);
+      if (!t) return json({ error: 'No member with that email or username.' }, 404);
+      if (!amt || Math.abs(amt) > 5000) return json({ error: 'Enter an amount between -5000 and 5000.' }, 400);
+      if (!note) return json({ error: 'Write the reason. The member sees it in their history.' }, 400);
+      await env.DB.prepare("INSERT INTO ledger(user_id,amount,kind,ref,note,created,avail) VALUES(?,?,'adjust',?,?,?,?)").bind(t.id, amt, 'admin:' + x.name, note, Date.now(), Date.now()).run();
+      return json({ ok: true });
+    }
+    return json({ error: 'Unknown' }, 404);
+  }
+  if (await strikeOf(env, u)) return json({ error: 'Your account is suspended, so store credit can’t be used right now.', code: 'suspended' }, 403);
+  if (await limited(env, 'wal:' + u.id, 12, 600e3)) return json({ error: 'Too many tries. Wait 10 minutes.' }, 429);
+  if (path === '/api/wallet/pay') {                                // buy Lootwyn's own items with store credit
+    const raw = (Array.isArray(b.items) ? b.items : []).slice(0, 20), names = {};
+    const keys = raw.map(i => { const k = String((i && i.k) || i || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 80); if (i && i.n) names[k] = String(i.n).slice(0, 80); return k; }).filter(Boolean);
+    if (!keys.length) return json({ error: 'Your cart is empty.' }, 400);
+    const its = [];
+    for (const k of keys) {
+      const r = await check(k, env, req);
+      if (r.error || !r.house) return json({ error: 'One of the items isn’t available from Lootwyn right now. Remove it and try again.' }, 409);
+      const e = its.find(i => i.k === k); if (e) e.q++; else its.push({ k, n: names[k] || k, q: 1, p: r.house.p });
+    }
+    const total = r2(its.reduce((s, i) => s + i.p * i.q, 0));
+    if (b.expect && Math.abs(+b.expect - total) > 0.005) return json({ error: 'A price just changed. Check the new total and try again.', code: 'price', total }, 409);
+    const nc = needCode(x); if (nc && !b.code) return nc;
+    if (x.totp_secret && !(await secondFactor(env, x, b.code))) return json({ error: 'That code didn’t match. Use the newest code in your app.', code: 'need_code' }, 401);
+    const id = newId(), t = Date.now();
+    // take the money only if the balance covers it, in one statement, so two tabs can't spend it twice
+    const d = await env.DB.prepare("INSERT INTO ledger(user_id,amount,kind,ref,note,created,avail) SELECT ?,?,'purchase',?,?,?,? WHERE (SELECT COALESCE(SUM(amount),0) FROM ledger WHERE user_id=? AND avail<=?)>=?")
+      .bind(u.id, -total, id, its.map(i => i.n + (i.q > 1 ? ' ×' + i.q : '')).join(', ').slice(0, 200), t, t, u.id, t, total).run();
+    if (!d.meta.changes) return json({ error: 'Your store credit doesn’t cover this order.', code: 'low' }, 409);
+    const claim = dTok(16);
+    await env.DB.prepare("INSERT INTO orders(id,user_id,email,items,total,status,method,attempts,created,updated,claim_token) VALUES(?,?,?,?,?,'paid','credit',0,?,?,?)").bind(id, u.id, x.email, JSON.stringify(its), total, t, t, claim).run();
+    await dEvent(env, id, 'paid', 'buyer', 'Paid with store credit');
+    return json({ ok: true, id, claim, total, ...(await balanceOf(env, u.id)) });
+  }
+  if (path === '/api/wallet/withdraw') {
+    if (!seller) return json({ error: 'Store credit from refunds is spent on Lootwyn. Withdrawals are for sellers’ earnings.' }, 403);
+    if (!x.totp_secret) return json({ error: 'Turn on 2-step verification in Settings first. It protects your money.', code: 'need2fa' }, 403);
+    const amt = r2(+b.amount || 0), m = WD_METHODS[b.method] ? b.method : '', dest = String(b.to || '').trim().slice(0, 120);
+    if (!m) return json({ error: 'Choose how you want to be paid.' }, 400);
+    if (dest.length < 4) return json({ error: m === 'usdt' ? 'Paste your TRC20 wallet address.' : 'Type the email or account to pay.' }, 400);
+    if (m === 'usdt' && !/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(dest)) return json({ error: 'That doesn’t look like a TRC20 address. It starts with T and has 34 characters.' }, 400);
+    if ((m === 'paypal' || m === 'wise') && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(dest)) return json({ error: 'Type the email address of your ' + WD_METHODS[m] + ' account.' }, 400);
+    if (amt < WD_MIN) return json({ error: `The smallest withdrawal is $${WD_MIN}.` }, 400);
+    if (!b.code) return needCode(x);
+    if (!(await secondFactor(env, x, b.code))) return json({ error: 'That code didn’t match. Use the newest code in your app.', code: 'need_code' }, 401);
+    const t = Date.now();
+    const d = await env.DB.prepare("INSERT INTO ledger(user_id,amount,kind,ref,note,created,avail) SELECT ?,?,'withdrawal',NULL,?,?,? WHERE (SELECT COALESCE(SUM(amount),0) FROM ledger WHERE user_id=? AND avail<=?)>=?")
+      .bind(u.id, -amt, WD_METHODS[m] + ' · ' + dest, t, t, u.id, t, amt).run();
+    if (!d.meta.changes) return json({ error: 'That’s more than your available balance.' }, 409);
+    const w = await env.DB.prepare("INSERT INTO withdrawals(user_id,amount,method,dest,status,created,updated) VALUES(?,?,?,?,'requested',?,?) RETURNING id").bind(u.id, amt, m, dest, t, t).first();
+    await env.DB.prepare('UPDATE ledger SET ref=? WHERE id=(SELECT MAX(id) FROM ledger WHERE user_id=? AND kind=\'withdrawal\')').bind('W' + w.id, u.id).run();
+    return json({ ok: true, id: w.id, ...(await balanceOf(env, u.id)) });
+  }
+  return json({ error: 'Unknown' }, 404);
 }
