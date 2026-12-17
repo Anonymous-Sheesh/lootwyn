@@ -121,8 +121,10 @@ const cookie = (tok, maxAge) => `lw_s=${tok}; Path=/; HttpOnly; Secure; SameSite
 const getTok = req => ((req.headers.get('cookie') || '').match(/(?:^|;\s*)lw_s=([A-Za-z0-9_-]{20,})/) || [])[1];
 async function me(req, env) {
   const t = getTok(req); if (!t) return null;
-  const r = await env.DB.prepare('SELECT u.id,u.email,u.name,u.role,s.expires FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=?').bind(t).first();
-  return r && r.expires > Date.now() ? r : null;
+  const r = await env.DB.prepare('SELECT u.id,u.email,u.name,u.role,s.expires,s.seen,s.rowid sid FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=?').bind(t).first();
+  if (!r || r.expires <= Date.now()) return null;
+  if (!r.seen || r.seen < Date.now() - 600e3) await env.DB.prepare('UPDATE sessions SET seen=? WHERE token=?').bind(Date.now(), t).run().catch(() => {});   // "last active" on the settings page
+  return r;
 }
 async function limited(env, key, max, windowMs) {           // simple brute-force guard
   const now = Date.now(), r = await env.DB.prepare('SELECT n,reset FROM login_attempts WHERE key=?').bind(key).first();
@@ -130,9 +132,9 @@ async function limited(env, key, max, windowMs) {           // simple brute-forc
   if (r.n >= max) return true;
   await env.DB.prepare('UPDATE login_attempts SET n=n+1 WHERE key=?').bind(key).run(); return false;
 }
-async function newSession(env, uid) {
-  const tok = rand(32), now = Date.now(), days = 30;
-  await env.DB.prepare('INSERT INTO sessions(token,user_id,expires,created) VALUES(?,?,?,?)').bind(tok, uid, now + days * 864e5, now).run();
+async function newSession(env, uid, req) {
+  const tok = rand(32), now = Date.now(), days = 30, ua = req ? String(req.headers.get('user-agent') || '').slice(0, 300) : '', cc = req && req.cf && req.cf.country || '';
+  await env.DB.prepare('INSERT INTO sessions(token,user_id,expires,created,ua,country,seen) VALUES(?,?,?,?,?,?,?)').bind(tok, uid, now + days * 864e5, now, ua, cc, now).run();
   return cookie(tok, days * 86400);
 }
 // ---- Sign in with Google / Discord (OAuth). Keys are Worker secrets: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
@@ -152,7 +154,11 @@ async function oauth(req, env, url, p, step) {
     if (await limited(env, 'oauth:' + ip, 30, 600e3)) return go('/?signin_error=' + encodeURIComponent('Too many tries. Wait a few minutes.'));
     const state = rand(24), back = safeBack(url.searchParams.get('back'));
     const q = new URLSearchParams({ client_id: id, redirect_uri: redirect, response_type: 'code', scope: OAUTH[p].scope, state, ...OAUTH[p].extra });
-    return go(`${OAUTH[p].auth}?${q}`, { 'set-cookie': `lw_o=${state}.${p}.${encodeURIComponent(back)}; Path=/api/auth/oauth; HttpOnly; Secure; SameSite=Lax; Max-Age=600` });
+    // ?link=1 from the settings page: add this sign-in to the account that's already signed in, instead of signing in
+    const h = new Headers({ location: `${OAUTH[p].auth}?${q}`, 'cache-control': 'no-store' });
+    h.append('set-cookie', `lw_o=${state}.${p}.${encodeURIComponent(back)}; Path=/api/auth/oauth; HttpOnly; Secure; SameSite=Lax; Max-Age=600`);
+    h.append('set-cookie', `lw_ol=${url.searchParams.get('link') === '1' ? '1' : '0'}; Path=/api/auth/oauth; HttpOnly; Secure; SameSite=Lax; Max-Age=600`);
+    return new Response(null, { status: 302, headers: h });
   }
   // callback
   const ck = ((req.headers.get('cookie') || '').match(/(?:^|;\s*)lw_o=([A-Za-z0-9_-]+)\.(google|discord)\.([^;]*)/) || []);
@@ -172,6 +178,16 @@ async function oauth(req, env, url, p, step) {
   if (!prof.pid) return fail('Couldn’t finish signing in. Please try again.');
   if (!prof.email || !prof.ok) return fail(`Your ${p === 'google' ? 'Google' : 'Discord'} account needs a verified email first.`);
   const email = String(prof.email).toLowerCase(), col = p === 'google' ? 'google_id' : 'discord_id';
+  if (/(?:^|;\s*)lw_ol=1/.test(req.headers.get('cookie') || '')) {
+    const cur = await me(req, env), nm = p === 'google' ? 'Google' : 'Discord';
+    if (!cur) return fail('Sign in first, then connect ' + nm + ' from Settings.');
+    const other = await env.DB.prepare(`SELECT id FROM users WHERE ${col}=?`).bind(String(prof.pid)).first();
+    if (other && other.id !== cur.id) return fail('That ' + nm + ' account is already used by another Lootwyn account.');
+    await env.DB.prepare(`UPDATE users SET ${col}=? WHERE id=?`).bind(String(prof.pid), cur.id).run();
+    const lh = new Headers({ location: `${back}${sep}linked=${p}`, 'cache-control': 'no-store' });
+    lh.append('set-cookie', 'lw_o=x; Path=/api/auth/oauth; Max-Age=0'); lh.append('set-cookie', 'lw_ol=x; Path=/api/auth/oauth; Max-Age=0');
+    return new Response(null, { status: 302, headers: lh });
+  }
   let u = await env.DB.prepare(`SELECT * FROM users WHERE ${col}=?`).bind(String(prof.pid)).first(), fresh = false;
   if (!u) {
     u = await env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();
@@ -189,7 +205,7 @@ async function oauth(req, env, url, p, step) {
       u = { id: nid, role: 'buyer' }; fresh = true;
     }
   }
-  const c = await newSession(env, u.id);
+  const c = await newSession(env, u.id, req);
   const h = new Headers({ location: `${back}${sep}signin=${fresh ? 'new' : 'ok'}`, 'cache-control': 'no-store' });
   h.append('set-cookie', c); h.append('set-cookie', 'lw_o=x; Path=/api/auth/oauth; Max-Age=0');
   return new Response(null, { status: 302, headers: h });
@@ -208,6 +224,8 @@ async function api(req, env, url) {
     const app = await env.DB.prepare('SELECT status,shop_name,note FROM seller_apps WHERE user_id=?').bind(u.id).first();
     return json({ user: { ...publicUser(u, app, await profileOf(env, u.id)), suspended: await strikeOf(env, u) } });
   }
+  if (path === '/api/account' && req.method === 'GET') return account(req, env);
+  if (path === '/api/account/export' && req.method === 'GET') return accountExport(req, env);
   if (path === '/api/auth/providers') return json({ google: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET), discord: !!(env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET) });
   const om = path.match(/^\/api\/auth\/oauth\/(google|discord)\/(start|callback)$/);
   if (om && req.method === 'GET') return oauth(req, env, url, om[1], om[2]);
@@ -224,7 +242,7 @@ async function api(req, env, url) {
     if (await env.DB.prepare('SELECT 1 FROM users WHERE email=?').bind(email).first()) return json({ error: 'There’s already an account with that email. Sign in instead.' }, 409);
     const id = 'u_' + rand(9), salt = rand(16);
     await env.DB.prepare('INSERT INTO users(id,email,name,pass_hash,pass_salt,role,created) VALUES(?,?,?,?,?,?,?)').bind(id, email, name, await hashPass(pw, salt), salt, 'buyer', Date.now()).run();
-    const c = await newSession(env, id);
+    const c = await newSession(env, id, req);
     return json({ user: publicUser({ id, email, name, role: 'buyer' }, null) }, 200, { 'set-cookie': c });
   }
   if (path === '/api/auth/login') {
@@ -234,8 +252,9 @@ async function api(req, env, url) {
     if (!u) return json({ error: 'There’s no account with that email yet.', code: 'no_account' }, 404);
     if (!u.pass_hash || !safeEq(await hashPass(pw, u.pass_salt), u.pass_hash)) return json({ error: 'That password is wrong. Check caps lock, or use the eye to see what you typed.' }, 401);
     const app = await env.DB.prepare('SELECT status,shop_name,note FROM seller_apps WHERE user_id=?').bind(u.id).first();
-    return json({ user: { ...publicUser(u, app, await profileOf(env, u.id)), suspended: await strikeOf(env, u) } }, 200, { 'set-cookie': await newSession(env, u.id) });
+    return json({ user: { ...publicUser(u, app, await profileOf(env, u.id)), suspended: await strikeOf(env, u) } }, 200, { 'set-cookie': await newSession(env, u.id, req) });
   }
+  if (path.startsWith('/api/account/')) return accountPost(req, env, path.slice(13), body);
   if (path === '/api/auth/logout') {
     const t = getTok(req); if (t) await env.DB.prepare('DELETE FROM sessions WHERE token=?').bind(t).run();
     return json({ ok: true }, 200, { 'set-cookie': cookie('x', 0) });
@@ -299,7 +318,7 @@ export default {
     if (url.pathname === '/api/geo') {          // the visitor's country, for the currency suggestion (no location permission)
       return Response.json({ country: (req.cf && req.cf.country) || null }, { headers: { 'cache-control': 'private, no-store' } });
     }
-    if (/^\/api\/(me|auth\/|seller\/apply)/.test(url.pathname)) {
+    if (/^\/api\/(me|auth\/|seller\/apply|account)/.test(url.pathname)) {
       if (!env.DB) return Response.json({ error: 'Accounts are not switched on yet.' }, { status: 503 });
       try { return await api(req, env, url); } catch (e) { return Response.json({ error: 'Something went wrong. Please try again.' }, { status: 500 }); }
     }
@@ -338,3 +357,86 @@ export default {
     return env.ASSETS.fetch(req);
   },
 };
+
+// ---------------- account settings (/settings/) ----------------
+const NAME_EVERY = 30 * 864e5;                                     // a username can change once every 30 days
+async function account(req, env) {
+  const u = await me(req, env); if (!u) return json({ error: 'Sign in first.' }, 401);
+  const x = await env.DB.prepare('SELECT created,pass_hash IS NOT NULL pw,google_id IS NOT NULL g,discord_id IS NOT NULL d,name_changed FROM users WHERE id=?').bind(u.id).first();
+  const ss = (await env.DB.prepare('SELECT rowid sid,created,ua,country,seen FROM sessions WHERE user_id=? AND expires>? ORDER BY COALESCE(seen,created) DESC LIMIT 20').bind(u.id, Date.now()).all()).results;
+  const st = (await env.DB.prepare('SELECT level,reason,created,until,lifted FROM strikes WHERE user_id=? ORDER BY created DESC LIMIT 20').bind(u.id).all()).results;
+  const o = await env.DB.prepare('SELECT COUNT(*) n FROM orders WHERE user_id=?').bind(u.id).first();
+  const pf = await profileOf(env, u.id);
+  return json({ email: u.email, name: u.name, role: u.role, created: x.created, password: !!x.pw, google: !!x.g, discord: !!x.d,
+    nameNext: x.name_changed ? x.name_changed + NAME_EVERY : 0, avatar: !!(pf && pf.has), bio: !!(pf && pf.bio), orders: o ? o.n : 0,
+    providers: { google: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET), discord: !!(env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET) },
+    sessions: ss.map(r => ({ id: r.sid, created: r.created, seen: r.seen || r.created, ua: r.ua || '', country: r.country || '', here: r.sid === u.sid })),
+    strikes: st, suspended: await strikeOf(env, u) });
+}
+async function accountPost(req, env, what, b) {
+  const u = await me(req, env); if (!u) return json({ error: 'Sign in first.' }, 401);
+  const x = await env.DB.prepare('SELECT * FROM users WHERE id=?').bind(u.id).first();
+  if (what === 'name') {
+    const name = String(b.name || '').trim();
+    if (name === x.name) return json({ ok: true, name });
+    if (await strikeOf(env, u)) return json({ error: 'You can’t change your username while your account is suspended.', code: 'suspended' }, 403);
+    if (x.name_changed && x.name_changed + NAME_EVERY > Date.now()) return json({ error: 'You can change your username again on ' + new Date(x.name_changed + NAME_EVERY).toUTCString().slice(5, 16) + '.' }, 429);
+    if (!/^[A-Za-z0-9_. -]{3,32}$/.test(name)) return json({ error: 'Use 3–32 letters, numbers, spaces, dots or underscores.' }, 400);
+    if (RESERVED.test(name) && x.role !== 'admin') return json({ error: 'That name is kept for the Lootwyn team, so nobody can pose as staff.' }, 400);
+    if (await env.DB.prepare('SELECT 1 FROM users WHERE lower(name)=lower(?) AND id<>?').bind(name, u.id).first()) return json({ error: 'That username is taken.' }, 409);
+    await env.DB.prepare('UPDATE users SET name=?,name_changed=? WHERE id=?').bind(name, Date.now(), u.id).run();
+    return json({ ok: true, name, nameNext: Date.now() + NAME_EVERY });
+  }
+  if (what === 'password') {
+    const cur = String(b.current || ''), nw = String(b.next || '');
+    if (await limited(env, 'pw:' + u.id, 8, 900e3)) return json({ error: 'Too many tries. Wait 15 minutes.' }, 429);
+    if (x.pass_hash && !safeEq(await hashPass(cur, x.pass_salt), x.pass_hash)) return json({ error: 'Your current password is wrong.' }, 401);
+    if (nw.length < 8) return json({ error: 'Use at least 8 characters.' }, 400);
+    if (nw.toLowerCase() === String(x.email).toLowerCase() || nw.toLowerCase() === String(x.name).toLowerCase()) return json({ error: 'Don’t use your email or username as your password.' }, 400);
+    const salt = rand(16);
+    await env.DB.batch([env.DB.prepare('UPDATE users SET pass_hash=?,pass_salt=? WHERE id=?').bind(await hashPass(nw, salt), salt, u.id),
+      env.DB.prepare('DELETE FROM sessions WHERE user_id=? AND rowid<>?').bind(u.id, u.sid)]);   // a new password signs out every other device
+    return json({ ok: true });
+  }
+  if (what === 'signout') {                                        // one device, or every other device
+    if (b.all) await env.DB.prepare('DELETE FROM sessions WHERE user_id=? AND rowid<>?').bind(u.id, u.sid).run();
+    else await env.DB.prepare('DELETE FROM sessions WHERE user_id=? AND rowid=? AND rowid<>?').bind(u.id, +b.id || 0, u.sid).run();
+    return json({ ok: true });
+  }
+  if (what === 'unlink') {                                         // always keep at least one way in
+    const p = b.provider === 'google' ? 'google' : b.provider === 'discord' ? 'discord' : '';
+    if (!p) return json({ error: 'Unknown sign-in.' }, 400);
+    const left = (x.pass_hash ? 1 : 0) + (x.google_id && p !== 'google' ? 1 : 0) + (x.discord_id && p !== 'discord' ? 1 : 0);
+    if (!left) return json({ error: 'Set a password first, so you can still get in.' }, 400);
+    await env.DB.prepare(`UPDATE users SET ${p}_id=NULL WHERE id=?`).bind(u.id).run();
+    return json({ ok: true });
+  }
+  if (what === 'delete') {
+    if (String(b.confirm || '') !== x.name) return json({ error: 'Type your username exactly to confirm.' }, 400);
+    if (x.role === 'admin') return json({ error: 'Staff accounts can’t be deleted here.' }, 400);
+    if (await strikeOf(env, u)) return json({ error: 'A suspended account can’t be deleted until the suspension ends. Talk to support if you need help.' }, 403);
+    const open = await env.DB.prepare("SELECT COUNT(*) n FROM orders WHERE user_id=? AND status NOT IN ('pending','delivered','refunded','cancelled','failed')").bind(u.id).first();
+    if (open && open.n) return json({ error: 'You have an order that isn’t finished yet. Wait until it’s delivered or refunded.' }, 409);
+    const gone = 'deleted-' + u.id.slice(2) + '@lootwyn.invalid';
+    // orders stay for tax and refund records, but the account behind them no longer holds your email, name or picture
+    await env.DB.batch([
+      env.DB.prepare("UPDATE users SET email=?,name=?,pass_hash=NULL,pass_salt=NULL,google_id=NULL,discord_id=NULL,role='deleted' WHERE id=?").bind(gone, 'Deleted user ' + u.id.slice(2, 6), u.id),
+      env.DB.prepare('DELETE FROM profiles WHERE user_id=?').bind(u.id),
+      env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(u.id),
+      env.DB.prepare('UPDATE seller_profile SET live=0 WHERE user_id=?').bind(u.id),
+    ]);
+    return json({ ok: true }, 200, { 'set-cookie': cookie('x', 0) });
+  }
+  return json({ error: 'Unknown setting.' }, 404);
+}
+async function accountExport(req, env) {
+  const u = await me(req, env); if (!u) return json({ error: 'Sign in first.' }, 401);
+  const q = (sql, ...a) => env.DB.prepare(sql).bind(...a).all().then(r => r.results);
+  const data = { exported: new Date().toISOString(), account: await env.DB.prepare('SELECT id,email,name,role,created FROM users WHERE id=?').bind(u.id).first(),
+    profile: await env.DB.prepare('SELECT bio,updated FROM profiles WHERE user_id=?').bind(u.id).first(),
+    orders: await q('SELECT id,items,total,status,created FROM orders WHERE user_id=? ORDER BY created DESC', u.id),
+    support: await q('SELECT id,topic,status,created FROM tickets WHERE user_id=? ORDER BY created DESC', u.id),
+    signins: await q('SELECT created,seen,ua,country FROM sessions WHERE user_id=?', u.id),
+    strikes: await q('SELECT level,reason,created,until,lifted FROM strikes WHERE user_id=?', u.id) };
+  return new Response(JSON.stringify(data, null, 2), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'content-disposition': 'attachment; filename="lootwyn-my-data.json"' } });
+}

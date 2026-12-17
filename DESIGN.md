@@ -49,3 +49,6 @@ Orders and Support are not top links: Orders is in the account menu and Support 
 
 ## Prices in other currencies
 Marketplaces convert US dollars with their own rate, not the bank's. The checker records each site's real rate (`sfx` in `img/prices.json`): Eldorado from its `exchangeRate` per currency, G2G by comparing the same offers in USD and the other currency, StarPets from its own rate table (euros only). With a rate, the price check shows exactly what that site shows. Shops that only charge in US dollars get "≈" and a line saying so. Never mix the two without saying which is which.
+
+## Settings page (/settings/)
+Hero with avatar and an honest "Account strength" ring (picture, bio, password, two ways to sign in, good standing). Left section nav (chips on phones), then cards: Account (username once per 30 days, email private), Sign-in (password, connect/disconnect Google or Discord, never leaving zero ways in), Devices (every signed-in device with browser, country, last active; sign out one or all others), Preferences (currency, theme, sounds; saved on this device), Standing (strike history in the open), Your data (JSON download, delete account with typed confirmation; orders kept without personal details).

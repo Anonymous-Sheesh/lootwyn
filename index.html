@@ -942,6 +942,65 @@ tr.lwrow.us td{background:color-mix(in srgb,var(--blue) 10%,var(--card))}
 @media(max-width:860px){.sellb span{display:none}.sellb{padding:0 10px!important}}
 @media(max-width:640px){.hd{display:grid!important;grid-template-columns:auto minmax(0,1fr);row-gap:8px;column-gap:8px}.hd .search{grid-column:1/-1}.hl{gap:4px;margin-left:0;justify-content:flex-end;min-width:0}.prefs .thb,.prefsep{display:none}.prefs{padding:0;height:36px}.prefs .curb{height:34px;padding:0 7px;font-size:12.5px}.hl #admBtn{display:none}.hl .actb,.hl .cartb{width:36px!important;height:36px!important}.sellb{height:36px;padding:0 8px!important}}
 @media(max-width:420px){.sellb{display:none!important}.hl:has(#signin:not([hidden])) #msgb,.hl:has(#signin:not([hidden])) .actw{display:none}.hl #signin{height:36px;padding:0 14px}}
+/* ===== Settings ===== */
+#stBody{max-width:1080px}
+.st-hero{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;padding:22px 24px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--blue) 9%,var(--card)),var(--card) 60%);margin-bottom:22px}
+.st-me{display:flex;align-items:center;gap:16px;min-width:0}.st-me h1{font-size:26px;margin:0 0 2px;overflow-wrap:anywhere}.st-me p{margin:0}
+.st-str{display:flex;align-items:center;gap:14px;position:relative;padding:12px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.st-str svg{transform:rotate(-90deg);flex:none}.st-str .tr{fill:none;stroke:var(--line);stroke-width:6}.st-str .fg{fill:none;stroke:var(--blue);stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .6s}
+.st-str>b{position:absolute;left:16px;width:64px;text-align:center;font-size:15px}
+.st-k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.st-str ul{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:auto auto;gap:3px 14px;font-size:13px}
+.st-str li{display:flex;align-items:center;gap:7px}.st-str li.y{color:var(--ink)}.st-str li.n{color:var(--mute)}
+.st-dot{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;flex:none;border:1.5px dashed var(--line)}.st-str li.y .st-dot{background:#16a34a;border:0;color:#fff}
+.st-grid{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:start}
+.st-nav{position:sticky;top:76px;display:flex;flex-direction:column;gap:2px}
+.st-nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--mute);font-weight:600;font-size:14.5px}
+.st-nav a:hover{background:var(--soft);color:var(--ink)}.st-nav a.on{background:color-mix(in srgb,var(--blue) 10%,transparent);color:var(--blue)}
+.st-main{display:flex;flex-direction:column;gap:18px;min-width:0}
+.st-card{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:6px 20px 14px;scroll-margin-top:80px}
+.st-card h2{display:flex;align-items:center;gap:9px;font-size:17px;margin:14px 0 6px}.st-card h2 svg{color:var(--blue)}
+.st-lead{margin:0 0 6px}
+.st-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid var(--line)}
+.st-card h2+.st-row,.st-lead+.st-row{border-top:0}
+.st-l{display:flex;flex-direction:column;gap:2px;min-width:0}.st-l b{font-size:14.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.st-l span{font-size:13.5px;color:var(--mute);overflow-wrap:anywhere}
+.st-l em{font-style:normal}.st-a{flex:none;display:flex;gap:8px;align-items:center}
+.btn.sm{height:36px;padding:0 13px;font-size:14px;gap:6px}
+.btn.warn{border-color:#dc2626!important;color:#dc2626!important}
+.btn.danger{background:#dc2626;border-color:#dc2626;color:#fff}.btn.danger:hover{background:#b91c1c}
+.st-del{color:#dc2626!important}
+.st-ok{display:inline-flex;align-items:center;gap:4px;color:#16a34a!important;font-weight:600}
+.st-brand{display:inline-flex;align-items:center;gap:8px}
+.st-form{display:flex;flex-direction:column;gap:10px;padding:14px 0;border-top:1px solid var(--line)}
+.st-card h2+.st-form{border-top:0}
+.st-form label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+.st-form input{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;background:var(--bg);color:var(--ink)}
+.st-form input:focus{outline:2px solid var(--blue);outline-offset:1px}
+.st-form .pair{max-width:420px}.st-err{color:#dc2626;font-size:13.5px;font-weight:600;margin:0}
+.st-meter{height:6px;border-radius:3px;background:var(--line);overflow:hidden;max-width:420px}.st-meter i{display:block;height:100%;width:0;background:#dc2626;transition:width .2s,background .2s}
+.st-meter i[data-s="2"]{background:#d97706}.st-meter i[data-s="3"],.st-meter i[data-s="4"]{background:#16a34a}
+.st-danger{border:1px solid color-mix(in srgb,#dc2626 35%,var(--line));border-radius:12px;padding:14px;margin:8px 0;background:color-mix(in srgb,#dc2626 5%,transparent)}
+.st-devs{display:flex;flex-direction:column}
+.st-dev{display:flex;align-items:center;gap:13px;padding:12px 0;border-top:1px solid var(--line)}.st-dev:first-child{border-top:0}
+.st-dev .st-l{flex:1}.st-di{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--mute);flex:none}
+.st-dev.here .st-di{background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--blue)}
+.st-here{font-style:normal;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:20px;background:color-mix(in srgb,#16a34a 14%,transparent);color:#16a34a}
+.st-wide{width:100%;margin-top:6px}
+.st-seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.st-seg button{height:30px;padding:0 14px;border:0;border-radius:7px;background:none;font:inherit;font-weight:600;font-size:13.5px;color:var(--mute);cursor:pointer}
+.st-seg button[aria-checked="true"]{background:var(--blue);color:#fff}
+.st-standing{display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:12px;margin:4px 0 10px}
+.st-standing>span{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}
+.st-standing b{font-size:15.5px}.st-standing p{margin:3px 0 0;font-size:13.5px;color:var(--mute)}
+.st-standing.good{background:color-mix(in srgb,#16a34a 8%,transparent)}.st-standing.good>span{background:color-mix(in srgb,#16a34a 16%,transparent);color:#16a34a}
+.st-standing.bad{background:color-mix(in srgb,#dc2626 8%,transparent)}.st-standing.bad>span{background:color-mix(in srgb,#dc2626 16%,transparent);color:#dc2626}
+.st-strikes{margin:0 0 10px;padding:0;list-style:none;border-left:2px solid var(--line);padding-left:14px;display:flex;flex-direction:column;gap:8px}
+.st-strikes li{display:flex;flex-direction:column;font-size:13.5px}.st-strikes em{font-style:normal;color:var(--mute);font-size:12.5px}
+@media(max-width:860px){.st-hero{grid-template-columns:1fr}.st-grid{grid-template-columns:1fr;gap:14px}
+  .st-nav{flex-direction:row;overflow-x:auto;top:0;z-index:5;background:var(--bg);padding:8px 0;margin:0 -16px;padding-inline:16px;scrollbar-width:none}.st-nav::-webkit-scrollbar{display:none}
+  .st-nav a{flex:none;border:1px solid var(--line);padding:8px 12px;font-size:13.5px}}
+@media(max-width:560px){.st-hero{padding:16px}.st-me h1{font-size:22px}.st-str ul{grid-template-columns:1fr}.st-card{padding:4px 14px 12px}
+  .st-row{flex-wrap:wrap}.st-row .st-a{width:100%}.st-row .st-a .btn,.st-row .st-a select{flex:1}.st-dev{flex-wrap:wrap}.st-dev .btn{margin-left:55px}}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("lw_theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 </head>
@@ -1068,6 +1127,7 @@ tr.lwrow.us td{background:color-mix(in srgb,var(--blue) 10%,var(--card))}
   </div>
 </div></div>
 <div class="view" id="v-profile"><div class="wrap sec" id="pfBody"></div></div>
+<div class="view" id="v-settings"><div class="wrap sec" id="stBody"></div></div>
 <div class="view" id="v-request"><div class="wrap sec">
   <div class="pagehead"><h1>Request a game</h1><p class="mute">Tell us what to add next. The most-voted games go to review first: we check the game’s rules, line up sellers, then open it. Sellers can say they’d sell it.</p></div>
   <div class="g2 eq">
@@ -1904,7 +1964,7 @@ $('#q').placeholder='Search games and items   ( / )';
 /* accounts: the live site keeps them on Cloudflare (email + password now; Discord and Google next) */
 let ME=null,AUTHMODE='in',ME_KNOWN=false;
 const api=(path,body)=>fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.error||'Something went wrong'),{code:d.code});return d});
-function drawMe(){const b=$('#signin');if(!b)return;if(ME_KNOWN&&PATHMODE){const want=!!(ME&&ME.role==='admin');if(want!==STAFF_VIEW){let ok=false;try{if(want)localStorage.setItem('lw_staff','1');else localStorage.removeItem('lw_staff');ok=(localStorage.getItem('lw_staff')==='1')===want}catch(e){}if(ok){location.reload();return}}}{const was=document.body.classList.contains('staff'),now=!!(ME&&ME.role==='admin');document.body.classList.toggle('staff',now);if(was!==now&&curRoute()!=='admin')setTimeout(route,0)}const ab=$('#admBtn');if(ab)ab.hidden=!(ME&&ME.role==='admin');if(curRoute()==='admin')renderAdmin();drawAdmBar();b.hidden=!!ME;$('#acct').hidden=!ME;if(ME){drawAcctAv();$('#acctN').textContent=ME.name}else closeAcct();drawSus();if(curRoute()==='profile')renderProfile();if(curRoute()==='sell')renderBecome();if(curRoute()==='seller')renderSeller()}
+function drawMe(){const b=$('#signin');if(!b)return;if(ME_KNOWN&&PATHMODE){const want=!!(ME&&ME.role==='admin');if(want!==STAFF_VIEW){let ok=false;try{if(want)localStorage.setItem('lw_staff','1');else localStorage.removeItem('lw_staff');ok=(localStorage.getItem('lw_staff')==='1')===want}catch(e){}if(ok){location.reload();return}}}{const was=document.body.classList.contains('staff'),now=!!(ME&&ME.role==='admin');document.body.classList.toggle('staff',now);if(was!==now&&curRoute()!=='admin')setTimeout(route,0)}const ab=$('#admBtn');if(ab)ab.hidden=!(ME&&ME.role==='admin');if(curRoute()==='admin')renderAdmin();drawAdmBar();b.hidden=!!ME;$('#acct').hidden=!ME;if(ME){drawAcctAv();$('#acctN').textContent=ME.name}else closeAcct();drawSus();if(curRoute()==='profile')renderProfile();if(curRoute()==='settings')renderSettings();if(curRoute()==='sell')renderBecome();if(curRoute()==='seller')renderSeller()}
 function openAuth(mode){if(!PATHMODE){toast('Accounts open on the live site (lootwyn.ibaddie.workers.dev).');return}AUTHMODE=mode||'in';const up=AUTHMODE==='up';
   $('#authT').textContent=up?'Create your account':'Welcome back';$('#authS').textContent=up?'Free, takes 20 seconds. You can buy right away and apply to sell.':'Sign in to buy, chat with sellers and track orders.';
   $('#authNameL').hidden=!up;$('#authLegal').hidden=!up;$('#authGo').textContent=up?'Create account':'Sign in';$('#authPw').autocomplete=up?'new-password':'current-password';
@@ -1925,12 +1985,13 @@ $('#authF').onsubmit=async e=>{e.preventDefault();const up=AUTHMODE==='up',btn=$
 $('#signin').onclick=()=>openAuth('in');
 /* account menu: everything about "me" in one place; logging out only from its own item, with a confirm */
 const AICO={orders:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>',msg:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',claim:'<path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',sell:'<path d="M3 9l1-5h16l1 5M3 9v11h18V9M3 9h18M9 13h6"/>',admin:'<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'};
+AICO.gear='<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>';
 AICO.help='<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.6M12 17v.5"/>';
 const aico=k=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AICO[k]}</svg>`;
 function drawAcctMenu(sure){const M=$('#acctM');if(!ME)return;const seller=ME.role==='seller'||ME.role==='admin',role=ME.suspended?'Suspended':{admin:'Admin',seller:'Seller',buyer:'Buyer'}[ME.role]||'';
   const it=(href,k,t)=>`<a role="menuitem" href="${href}" class="ami">${aico(k)}<span>${t}</span></a>`;
   M.innerHTML=`<a class="amh" href="#profile" role="menuitem" title="Your profile">${pav(ME,'big')}<div><b>${esc(ME.name)}</b><span>${esc(ME.email)}</span><small>View and edit profile</small></div>${role?`<em class="role ${ME.suspended?'sus':ME.role}">${role}</em>`:''}</a>
-    <div class="amg">${it('#orders','orders','My orders')}${seller?it('#seller','sell','My offers'):''}${it('#messages','msg','Messages')}${it('#claim','claim','Claim an order')}<button type="button" role="menuitem" class="ami" id="amHelp">${aico('help')}<span>Help &amp; support</span></button><button type="button" role="menuitemcheckbox" aria-checked="${SND.on}" class="ami" id="amSnd">${sv(SND.on?'bell':'belloff',18)}<span>Notification sounds</span><em class="snd-st">${SND.on?'On':'Off'}</em></button>${seller?'':it('#sell','sell','Become a seller')}${ME.role==='admin'?it('#admin','admin','Admin'):''}</div>
+    <div class="amg">${it('#orders','orders','My orders')}${seller?it('#seller','sell','My offers'):''}${it('#messages','msg','Messages')}${it('#claim','claim','Claim an order')}<button type="button" role="menuitem" class="ami" id="amHelp">${aico('help')}<span>Help &amp; support</span></button><button type="button" role="menuitemcheckbox" aria-checked="${SND.on}" class="ami" id="amSnd">${sv(SND.on?'bell':'belloff',18)}<span>Notification sounds</span><em class="snd-st">${SND.on?'On':'Off'}</em></button>${seller?'':it('#sell','sell','Become a seller')}${it('#settings','gear','Settings')}${ME.role==='admin'?it('#admin','admin','Admin'):''}</div>
     <div class="amg">${sure?`<div class="amsure"><b>Log out of Lootwyn?</b><div><button type="button" class="btn" id="amYes">Log out</button><button type="button" class="btn sec" id="amNo">Stay</button></div></div>`:`<button type="button" role="menuitem" class="ami out" id="amOut">${aico('out')}<span>Log out</span></button>`}</div>`;
   M.querySelectorAll('a.ami,a.amh').forEach(a=>a.addEventListener('click',()=>closeAcct()));
   const hp=$('#amHelp');if(hp)hp.onclick=e=>{e.stopPropagation();closeAcct();openHelp()};
@@ -2454,7 +2515,7 @@ const slugify=n=>String(n).toLowerCase().replace(/['’.]/g,'').replace(/&/g,' a
 let SLUG={},BYSLUG={};
 function buildSlugs(){SLUG={};BYSLUG={};const given=window.LW_SLUGS||{};
   ITEMS.forEach(it=>{let s=given[it.k];if(!s){const base=slugify(it.n);s=base;if(BYSLUG[it.g+'/'+s])s=base+'-'+slugify(it.rar||it.sub||'item');let i=2;while(BYSLUG[it.g+'/'+s])s=base+'-'+i++}SLUG[it.k]=s;BYSLUG[it.g+'/'+s]=it.k})}
-const FIXED={home:'/',messages:'/messages/',terms:'/terms/',privacy:'/privacy/',refunds:'/refunds/',cookies:'/cookies/',orders:'/orders/',cart:'/cart/',sell:'/sell/',support:'/support/',request:'/request-a-game/',wallet:'/wallet/',images:'/admin/images/',pricing:'/admin/pricing/',claim:'/claim/',delivery:'/admin/delivery/',admin:'/admin/',seller:'/seller/',profile:'/profile/'};
+const FIXED={home:'/',messages:'/messages/',terms:'/terms/',privacy:'/privacy/',refunds:'/refunds/',cookies:'/cookies/',orders:'/orders/',cart:'/cart/',sell:'/sell/',support:'/support/',request:'/request-a-game/',wallet:'/wallet/',images:'/admin/images/',pricing:'/admin/pricing/',claim:'/claim/',delivery:'/admin/delivery/',admin:'/admin/',seller:'/seller/',profile:'/profile/',settings:'/settings/'};
 function R2P(r){r=String(r).replace(/^#/,'');if(FIXED[r])return FIXED[r];let m;
   if(m=r.match(/^g-([a-z0-9]+)-([a-z]+)$/))return G[m[1]]&&m[2]!==G[m[1]].cats[0]?`/${m[1]}/${m[2]}/`:`/${m[1]}/`;
   if(m=r.match(/^p-(.+)$/)){const it=ITEMS.find(i=>i.k===m[1]);if(it){if(!SLUG[it.k])buildSlugs();return `/${it.g}/${SLUG[it.k]}/`}}
@@ -2497,10 +2558,10 @@ function metaFor(h){let m;const usd=n=>'$'+(+n).toFixed(2);
   if(m=h.match(/^g-([a-z0-9]+)-([a-z]+)$/)){const g=G[m[1]];if(g){const what={items:'Items',accounts:'Accounts',currency:'Money',giftcards:'Gift Cards'}[m[2]]||'';
     return [`Buy ${g.n} ${what} Below Market Price – Live Prices | Lootwyn`,`${g.n} ${what.toLowerCase()} priced below the biggest marketplaces, rechecked every 15 minutes. Delivered in game by our own bots, and your money is held until the trade arrives.`,null]}}
   const fixed={home:['Lootwyn – MM2 Items Below Market Price, Delivered in Minutes','Murder Mystery 2 godlys, ancients, chromas and sets, priced below the biggest marketplaces and rechecked every 15 minutes. Delivered in game by our own bots; your money is held until the trade arrives.'],
-    cart:['Cart | Lootwyn','Your cart.'],profile:['Profile | Lootwyn','A Lootwyn member’s profile and feedback.'],claim:['Claim Your Order – Live Delivery Tracking | Lootwyn','Claim your Lootwyn order and watch our delivery bot trade your items in Murder Mystery 2, live.'],delivery:['Deliveries | Lootwyn','Staff only.'],admin:['Admin | Lootwyn','Staff only.'],seller:['My offers | Lootwyn','Your offers, prices and delivery on Lootwyn.'],sell:['Sell Game Items & Accounts – Low Fees | Lootwyn','Sell on Lootwyn with fees from 2.5% and payouts after delivery.'],support:['Help – Answers in Seconds, a Person When You Need One | Lootwyn','Get answers about orders, delivery, refunds and selling in seconds. When it needs a person, they see your whole conversation and reply in writing.'],
+    cart:['Cart | Lootwyn','Your cart.'],profile:['Profile | Lootwyn','A Lootwyn member’s profile and feedback.'],settings:['Settings | Lootwyn','Your Lootwyn account: username, sign-in, devices, preferences, standing and your data.'],claim:['Claim Your Order – Live Delivery Tracking | Lootwyn','Claim your Lootwyn order and watch our delivery bot trade your items in Murder Mystery 2, live.'],delivery:['Deliveries | Lootwyn','Staff only.'],admin:['Admin | Lootwyn','Staff only.'],seller:['My offers | Lootwyn','Your offers, prices and delivery on Lootwyn.'],sell:['Sell Game Items & Accounts – Low Fees | Lootwyn','Sell on Lootwyn with fees from 2.5% and payouts after delivery.'],support:['Help – Answers in Seconds, a Person When You Need One | Lootwyn','Get answers about orders, delivery, refunds and selling in seconds. When it needs a person, they see your whole conversation and reply in writing.'],
     request:['Request a Game | Lootwyn','Ask us to add a game.'],messages:['Messages | Lootwyn','Your conversations with buyers and sellers.'],terms:['Terms of Service | Lootwyn','How buying and selling on Lootwyn works.'],privacy:['Privacy Policy | Lootwyn','What data Lootwyn collects and why.'],refunds:['Refunds and Buyer Protection | Lootwyn','When and how you get your money back on Lootwyn.'],cookies:['Cookies | Lootwyn','The one cookie Lootwyn uses.'],orders:['Your Orders | Lootwyn','Your purchases and sales.'],wallet:['Wallet | Lootwyn','Your balance and payouts.']};
   const f=fixed[h]||['Lootwyn','Lootwyn game item marketplace.'];return [f[0],f[1],h==='home'?{'@context':'https://schema.org','@type':'WebSite',name:'Lootwyn',url:SITE_URL+'/'}:null]}
-window.__LW={routes:()=>['home','terms','privacy','refunds','cookies',...Object.keys(G).flatMap(g=>G[g].cats.map(c=>`g-${g}-${c}`)),...ITEMS.map(i=>'p-'+i.k),...L.map(l=>'o-'+l.id),'sell','support','request','claim','profile','seller','orders','messages','wallet'],path:R2P,nav,ready:()=>!!PFEED};
+window.__LW={routes:()=>['home','terms','privacy','refunds','cookies',...Object.keys(G).flatMap(g=>G[g].cats.map(c=>`g-${g}-${c}`)),...ITEMS.map(i=>'p-'+i.k),...L.map(l=>'o-'+l.id),'sell','support','request','claim','profile','settings','seller','orders','messages','wallet'],path:R2P,nav,ready:()=>!!PFEED};
 function route(){
   const h=curRoute();try{drawGbar()}catch(e){}{const [t,d,ld]=metaFor(h);setMeta(t,d,ld);
    const rb=document.head.querySelector('meta[name="robots"]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'robots'}));rb.content=/^(cart|orders|messages|msg-|wallet|images|pricing|ord-|missing|claim|delivery|admin|seller|profile)/.test(h)?'noindex,follow':'index,follow'}$('#sug').style.display='none';
@@ -2512,7 +2573,7 @@ function route(){
   if(m=h.match(/^ord-(.+)$/)){show('order');renderOrder(m[1]);return}
   if(h==='messages'||(m=h.match(/^msg-(.+)$/))){show('messages');renderMessages(m&&m[1]);return}
   if(h==='missing'){show('offer');notFound();return}
-  const map={terms:()=>{},privacy:()=>{},refunds:()=>{},cookies:()=>{},orders:renderOrders,cart:renderCart,sell:()=>{calc();renderBecome()},request:renderReq,images:renderImages,pricing:renderPricing,claim:renderClaim,delivery:renderDelivery,admin:renderAdmin,seller:renderSeller,support:renderSupport,profile:renderProfile,wallet:renderWallet,home:renderHome};
+  const map={terms:()=>{},privacy:()=>{},refunds:()=>{},cookies:()=>{},orders:renderOrders,cart:renderCart,sell:()=>{calc();renderBecome()},request:renderReq,images:renderImages,pricing:renderPricing,claim:renderClaim,delivery:renderDelivery,admin:renderAdmin,seller:renderSeller,support:renderSupport,profile:renderProfile,settings:renderSettings,wallet:renderWallet,home:renderHome};
   const v=map[h]?h:'home';document.body.className=document.body.className.replace(/\br-\S+/g,'').trim()+' r-'+v;show(v);map[v]();drawAdmBar();
 }
 if(!PATHMODE)addEventListener('hashchange',()=>{route();scrollTo(0,0)});
@@ -2861,6 +2922,100 @@ async function renderProfile(){const B=$('#pfBody');if(!B)return;const id=new UR
   if(own&&id!==ME.name&&PATHMODE)history.replaceState(history.state,'','/profile/?id='+encodeURIComponent(ME.name));
   try{PF.view=(await api('/api/people/'+encodeURIComponent(key))).profile}catch(e){B.innerHTML='<div class="box pad ctr"><b>This profile isn’t available</b><p class="mute">It may have been removed.</p><a class="btn" href="#home">Back to the shop</a></div>';return}
   drawProfile(own)}
+/* ===== Settings (/settings/): everything about your account in one calm place ===== */
+SV.phone='<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>';
+SV.monitor='<rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8 20.5h8M12 16.5v4"/>';
+SV.dl='<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>';
+SV.trash='<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>';
+SV.sliders='<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>';
+SV.lock='<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>';
+SV.gavel='<path d="M14 4l6 6M11 7l6 6M12.5 5.5l-6 6 3 3 6-6M8 13l-5 5 2 2 5-5M13 21h8"/>';
+const STG={d:null,open:'',busy:false};
+const SBRAND={google:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-7.9z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1-3.7 1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14c-.2-.7-.4-1.3-.4-2s.1-1.4.4-2V7.1H2.1a11 11 0 0 0 0 9.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.6l3.2-3.2A11 11 0 0 0 2.1 7.1L5.8 10c.9-2.7 3.3-4.6 6.2-4.6z"/></svg>',
+  discord:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#5865F2" d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.3 18.3 0 0 0-5.5 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a20 20 0 0 0 6 3l1.3-2.1a13 13 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a20 20 0 0 0 6-3c.5-5.2-.8-9.7-3.6-13.7zM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>'};
+const SSECS=[['s-acct','user','Account'],['s-sign','lock','Sign-in'],['s-dev','monitor','Devices'],['s-pref','sliders','Preferences'],['s-stand','shield','Standing'],['s-data','dl','Your data']];
+function uaName(ua){if(!ua)return{n:'Unknown device',m:false};const m=/Mobi|Android|iPhone|iPad/i.test(ua);
+  const b=/Edg\//.test(ua)?'Edge':/OPR\/|Opera/.test(ua)?'Opera':/SamsungBrowser/.test(ua)?'Samsung Internet':/Firefox\//.test(ua)?'Firefox':/Chrome\//.test(ua)?'Chrome':/Safari\//.test(ua)?'Safari':'Browser';
+  const o=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows':/Mac OS X/.test(ua)?'Mac':/CrOS/.test(ua)?'ChromeOS':/Linux/.test(ua)?'Linux':'';return{n:b+(o?' on '+o:''),m}}
+const ccName=c=>{if(!c||c==='XX'||c==='T1')return'';try{return new Intl.DisplayNames(undefined,{type:'region'}).of(c)}catch(e){return c}};
+const sDate=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+async function renderSettings(){const B=$('#stBody');if(!B)return;
+  if(!ME){B.innerHTML=ME_KNOWN?`<div class="pagehead"><h1>Settings</h1><p class="mute">Sign in to manage your account.</p></div><div class="box pad ctr"><button class="btn big" type="button" id="stIn">Sign in</button></div>`:'<p class="mute ctr">Loading…</p>';const i=$('#stIn');if(i)i.onclick=()=>openAuth('in');return}
+  const q=new URLSearchParams(location.search);if(q.get('linked')){toast((q.get('linked')==='google'?'Google':'Discord')+' is connected. You can sign in with it now.');history.replaceState({},'',location.pathname)}
+  if(!STG.d)B.innerHTML='<p class="mute ctr">Loading…</p>';
+  try{STG.d=await api('/api/account')}catch(e){B.innerHTML=`<p class="mute ctr">${esc(e.message)}</p>`;return}
+  drawSettings()}
+function stStrength(d){const c=[[d.avatar,'Profile picture','Buyers and sellers trust a face'],[d.bio,'Short bio','Say what you trade'],[d.password,'Password set','A way in that doesn’t depend on another site'],[(d.password?1:0)+(d.google?1:0)+(d.discord?1:0)>=2,'Two ways to sign in','If one is lost, you still get in'],[!d.strikes.some(s=>!s.lifted),'Good standing','No active strikes']];
+  return{c,n:c.filter(x=>x[0]).length}}
+function drawSettings(){const B=$('#stBody'),d=STG.d;if(!B||!d)return;const s=stStrength(d),pct=Math.round(s.n/s.c.length*100),R=26,C=2*Math.PI*R;
+  const row=(lab,val,act,id)=>`<div class="st-row"${id?` id="${id}"`:''}><div class="st-l"><b>${lab}</b>${val?`<span>${val}</span>`:''}</div><div class="st-a">${act||''}</div></div>`;
+  const ed=STG.open;
+  const nameLocked=d.nameNext&&d.nameNext>now();
+  const acct=`<section class="st-card" id="s-acct"><h2>${sv('user',18)}Account</h2>
+    ${ed==='name'?`<form class="st-form" id="stNameF"><label>New username<input id="stName" maxlength="32" value="${esc(d.name)}" autocomplete="username" required></label><p class="mute sm">Your profile link changes too, to /profile/?id=<i id="stNameP">${esc(d.name)}</i>. You can change it once every 30 days.</p><div class="pair"><button class="btn" type="submit">Save username</button><button class="btn sec" type="button" data-st-close>Cancel</button></div></form>`
+      :row('Username',esc(d.name)+(nameLocked?` · <em class="mute">you can change it again on ${sDate(d.nameNext)}</em>`:''),`<button class="btn sec sm" type="button" data-st-open="name"${nameLocked||d.suspended?' disabled':''}>${sv('edit',15)}Change</button>`)}
+    ${row('Email',esc(d.email)+' · <em class="mute">only you and Lootwyn support see this</em>','<a class="btn sec sm" href="#" data-st-help>Change via support</a>')}
+    ${row('Member since',sDate(d.created)+(d.orders?` · ${d.orders} order${d.orders>1?'s':''}`:''),'')}
+    ${row('Public profile','Picture, bio and your feedback',`<button class="btn sec sm" type="button" data-st-prof>${sv('ext',15)}Open</button>`)}</section>`;
+  const prov=p=>{const on=d[p],nm=p==='google'?'Google':'Discord',avail=d.providers&&d.providers[p];
+    return row(`<span class="st-brand">${SBRAND[p]}${nm}</span>`,on?'<em class="st-ok">'+sv('check',14)+'Connected</em>':avail?'Not connected':'Coming soon',
+      on?`<button class="btn sec sm" type="button" data-st-unlink="${p}">Disconnect</button>`:avail?`<button class="btn sec sm" type="button" data-st-link="${p}">Connect</button>`:'')};
+  const sign=`<section class="st-card" id="s-sign"><h2>${sv('lock',18)}Sign-in</h2>
+    ${ed==='pw'?`<form class="st-form" id="stPwF">${d.password?'<label>Current password<input type="password" id="stPw0" autocomplete="current-password" required></label>':''}<label>New password<input type="password" id="stPw1" minlength="8" autocomplete="new-password" required></label><label>New password again<input type="password" id="stPw2" minlength="8" autocomplete="new-password" required></label><div class="st-meter"><i id="stPwM"></i></div><p class="mute sm" id="stPwT">At least 8 characters. Longer is stronger.</p><div class="pair"><button class="btn" type="submit">${d.password?'Change password':'Set password'}</button><button class="btn sec" type="button" data-st-close>Cancel</button></div></form>`
+      :row('Password',d.password?'Set · changing it signs out your other devices':'Not set · you sign in with '+(d.google?'Google':'Discord'),`<button class="btn sec sm" type="button" data-st-open="pw">${d.password?'Change':'Set a password'}</button>`)}
+    ${prov('google')}${prov('discord')}</section>`;
+  const others=d.sessions.filter(x=>!x.here).length;
+  const dev=`<section class="st-card" id="s-dev"><h2>${sv('monitor',18)}Devices</h2><p class="mute sm st-lead">Everywhere you’re signed in right now. Don’t recognise one? Sign it out and change your password.</p>
+    <div class="st-devs">${d.sessions.map(x=>{const u=uaName(x.ua),c=ccName(x.country);return `<div class="st-dev${x.here?' here':''}"><span class="st-di">${sv(u.m?'phone':'monitor',20)}</span><div class="st-l"><b>${esc(u.n)}${x.here?'<em class="st-here">This device</em>':''}</b><span>${c?esc(c)+' · ':''}${x.here?'Active now':'Last active '+ago(x.seen)} · signed in ${sDate(x.created)}</span></div>${x.here?'':`<button class="btn sec sm" type="button" data-st-out="${x.id}">Sign out</button>`}</div>`}).join('')}</div>
+    ${others?`<button class="btn sec st-wide" type="button" id="stOutAll">Sign out of ${others} other device${others>1?'s':''}</button>`:''}</section>`;
+  const curOpts=Object.keys(CURS).map(c=>`<option value="${c}"${c===CCY?' selected':''}>${c} · ${esc(CURS[c][0])}</option>`).join('');
+  const dark=document.documentElement.dataset.theme==='dark';
+  const pref=`<section class="st-card" id="s-pref"><h2>${sv('sliders',18)}Preferences</h2><p class="mute sm st-lead">Saved on this device.</p>
+    ${row('Currency','Prices everywhere, and the price check, show in this',`<select id="stCur" aria-label="Currency">${curOpts}</select>`)}
+    ${row('Theme','',`<div class="st-seg" role="radiogroup" aria-label="Theme"><button type="button" role="radio" aria-checked="${!dark}" data-st-theme="light">Light</button><button type="button" role="radio" aria-checked="${dark}" data-st-theme="dark">Dark</button></div>`)}
+    ${row('Notification sounds','A short Lootwyn chime when support or a seller replies',`<label class="tgl"><input type="checkbox" id="stSnd"${SND.on?' checked':''}><i></i></label>`)}</section>`;
+  const act=d.strikes.filter(x=>!x.lifted&&(!x.until||x.until>now()));
+  const LV=['1 day','3 days','1 week','1 month','6 months','1 year','Permanent'];
+  const stand=`<section class="st-card" id="s-stand"><h2>${sv('shield',18)}Standing</h2>
+    <div class="st-standing ${act.length?'bad':'good'}"><span>${sv(act.length?'alert':'shield',22)}</span><div><b>${act.length?'Your account is suspended':'Good standing'}</b><p>${act.length?esc(act[0].reason):d.strikes.length?'No active strikes. Older ones are listed below so you always know where you stand.':'No strikes, ever. Keep trading fairly and it stays this way.'}</p></div></div>
+    ${d.strikes.length?`<ol class="st-strikes">${d.strikes.map(x=>`<li><b>${LV[x.level]||'Strike'}</b><span>${esc(x.reason)}</span><em>${sDate(x.created)}${x.lifted?' · lifted':x.until?' · until '+sDate(x.until):''}</em></li>`).join('')}</ol>`:''}
+    <p class="mute sm">Strikes go up one step each time: 1 day, 3 days, 1 week, 1 month, 6 months, 1 year, then permanent. You can always see the reason here, and appeal through <a href="#" data-st-help>support</a>.</p></section>`;
+  const data=`<section class="st-card" id="s-data"><h2>${sv('dl',18)}Your data</h2>
+    ${row('Download my data','Your account, orders, support history and sign-ins as one file','<a class="btn sec sm" href="/api/account/export" download>'+sv('dl',15)+'Download</a>')}
+    ${ed==='del'?`<form class="st-form st-danger" id="stDelF"><p><b>This can’t be undone.</b> Your email, name, picture and bio are erased and you’re signed out everywhere. Past orders stay in our records for tax and refunds, without your name on them.</p><label>Type <b>${esc(d.name)}</b> to confirm<input id="stDel" autocomplete="off" required></label><div class="pair"><button class="btn danger" type="submit">Delete my account</button><button class="btn sec" type="button" data-st-close>Keep my account</button></div></form>`
+      :row('Delete account','Erase your account for good',`<button class="btn sec sm st-del" type="button" data-st-open="del"${d.role==='admin'?' disabled title="Staff accounts can’t be deleted"':''}>${sv('trash',15)}Delete</button>`)}</section>`;
+  B.innerHTML=`<div class="st-hero"><div class="st-me">${pav({...ME,avatar:ME.avatar},'lg')}<div><h1>${esc(d.name)}</h1><p class="mute">${{admin:'Lootwyn staff',seller:'Lootwyn seller',buyer:'Buyer'}[d.role]||'Member'} · since ${new Date(d.created).toLocaleDateString(undefined,{month:'long',year:'numeric'})}</p></div></div>
+    <div class="st-str"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="${R}" class="tr"/><circle cx="32" cy="32" r="${R}" class="fg" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}"/></svg><b>${pct}%</b>
+      <div><span class="st-k">Account strength</span><ul>${s.c.map(x=>`<li class="${x[0]?'y':'n'}" title="${esc(x[2])}"><i class="st-dot">${x[0]?'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':''}</i>${esc(x[1])}</li>`).join('')}</ul></div></div></div>
+    <div class="st-grid"><nav class="st-nav" aria-label="Settings sections">${SSECS.map(([id,ic,t])=>`<a href="#${id}" data-st-go="${id}">${sv(ic,17)}<span>${t}</span></a>`).join('')}</nav>
+    <div class="st-main">${acct}${sign}${dev}${pref}${stand}${data}</div></div>`;
+  bindSettings()}
+function bindSettings(){const B=$('#stBody'),d=STG.d;
+  const err=(f,m)=>{let e=f.querySelector('.st-err');if(!e){e=document.createElement('p');e.className='st-err';f.insertBefore(e,f.querySelector('.pair'))}e.textContent=m};
+  B.querySelectorAll('[data-st-go]').forEach(a=>a.onclick=e=>{e.preventDefault();const t=$('#'+a.dataset.stGo);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
+  B.querySelectorAll('[data-st-open]').forEach(b=>b.onclick=()=>{STG.open=b.dataset.stOpen;drawSettings();const f=B.querySelector('.st-form input');f&&f.focus()});
+  B.querySelectorAll('[data-st-close]').forEach(b=>b.onclick=()=>{STG.open='';drawSettings()});
+  B.querySelectorAll('[data-st-help]').forEach(a=>a.onclick=e=>{e.preventDefault();openHelp('acct')});
+  const pr=B.querySelector('[data-st-prof]');if(pr)pr.onclick=()=>openProfile(d.name);
+  B.querySelectorAll('[data-st-link]').forEach(b=>b.onclick=()=>{b.disabled=true;location.href=`/api/auth/oauth/${b.dataset.stLink}/start?link=1&back=/settings/`});
+  B.querySelectorAll('[data-st-unlink]').forEach(b=>b.onclick=async()=>{const p=b.dataset.stUnlink;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Disconnect?';b.classList.add('warn');return}b.disabled=true;
+    try{await api('/api/account/unlink',{provider:p});toast((p==='google'?'Google':'Discord')+' is disconnected.');renderSettings()}catch(e){toast(e.message);b.disabled=false}});
+  const nf=$('#stNameF');if(nf){const i=$('#stName');i.oninput=()=>{$('#stNameP').textContent=i.value.trim()||'…'};nf.onsubmit=async e=>{e.preventDefault();const bt=nf.querySelector('[type=submit]');bt.disabled=true;
+    try{const r=await api('/api/account/name',{name:i.value.trim()});ME.name=r.name;drawMe();STG.open='';toast('Your username is now '+r.name+'.');renderSettings()}catch(x){err(nf,x.message);bt.disabled=false}}}
+  const pf=$('#stPwF');if(pf){const p1=$('#stPw1'),M=$('#stPwM'),T=$('#stPwT');p1.oninput=()=>{const v=p1.value;let sc=0;if(v.length>=8)sc++;if(v.length>=12)sc++;if(/[a-z]/.test(v)&&/[A-Z]/.test(v))sc++;if(/\d/.test(v)&&/[^A-Za-z0-9]/.test(v))sc++;
+      M.style.width=(v?Math.max(12,sc*25):0)+'%';M.dataset.s=sc;T.textContent=!v?'At least 8 characters. Longer is stronger.':v.length<8?`${8-v.length} more character${8-v.length>1?'s':''}`:['Weak','Okay','Good','Strong','Very strong'][sc]};
+    pf.onsubmit=async e=>{e.preventDefault();if(p1.value!==$('#stPw2').value){err(pf,'The two new passwords don’t match.');return}const bt=pf.querySelector('[type=submit]');bt.disabled=true;
+      try{await api('/api/account/password',{current:($('#stPw0')||{}).value||'',next:p1.value});STG.open='';toast(d.password?'Password changed. Your other devices are signed out.':'Password set. You can now sign in with your email too.');renderSettings()}catch(x){err(pf,x.message);bt.disabled=false}}}
+  B.querySelectorAll('[data-st-out]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api('/api/account/signout',{id:+b.dataset.stOut});toast('That device is signed out.');renderSettings()}catch(e){toast(e.message);b.disabled=false}});
+  const oa=$('#stOutAll');if(oa)oa.onclick=async()=>{if(oa.dataset.sure!=='1'){oa.dataset.sure='1';oa.textContent='Tap again to sign them all out';oa.classList.add('warn');return}oa.disabled=true;try{await api('/api/account/signout',{all:true});toast('Every other device is signed out.');renderSettings()}catch(e){toast(e.message);oa.disabled=false}};
+  const sc=$('#stCur');if(sc)sc.onchange=()=>{setCur(sc.value,true)};
+  B.querySelectorAll('[data-st-theme]').forEach(b=>b.onclick=()=>{const want=b.dataset.stTheme;if((document.documentElement.dataset.theme==='dark')!==(want==='dark'))$('#thb').click();drawSettings()});
+  const sn=$('#stSnd');if(sn)sn.onchange=()=>setSound(sn.checked);
+  const df=$('#stDelF');if(df)df.onsubmit=async e=>{e.preventDefault();const bt=df.querySelector('[type=submit]');bt.disabled=true;
+    try{await api('/api/account/delete',{confirm:$('#stDel').value});ME=null;STG.d=null;drawMe();toast('Your account is deleted. Thanks for trading with us.');nav('home')}catch(x){err(df,x.message);bt.disabled=false}};
+  // highlight the section you're looking at
+  if(STG.io)STG.io.disconnect();if('IntersectionObserver' in window){STG.io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)B.querySelectorAll('[data-st-go]').forEach(a=>a.classList.toggle('on',a.dataset.stGo===x.target.id))}),{rootMargin:'-30% 0px -60% 0px'});B.querySelectorAll('.st-card').forEach(c=>STG.io.observe(c))}}
+
 function openProfile(name){if(PATHMODE){history.pushState({},'','/profile/?id='+encodeURIComponent(name));route();scrollTo(0,0)}else nav('profile')}
 function pfEditor(p){const av=PF.draft!==undefined?PF.draft:p.avatar;
   return `<form class="box pad pf-ed" id="pfF"><div class="pf-pic">${pav({...p,avatar:av},'lg')}<div><b>Profile picture</b><p class="mute sm">A square photo works best. JPG, PNG or WebP.</p>
