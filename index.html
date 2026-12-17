@@ -888,7 +888,9 @@ button.hl-card{cursor:pointer}
 .hl-chat .cmp textarea{min-height:38px}
 .hl-solved{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 2px 4px;font-size:13.5px;font-weight:600}
 .hl-solved .btn{height:34px;gap:6px;font-size:13.5px}
-.tkside{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.tkside{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 0 12px}
+.tkwho{font-size:11px;font-weight:700;padding:1px 7px;border-radius:20px;margin-left:4px}.tkwho.s{background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--blue)}.tkwho.b{background:var(--soft);color:var(--mute)}
+@media(max-width:560px){.tkside button{font-size:13.5px;gap:5px}}
 .tkside button{display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:650;cursor:pointer}
 .tkside button[aria-selected=true]{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 9%,var(--card));color:var(--blue)}
 .tkside span{min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--blue);color:#fff;font-size:12px;display:inline-grid;place-items:center}
@@ -2190,7 +2192,7 @@ function renderClaim(){if(ME&&PATHMODE&&!CL.mine)api('/api/my-orders').then(d=>{
 const DV={d:null,t:null,err:'',tok:null};
 const stCls=s=>s==='delivered'?'g':s==='retry_required'||s==='failed'?'w':['bot_assigned','connecting','trading','queued'].includes(s)?'b':'';
 const stName=s=>({payment_pending:'Awaiting payment',paid:'Paid · not claimed',queued:'Queued',bot_assigned:'Bot assigned',connecting:'Meeting buyer',trading:'Trading',delivered:'Delivered',retry_required:'Needs a person',cancelled:'Cancelled',refunded:'Refunded'}[s]||s);
-const dvAgo=t=>{if(!t)return'never';const s=(Date.now()-t)/1e3;return s<60?Math.round(s)+'s ago':s<3600?Math.round(s/60)+'m ago':s<86400?Math.round(s/3600)+'h ago':Math.round(s/86400)+'d ago'};
+const dvAgo=t=>{if(!t)return'never';const s=Math.max(0,(Date.now()-t)/1e3);return s<10?'just now':s<60?Math.round(s)+'s ago':s<3600?Math.round(s/60)+'m ago':s<86400?Math.round(s/3600)+'h ago':Math.round(s/86400)+'d ago'};
 async function dvLoad(){try{DV.d=await api('/api/admin/delivery');DV.err=''}catch(e){DV.err=e.message}drawDelivery();clearTimeout(DV.t);if(curRoute()==='delivery')DV.t=setTimeout(()=>{if(!document.querySelector('#dvBody :focus'))dvLoad();else DV.t=setTimeout(dvLoad,5000)},5000)}
 async function dvDo(path,body,ok){try{const r=await api(path,body);if(ok)toast(ok);return r}catch(e){toast(e.message);return null}finally{dvLoad()}}
 function mm2Opts(){return ITEMS.filter(i=>i.g==='mm2').map(i=>`<option value="${esc(i.n)}"></option>`).join('')}
@@ -2334,12 +2336,12 @@ function bindTest(){const B=$('#admBody');
 
 /* admin: support tickets + game requests */
 function admSupport(){const ALL=ADM.tk;if(!ALL)return'<p class="mute ctr">Loading…</p>';
-  const side=ADM.side||'buyer',T=ALL.filter(t=>(t.side||'buyer')===side),cnt=sd=>ALL.filter(t=>(t.side||'buyer')===sd&&t.status==='open').length;
+  const side=ADM.side||'buyer',tab=t=>t.topic==='Appeal'?'appeal':(t.side||'buyer'),T=ALL.filter(t=>tab(t)===side),cnt=sd=>ALL.filter(t=>tab(t)===sd&&t.status==='open').length;
   if(!ADM.tsel||!T.find(t=>t.id===ADM.tsel))ADM.tsel=(T.find(t=>t.status==='open')||T[0]||{}).id;const t=T.find(x=>x.id===ADM.tsel),stl={open:'Needs a reply',waiting:'Waiting for them',closed:'Closed'};
   const rq=ADM.rq||[],flagged=x=>x.msgs.some(m=>m.who==='user'&&offsite(m.body));
   return `<form class="box pad" id="etaF" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0"><b>Typical reply time</b><span class="mute sm" style="flex:1;min-width:220px">Shown to people before they reach you. After it passes, the assistant apologises every 30 minutes (a different message each time). Once 5+ tickets have replies, your real median is used instead${HL.eta&&HL.eta.measured?` (now: ${etaTxt(HL.eta.mins)})`:''}.</span><input id="etaM" type="number" min="5" max="2880" step="5" value="${ADM.eta||180}" style="width:96px;height:36px;border:1px solid var(--line);border-radius:6px;padding:0 10px;background:var(--card);color:var(--ink)"><span class="mute sm">minutes</span><button class="btn">Save</button></form>
-  <div class="tkside" role="tablist">${[['buyer','Buyer support','bag'],['seller','Seller support','store']].map(([k,l,i])=>`<button type="button" role="tab" data-side="${k}" aria-selected="${side===k}">${sv(i,17)}${l}${cnt(k)?`<span>${cnt(k)}</span>`:''}</button>`).join('')}</div>
-  ${T.length?`<div class="msg2"><div class="msl">${T.map(x=>`<button class="msli ${x.id===ADM.tsel?'on':''}" data-tk="${x.id}"><b>${HLBL[x.topic]?`<span class="hl-tag">${sv(HLBL[x.topic],13,2.2)}${esc(x.topic)}</span>`:esc(x.topic)}${flagged(x)?' <span class="offtag sm">Off-site</span>':''}</b><span class="mute sm">${esc(x.name||x.email)} · ${stl[x.status]||x.status} · ${dvAgo(x.updated)}</span>${x.unread_staff?'<i class="dotn"></i>':''}</button>`).join('')}</div>
+  <div class="tkside" role="tablist">${[['buyer','Buyer support','bag'],['seller','Seller support','store'],['appeal','Appeals','shield']].map(([k,l,i])=>`<button type="button" role="tab" data-side="${k}" aria-selected="${side===k}">${sv(i,17)}${l}${cnt(k)?`<span>${cnt(k)}</span>`:''}</button>`).join('')}</div>
+  ${T.length?`<div class="msg2"><div class="msl">${T.map(x=>`<button class="msli ${x.id===ADM.tsel?'on':''}" data-tk="${x.id}"><b>${HLBL[x.topic]?`<span class="hl-tag">${sv(HLBL[x.topic],13,2.2)}${esc(x.topic)}</span>`:esc(x.topic)}${side==='appeal'?` <span class="tkwho ${x.side==='seller'?'s':'b'}">${x.side==='seller'?'Seller':'Buyer'}</span>`:''}${flagged(x)?' <span class="offtag sm">Off-site</span>':''}</b><span class="mute sm">${esc(x.name||x.email)} · ${stl[x.status]||x.status} · ${dvAgo(x.updated)}</span>${x.unread_staff?'<i class="dotn"></i>':''}</button>`).join('')}</div>
     <div class="msc">${t?`<div class="msh"><b>${esc(t.topic)}</b><span class="mute sm">${esc(t.id)} · ${esc(t.email)}${t.order_id?` · order ${esc(t.order_id)}`:''}</span></div>
       <div class="tkbar"><span class="tmr" id="tkTmr"></span><div class="tkact">${t.status!=='closed'?`<button type="button" class="btn sec" data-q="resolved">${sv('check',16,2.2)}Resolved</button><button type="button" class="btn sec" data-q="quiet" id="tkQuiet" hidden>${sv('clock',16)}Close: they went quiet</button><button type="button" class="btn sec" data-q="close">Close</button>`:`<button type="button" class="btn sec" data-q="reopen">Reopen</button><button type="button" class="btn sec danger" data-q="delete">Delete now</button><span class="mute sm">Closed conversations delete themselves after 30 days.</span>`}</div></div>
       <div class="msb" id="amsb">${tkThread(t,true)}</div>

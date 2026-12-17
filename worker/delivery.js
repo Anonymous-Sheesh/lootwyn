@@ -346,7 +346,9 @@ export async function delivery(req, env, url, ctx, me, limited) {
       const topic = String(body.topic || 'Something else').slice(0, 80), msg = String(body.message || '').trim().slice(0, 4000);
       if (msg.length < 5) return json({ error: 'Tell us what happened (a sentence is enough).' }, 400);
       const id = 'TCK-' + tok(3).toUpperCase(), order = String(body.order || '').trim().toUpperCase().slice(0, 20) || null, gkey = tok(16);
-      const side = ['buyer', 'seller'].includes(body.side) ? body.side : (u && (u.role === 'seller' || u.role === 'admin') ? 'seller' : 'buyer');
+      // appeals and account questions go by who the person is, not by which menu they tapped (a seller's appeal belongs with seller support)
+      const sellerish = !!u && (u.role === 'seller' || u.role === 'admin' || !!(await env.DB.prepare("SELECT 1 FROM seller_apps WHERE user_id=? AND status IN ('approved','pending')").bind(u.id).first()));
+      const side = ['Appeal', 'Account'].includes(topic) || !['buyer', 'seller'].includes(body.side) ? (sellerish ? 'seller' : 'buyer') : body.side;
       const t0 = now(), log = Array.isArray(body.transcript) ? body.transcript.slice(0, 30) : [];
       let fid = null; try { fid = await saveFile(env, id, body.file); } catch (e) { return json({ error: e.message }, 400); }
       await env.DB.batch([
