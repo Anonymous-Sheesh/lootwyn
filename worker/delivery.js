@@ -425,6 +425,10 @@ export async function delivery(req, env, url, ctx, me, limited) {
     if (req.method === 'POST') { const origin = req.headers.get('origin'); if (origin && new URL(origin).host !== url.host) return json({ error: 'Bad origin' }, 403); }
     const sus = await strikeOf(env, u);
     if (sus && req.method === 'POST') return suspended(sus);
+    if (req.method === 'POST' && u.role === 'seller') {            // sellers hold buyers' money and items: 2-step verification is required
+      const tf = await env.DB.prepare('SELECT totp_secret IS NOT NULL t FROM users WHERE id=?').bind(u.id).first();
+      if (!tf || !tf.t) return json({ error: 'Turn on 2-step verification in Settings to keep selling. It takes about a minute.', code: 'need2fa' }, 403);
+    }
     const prof = async () => (await env.DB.prepare('SELECT * FROM seller_profile WHERE user_id=?').bind(u.id).first()) || { mode: 'manual', live: 0, step: 1 };
     if (path === '/api/seller/me') {
       const [p, acc, st] = [await prof(), (await env.DB.prepare('SELECT * FROM seller_accounts WHERE user_id=? ORDER BY created').bind(u.id).all()).results, (await env.DB.prepare('SELECT account,item,name,qty,price FROM seller_stock WHERE user_id=? ORDER BY name').bind(u.id).all()).results];

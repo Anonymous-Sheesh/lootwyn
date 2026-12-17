@@ -41,6 +41,8 @@ for (const [src, dst] of [['icon.svg', 'favicon.svg'], ['favicon-48.png', 'favic
   if (existsSync(join(ROOT, 'brand', src))) writeFileSync(join(DIST, dst), readFileSync(join(ROOT, 'brand', src)));
 // self-hosted fonts (Figtree + Bricolage Grotesque, SIL Open Font License)
 if (existsSync(join(ROOT, 'fonts'))) cpSync(join(ROOT, 'fonts'), join(DIST, 'fonts'), { recursive: true, filter: f => !/\.txt$/.test(f) });
+// small scripts loaded only when needed (QR code for 2-step verification)
+if (existsSync(join(ROOT, 'js'))) cpSync(join(ROOT, 'js'), join(DIST, 'js'), { recursive: true });
 if (existsSync(join(ROOT, 'img', 'svh.json'))) writeFileSync(join(DIST, 'img', 'svh.json'), readFileSync(join(ROOT, 'img', 'svh.json')));
 for (const d of ['bh', 'hist']) if (existsSync(join(ROOT, 'img', d))) cpSync(join(ROOT, 'img', d), join(DIST, 'img', d), { recursive: true, filter: f => !/\/_[^/]*$/.test(f) });
 log(`${Object.keys(mm2.items).length} item images written, plus BHOPP pictures and history`);

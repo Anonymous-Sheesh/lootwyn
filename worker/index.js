@@ -205,6 +205,11 @@ async function oauth(req, env, url, p, step) {
       u = { id: nid, role: 'buyer' }; fresh = true;
     }
   }
+  const full = fresh ? null : await env.DB.prepare('SELECT totp_secret FROM users WHERE id=?').bind(u.id).first();
+  if (full && full.totp_secret) {
+    const mh = new Headers({ location: `${back}${sep}mfa=${await mfaTicket(env, u.id, back)}`, 'cache-control': 'no-store' });
+    mh.append('set-cookie', 'lw_o=x; Path=/api/auth/oauth; Max-Age=0'); return new Response(null, { status: 302, headers: mh });
+  }
   const c = await newSession(env, u.id, req);
   const h = new Headers({ location: `${back}${sep}signin=${fresh ? 'new' : 'ok'}`, 'cache-control': 'no-store' });
   h.append('set-cookie', c); h.append('set-cookie', 'lw_o=x; Path=/api/auth/oauth; Max-Age=0');
@@ -222,7 +227,8 @@ async function api(req, env, url) {
   if (path === '/api/me') {
     const u = await me(req, env); if (!u) return json({ user: null });
     const app = await env.DB.prepare('SELECT status,shop_name,note FROM seller_apps WHERE user_id=?').bind(u.id).first();
-    return json({ user: { ...publicUser(u, app, await profileOf(env, u.id)), suspended: await strikeOf(env, u) } });
+    const tf = await env.DB.prepare('SELECT totp_secret IS NOT NULL t FROM users WHERE id=?').bind(u.id).first();
+    return json({ user: { ...publicUser(u, app, await profileOf(env, u.id)), suspended: await strikeOf(env, u), twofa: !!(tf && tf.t) } });
   }
   if (path === '/api/account' && req.method === 'GET') return account(req, env);
   if (path === '/api/account/export' && req.method === 'GET') return accountExport(req, env);
@@ -251,8 +257,20 @@ async function api(req, env, url) {
     const u = await env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();
     if (!u) return json({ error: 'There’s no account with that email yet.', code: 'no_account' }, 404);
     if (!u.pass_hash || !safeEq(await hashPass(pw, u.pass_salt), u.pass_hash)) return json({ error: 'That password is wrong. Check caps lock, or use the eye to see what you typed.' }, 401);
+    if (u.totp_secret) return json({ mfa: await mfaTicket(env, u.id, '/') });   // password was right; now the code from their app
     const app = await env.DB.prepare('SELECT status,shop_name,note FROM seller_apps WHERE user_id=?').bind(u.id).first();
     return json({ user: { ...publicUser(u, app, await profileOf(env, u.id)), suspended: await strikeOf(env, u) } }, 200, { 'set-cookie': await newSession(env, u.id, req) });
+  }
+  if (path === '/api/auth/2fa') {                                  // second step of signing in (password, Google or Discord)
+    const t = await env.DB.prepare('SELECT * FROM mfa_tickets WHERE token=?').bind(String(body.ticket || '')).first();
+    if (!t || t.expires < Date.now()) return json({ error: 'That sign-in took too long. Please sign in again.', code: 'expired' }, 410);
+    if (t.tries >= 5) { await env.DB.prepare('DELETE FROM mfa_tickets WHERE token=?').bind(t.token).run(); return json({ error: 'Too many wrong codes. Please sign in again.', code: 'expired' }, 429); }
+    const u = await env.DB.prepare('SELECT * FROM users WHERE id=?').bind(t.user_id).first();
+    if (!u || !u.totp_secret || !(await secondFactor(env, u, body.code))) { await env.DB.prepare('UPDATE mfa_tickets SET tries=tries+1 WHERE token=?').bind(t.token).run(); return json({ error: 'That code didn’t match. Use the newest 6-digit code for Lootwyn in your app, or a backup code.' }, 401); }
+    await env.DB.prepare('DELETE FROM mfa_tickets WHERE token=?').bind(t.token).run();
+    const app = await env.DB.prepare('SELECT status,shop_name,note FROM seller_apps WHERE user_id=?').bind(u.id).first();
+    const left = JSON.parse(u.totp_codes || '[]').length;
+    return json({ user: { ...publicUser(u, app, await profileOf(env, u.id)), suspended: await strikeOf(env, u), twofa: true }, back: t.back, codesLeft: left }, 200, { 'set-cookie': await newSession(env, u.id, req) });
   }
   if (path.startsWith('/api/account/')) return accountPost(req, env, path.slice(13), body);
   if (path === '/api/auth/logout') {
@@ -362,12 +380,12 @@ export default {
 const NAME_EVERY = 30 * 864e5;                                     // a username can change once every 30 days
 async function account(req, env) {
   const u = await me(req, env); if (!u) return json({ error: 'Sign in first.' }, 401);
-  const x = await env.DB.prepare('SELECT created,pass_hash IS NOT NULL pw,google_id IS NOT NULL g,discord_id IS NOT NULL d,name_changed FROM users WHERE id=?').bind(u.id).first();
+  const x = await env.DB.prepare('SELECT created,pass_hash IS NOT NULL pw,google_id IS NOT NULL g,discord_id IS NOT NULL d,name_changed,totp_secret IS NOT NULL tf,totp_codes FROM users WHERE id=?').bind(u.id).first();
   const ss = (await env.DB.prepare('SELECT rowid sid,created,ua,country,seen FROM sessions WHERE user_id=? AND expires>? ORDER BY COALESCE(seen,created) DESC LIMIT 20').bind(u.id, Date.now()).all()).results;
   const st = (await env.DB.prepare('SELECT level,reason,created,until,lifted FROM strikes WHERE user_id=? ORDER BY created DESC LIMIT 20').bind(u.id).all()).results;
   const o = await env.DB.prepare('SELECT COUNT(*) n FROM orders WHERE user_id=?').bind(u.id).first();
   const pf = await profileOf(env, u.id);
-  return json({ email: u.email, name: u.name, role: u.role, created: x.created, password: !!x.pw, google: !!x.g, discord: !!x.d,
+  return json({ twofa: !!x.tf, codesLeft: x.tf ? JSON.parse(x.totp_codes || '[]').length : 0, email: u.email, name: u.name, role: u.role, created: x.created, password: !!x.pw, google: !!x.g, discord: !!x.d,
     nameNext: x.name_changed ? x.name_changed + NAME_EVERY : 0, avatar: !!(pf && pf.has), bio: !!(pf && pf.bio), orders: o ? o.n : 0,
     providers: { google: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET), discord: !!(env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET) },
     sessions: ss.map(r => ({ id: r.sid, created: r.created, seen: r.seen || r.created, ua: r.ua || '', country: r.country || '', here: r.sid === u.sid })),
@@ -376,6 +394,7 @@ async function account(req, env) {
 async function accountPost(req, env, what, b) {
   const u = await me(req, env); if (!u) return json({ error: 'Sign in first.' }, 401);
   const x = await env.DB.prepare('SELECT * FROM users WHERE id=?').bind(u.id).first();
+  if (what.startsWith('2fa/')) return twoStep(req, env, what.slice(4), b, u, x);
   if (what === 'name') {
     const name = String(b.name || '').trim();
     if (name === x.name) return json({ ok: true, name });
@@ -439,4 +458,60 @@ async function accountExport(req, env) {
     signins: await q('SELECT created,seen,ua,country FROM sessions WHERE user_id=?', u.id),
     strikes: await q('SELECT level,reason,created,until,lifted FROM strikes WHERE user_id=?', u.id) };
   return new Response(JSON.stringify(data, null, 2), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'content-disposition': 'attachment; filename="lootwyn-my-data.json"' } });
+}
+
+// ---------------- 2-step verification (TOTP, RFC 6238: 30-second, 6-digit codes, works with any authenticator app) ----------------
+const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+const b32enc = bytes => { let bits = 0, v = 0, out = ''; for (const b of bytes) { v = (v << 8) | b; bits += 8; while (bits >= 5) { out += B32[(v >>> (bits - 5)) & 31]; bits -= 5; } } if (bits > 0) out += B32[(v << (5 - bits)) & 31]; return out; };
+const b32dec = s => { let bits = 0, v = 0; const out = []; for (const c of s.replace(/[^A-Z2-7]/gi, '').toUpperCase()) { v = (v << 5) | B32.indexOf(c); bits += 5; if (bits >= 8) { out.push((v >>> (bits - 8)) & 255); bits -= 8; } } return new Uint8Array(out); };
+async function totpAt(secret, counter) {
+  const key = await crypto.subtle.importKey('raw', b32dec(secret), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+  const msg = new Uint8Array(8); let c = counter; for (let i = 7; i >= 0; i--) { msg[i] = c & 255; c = Math.floor(c / 256); }
+  const h = new Uint8Array(await crypto.subtle.sign('HMAC', key, msg)), o = h[19] & 15;
+  return String((((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3]) % 1e6).padStart(6, '0');
+}
+// returns the matching time step (one step of clock drift allowed either way), or 0
+async function totpCheck(secret, code, last) {
+  code = String(code || '').replace(/\D/g, ''); if (code.length !== 6) return 0;
+  const now = Math.floor(Date.now() / 30000);
+  for (const d of [0, -1, 1]) { const step = now + d; if (step > (last || 0) && safeEq(await totpAt(secret, step), code)) return step; }
+  return 0;
+}
+const sha = async s => b64(await crypto.subtle.digest('SHA-256', enc.encode(s)));
+const newCodes = () => Array.from({ length: 8 }, () => { const r = rand(8).replace(/[^a-zA-Z0-9]/g, '').toLowerCase().replace(/[01lo]/g, 'x').slice(0, 8).padEnd(8, 'k'); return r.slice(0, 4) + '-' + r.slice(4); });
+// a code from the app, or one of the 8 backup codes (each works once). Returns true and records use.
+async function secondFactor(env, x, code) {
+  const step = await totpCheck(x.totp_secret, code, x.totp_last);
+  if (step) { await env.DB.prepare('UPDATE users SET totp_last=? WHERE id=?').bind(step, x.id).run(); return true; }
+  const c = String(code || '').trim().toLowerCase().replace(/\s/g, ''); if (!/^[a-z0-9]{4}-?[a-z0-9]{4}$/.test(c)) return false;
+  const list = JSON.parse(x.totp_codes || '[]'), h = await sha(c.replace('-', '').replace(/^(.{4})/, '$1-'));
+  const i = list.indexOf(h); if (i < 0) return false;
+  list.splice(i, 1); await env.DB.prepare('UPDATE users SET totp_codes=? WHERE id=?').bind(JSON.stringify(list), x.id).run(); return true;
+}
+async function mfaTicket(env, uid, back) {
+  const t = rand(24); await env.DB.prepare('INSERT INTO mfa_tickets(token,user_id,expires,back) VALUES(?,?,?,?)').bind(t, uid, Date.now() + 600e3, back || '/').run();
+  await env.DB.prepare('DELETE FROM mfa_tickets WHERE expires<?').bind(Date.now()).run(); return t;
+}
+async function twoStep(req, env, what, b, u, x) {
+  if (what === 'start') {                                          // a fresh key; nothing changes until a code proves the app has it
+    const sec = b32enc(crypto.getRandomValues(new Uint8Array(20)));
+    await env.DB.prepare('UPDATE users SET totp_pending=? WHERE id=?').bind(sec, u.id).run();
+    const label = encodeURIComponent('Lootwyn:' + x.name);
+    return json({ secret: sec, uri: `otpauth://totp/${label}?secret=${sec}&issuer=Lootwyn&algorithm=SHA1&digits=6&period=30` });
+  }
+  if (await limited(env, '2fa:' + u.id, 10, 900e3)) return json({ error: 'Too many tries. Wait 15 minutes.' }, 429);
+  if (what === 'enable') {
+    if (!x.totp_pending) return json({ error: 'Start again: tap “Set up” first.' }, 400);
+    const step = await totpCheck(x.totp_pending, b.code, 0);
+    if (!step) return json({ error: 'That code didn’t match. Use the newest 6-digit code for Lootwyn in your app, and check your phone’s time is set automatically.' }, 400);
+    const codes = newCodes(), hashed = await Promise.all(codes.map(sha));
+    await env.DB.batch([env.DB.prepare('UPDATE users SET totp_secret=totp_pending,totp_pending=NULL,totp_last=?,totp_codes=? WHERE id=?').bind(step, JSON.stringify(hashed), u.id),
+      env.DB.prepare('DELETE FROM sessions WHERE user_id=? AND rowid<>?').bind(u.id, u.sid)]);   // any other signed-in device has to prove itself again
+    return json({ ok: true, codes });
+  }
+  if (!x.totp_secret) return json({ error: '2-step verification isn’t on.' }, 400);
+  if (!(await secondFactor(env, x, b.code))) return json({ error: 'That code didn’t match. Use the newest code in your app, or one of your backup codes.' }, 400);
+  if (what === 'disable') { await env.DB.prepare('UPDATE users SET totp_secret=NULL,totp_last=NULL,totp_codes=NULL WHERE id=?').bind(u.id).run(); return json({ ok: true }); }
+  if (what === 'codes') { const codes = newCodes(); await env.DB.prepare('UPDATE users SET totp_codes=? WHERE id=?').bind(JSON.stringify(await Promise.all(codes.map(sha))), u.id).run(); return json({ ok: true, codes }); }
+  return json({ error: 'Unknown setting.' }, 404);
 }

@@ -89,3 +89,6 @@ If it fails with "Authentication error [code: 10000]", that permission is missin
 4. **lootwyn.gg**: move the domain to Cloudflare, uncomment `routes` in wrangler.toml, build for https://lootwyn.gg
    (`prices.yml` and `deploy.yml` pass the site URL to build.mjs), allow robots (build.mjs blocks robots on workers.dev).
 5. **Business**: register an ABN / business name in Australia before taking payments.
+
+## 2-step verification
+TOTP (30 s, 6 digits, SHA-1) in `worker/index.js` (`twoStep`, `secondFactor`, `/api/auth/2fa`). Password and Google/Discord sign-in both stop at a code step when it's on (`mfa_tickets`, 10 min, 5 tries). 8 one-time backup codes, stored hashed. Sellers (role `seller`) can't make any `/api/seller/*` POST without it (`code: need2fa`); buyers are only encouraged. QR code drawn by `js/qr.js` (MIT, loaded only in the setup wizard); if it fails the wizard switches to the typed key.

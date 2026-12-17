@@ -947,7 +947,7 @@ tr.lwrow.us td{background:color-mix(in srgb,var(--blue) 10%,var(--card))}
 .st-hero{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;padding:22px 24px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--blue) 9%,var(--card)),var(--card) 60%);margin-bottom:22px}
 .st-me{display:flex;align-items:center;gap:16px;min-width:0}.st-me h1{font-size:26px;margin:0 0 2px;overflow-wrap:anywhere}.st-me p{margin:0}
 .st-str{display:flex;align-items:center;gap:14px;position:relative;padding:12px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
-.st-str svg{transform:rotate(-90deg);flex:none}.st-str .tr{fill:none;stroke:var(--line);stroke-width:6}.st-str .fg{fill:none;stroke:var(--blue);stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .6s}
+.st-str>svg{transform:rotate(-90deg);flex:none}.st-str .tr{fill:none;stroke:var(--line);stroke-width:6}.st-str .fg{fill:none;stroke:var(--blue);stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .6s}
 .st-str>b{position:absolute;left:16px;width:64px;text-align:center;font-size:15px}
 .st-k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .st-str ul{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:auto auto;gap:3px 14px;font-size:13px}
@@ -1001,6 +1001,42 @@ tr.lwrow.us td{background:color-mix(in srgb,var(--blue) 10%,var(--card))}
   .st-nav a{flex:none;border:1px solid var(--line);padding:8px 12px;font-size:13.5px}}
 @media(max-width:560px){.st-hero{padding:16px}.st-me h1{font-size:22px}.st-str ul{grid-template-columns:1fr}.st-card{padding:4px 14px 12px}
   .st-row{flex-wrap:wrap}.st-row .st-a{width:100%}.st-row .st-a .btn,.st-row .st-a select{flex:1}.st-dev{flex-wrap:wrap}.st-dev .btn{margin-left:55px}}
+/* ===== 2-step verification ===== */
+.tf-pill{font-style:normal;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:20px;margin-left:4px;display:inline-flex;align-items:center;gap:3px}
+.tf-pill.on{background:color-mix(in srgb,#16a34a 14%,transparent);color:#16a34a}.tf-pill.rec{background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--blue)}.tf-pill.must{background:color-mix(in srgb,#dc2626 12%,transparent);color:#dc2626}
+.tf-pitch{display:flex;gap:14px;padding:14px;border-radius:12px;background:color-mix(in srgb,var(--blue) 7%,transparent);margin:4px 0 12px}
+.tf-pitch>span{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--blue) 15%,transparent);color:var(--blue)}
+.tf-pitch.must{background:color-mix(in srgb,#dc2626 7%,transparent)}.tf-pitch.must>span{background:color-mix(in srgb,#dc2626 15%,transparent);color:#dc2626}
+.tf-pitch b{font-size:15.5px}.tf-pitch p{margin:3px 0 0;font-size:13.5px;color:var(--mute)}
+.tf-steps{list-style:none;display:flex;gap:6px;padding:0;margin:6px 0 14px;counter-reset:s}
+.tf-steps li{flex:1;display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:600;color:var(--mute)}
+.tf-steps li::before{content:"";height:4px;border-radius:2px;background:var(--line)}.tf-steps li.done::before,.tf-steps li.now::before{background:var(--blue)}
+.tf-steps i{display:none}.tf-steps li.now{color:var(--ink)}
+.tf-pane{display:flex;flex-direction:column;gap:12px;padding-bottom:6px}.tf-pane h3{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}.tf-pane h3 svg{color:#16a34a}.tf-pane p{margin:0}
+.tf-pane .pair{max-width:460px}
+.tf-apps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tf-app{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;color:var(--ink)!important}.tf-app:hover{border-color:var(--blue)}.tf-app span{font-size:12.5px;color:var(--mute)}
+.tf-tabs{align-self:flex-start}.tf-tabs button{display:inline-flex;align-items:center;gap:6px;height:34px}
+.tf-qrw{display:grid;grid-template-columns:220px 1fr;gap:20px;align-items:center}
+.tf-qr{width:220px;height:220px;border-radius:14px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;padding:8px}.tf-qr svg{width:100%;height:100%}
+.tf-how{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:7px;font-size:14px}
+.tf-alt{margin-top:-2px!important}
+.tf-keyw{display:flex;flex-direction:column;gap:10px}
+.tf-key{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1.5px dashed color-mix(in srgb,var(--blue) 45%,var(--line));border-radius:12px;background:var(--bg)}
+.tf-key code{flex:1;font:600 17px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;word-break:break-all}
+.tf-note{padding:10px 12px;border-radius:10px;background:color-mix(in srgb,#d97706 10%,transparent);font-size:13.5px}
+.tf-code{height:58px;max-width:260px;width:100%;text-align:center;font:700 28px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.35em;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 0 0 .35em}
+.tf-code:focus{outline:2px solid var(--blue);outline-offset:1px}
+.tf-codes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.tf-codes code{padding:10px;border-radius:9px;background:var(--soft);text-align:center;font:600 15px ui-monospace,Menlo,Consolas,monospace}
+.tf-chk{display:flex;align-items:center;gap:8px;font-weight:600}
+.tf-low{color:#d97706;font-style:normal;font-weight:600}
+.mfa{position:fixed;inset:0;z-index:200;background:rgba(10,8,20,.55);display:grid;place-items:center;padding:16px}.mfa[hidden]{display:none}
+.mfa-box{width:100%;max-width:380px;background:var(--card);border-radius:18px;padding:26px 24px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.mfa-box h2{margin:0;font-size:21px}.mfa-box p{margin:0}.mfa-ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--blue)}
+.mfa-box .linkbtn{background:none;border:0;color:var(--blue);font:inherit;font-weight:600;cursor:pointer;padding:4px;align-self:center;text-align:center;margin:0}
+.sl2fa{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:14px 16px;border-radius:14px;margin-bottom:16px;background:color-mix(in srgb,#dc2626 7%,var(--card));border:1px solid color-mix(in srgb,#dc2626 30%,var(--line))}
+.sl2fa b{display:block}.sl2fa span{font-size:13.5px;color:var(--mute)}
+@media(max-width:640px){.tf-qrw{grid-template-columns:1fr;justify-items:center}.tf-apps{grid-template-columns:1fr}.tf-codes{grid-template-columns:repeat(2,1fr)}.sl2fa{flex-direction:column;align-items:stretch}}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("lw_theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 </head>
@@ -1980,7 +2016,7 @@ $('#authEye').onclick=()=>{const on=$('#authEye').getAttribute('aria-pressed')!=
 $('#authX').onclick=closeAuth;$('#auth').onclick=e=>{if(e.target.id==='auth')closeAuth()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#auth').hidden)closeAuth()});
 $('#authF').onsubmit=async e=>{e.preventDefault();const up=AUTHMODE==='up',btn=$('#authGo');$('#authErr').hidden=true;
   if(up&&$('#authPw').value!==$('#authPw2').value){$('#authErr').textContent=$('#authPw2').value?'The two passwords don’t match.':'Type your password a second time to make sure it’s right.';$('#authErr').hidden=false;$('#authPw2').focus();return}btn.disabled=true;
-  try{const d=await api(up?'/api/auth/signup':'/api/auth/login',{email:$('#authEmail').value,password:$('#authPw').value,name:$('#authName').value});ME=d.user;closeAuth();drawMe();loadTickets();if(/^(orders|wallet|messages|request|support)$/.test(curRoute()))route();if(curRoute()==='delivery')renderDelivery();toast(up?`Welcome to Lootwyn, ${ME.name}!`:`Signed in as ${ME.name}`)}
+  try{const d=await api(up?'/api/auth/signup':'/api/auth/login',{email:$('#authEmail').value,password:$('#authPw').value,name:$('#authName').value});if(d.mfa){closeAuth();openMfa(d.mfa);return}ME=d.user;closeAuth();drawMe();loadTickets();if(/^(orders|wallet|messages|request|support)$/.test(curRoute()))route();if(curRoute()==='delivery')renderDelivery();toast(up?`Welcome to Lootwyn, ${ME.name}!`:`Signed in as ${ME.name}`)}
   catch(er){const E=$('#authErr');if(!up&&er.code==='no_account'){E.innerHTML=`There’s no Lootwyn account with that email yet. <a href="#" id="authMake">Create it now</a>`;E.hidden=false;$('#authMake').onclick=ev=>{ev.preventDefault();openAuth('up');pwSync();$('#authPw2').focus()}}else if(er.code==='suspended'){E.innerHTML=`<span class="susp"><span><b>Account suspended.</b> ${esc(er.message.replace(/^This account is suspended\.\s*/,''))}</span><span class="mute sm">A different person reviews every appeal and answers in writing.</span><button type="button" class="btn" id="authAppeal">Appeal this decision</button></span>`;E.hidden=false;$('#authAppeal').onclick=()=>{closeAuth();openHelp('a_susp')}}else{E.textContent=er.message;E.hidden=false}}finally{btn.disabled=false}};
 $('#signin').onclick=()=>openAuth('in');
 /* account menu: everything about "me" in one place; logging out only from its own item, with a confirm */
@@ -2933,7 +2969,7 @@ SV.gavel='<path d="M14 4l6 6M11 7l6 6M12.5 5.5l-6 6 3 3 6-6M8 13l-5 5 2 2 5-5M13
 const STG={d:null,open:'',busy:false};
 const SBRAND={google:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-7.9z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1-3.7 1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14c-.2-.7-.4-1.3-.4-2s.1-1.4.4-2V7.1H2.1a11 11 0 0 0 0 9.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.6l3.2-3.2A11 11 0 0 0 2.1 7.1L5.8 10c.9-2.7 3.3-4.6 6.2-4.6z"/></svg>',
   discord:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#5865F2" d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.3 18.3 0 0 0-5.5 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a20 20 0 0 0 6 3l1.3-2.1a13 13 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a20 20 0 0 0 6-3c.5-5.2-.8-9.7-3.6-13.7zM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>'};
-const SSECS=[['s-acct','user','Account'],['s-sign','lock','Sign-in'],['s-dev','monitor','Devices'],['s-pref','sliders','Preferences'],['s-stand','shield','Standing'],['s-data','dl','Your data']];
+const SSECS=[['s-acct','user','Account'],['s-sign','lock','Sign-in'],['s-2fa','key2','2-step'],['s-dev','monitor','Devices'],['s-pref','sliders','Preferences'],['s-stand','shield','Standing'],['s-data','dl','Your data']];
 function uaName(ua){if(!ua)return{n:'Unknown device',m:false};const m=/Mobi|Android|iPhone|iPad/i.test(ua);
   const b=/Edg\//.test(ua)?'Edge':/OPR\/|Opera/.test(ua)?'Opera':/SamsungBrowser/.test(ua)?'Samsung Internet':/Firefox\//.test(ua)?'Firefox':/Chrome\//.test(ua)?'Chrome':/Safari\//.test(ua)?'Safari':'Browser';
   const o=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows':/Mac OS X/.test(ua)?'Mac':/CrOS/.test(ua)?'ChromeOS':/Linux/.test(ua)?'Linux':'';return{n:b+(o?' on '+o:''),m}}
@@ -2945,7 +2981,7 @@ async function renderSettings(){const B=$('#stBody');if(!B)return;
   if(!STG.d)B.innerHTML='<p class="mute ctr">Loading…</p>';
   try{STG.d=await api('/api/account')}catch(e){B.innerHTML=`<p class="mute ctr">${esc(e.message)}</p>`;return}
   drawSettings()}
-function stStrength(d){const c=[[d.avatar,'Profile picture','Buyers and sellers trust a face'],[d.bio,'Short bio','Say what you trade'],[d.password,'Password set','A way in that doesn’t depend on another site'],[(d.password?1:0)+(d.google?1:0)+(d.discord?1:0)>=2,'Two ways to sign in','If one is lost, you still get in'],[!d.strikes.some(s=>!s.lifted),'Good standing','No active strikes']];
+function stStrength(d){const c=[[d.avatar,'Profile picture','Buyers and sellers trust a face'],[d.bio,'Short bio','Say what you trade'],[d.password,'Password set','A way in that doesn’t depend on another site'],[d.twofa,'2-step verification','A code from your phone when you sign in'],[(d.password?1:0)+(d.google?1:0)+(d.discord?1:0)>=2,'Two ways to sign in','If one is lost, you still get in'],[!d.strikes.some(s=>!s.lifted),'Good standing','No active strikes']];
   return{c,n:c.filter(x=>x[0]).length}}
 function drawSettings(){const B=$('#stBody'),d=STG.d;if(!B||!d)return;const s=stStrength(d),pct=Math.round(s.n/s.c.length*100),R=26,C=2*Math.PI*R;
   const row=(lab,val,act,id)=>`<div class="st-row"${id?` id="${id}"`:''}><div class="st-l"><b>${lab}</b>${val?`<span>${val}</span>`:''}</div><div class="st-a">${act||''}</div></div>`;
@@ -2988,7 +3024,7 @@ function drawSettings(){const B=$('#stBody'),d=STG.d;if(!B||!d)return;const s=st
     <div class="st-str"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="${R}" class="tr"/><circle cx="32" cy="32" r="${R}" class="fg" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}"/></svg><b>${pct}%</b>
       <div><span class="st-k">Account strength</span><ul>${s.c.map(x=>`<li class="${x[0]?'y':'n'}" title="${esc(x[2])}"><i class="st-dot">${x[0]?'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':''}</i>${esc(x[1])}</li>`).join('')}</ul></div></div></div>
     <div class="st-grid"><nav class="st-nav" aria-label="Settings sections">${SSECS.map(([id,ic,t])=>`<a href="#${id}" data-st-go="${id}">${sv(ic,17)}<span>${t}</span></a>`).join('')}</nav>
-    <div class="st-main">${acct}${sign}${dev}${pref}${stand}${data}</div></div>`;
+    <div class="st-main">${acct}${sign}${tfCard(d)}${dev}${pref}${stand}${data}</div></div>`;
   bindSettings()}
 function bindSettings(){const B=$('#stBody'),d=STG.d;
   const err=(f,m)=>{let e=f.querySelector('.st-err');if(!e){e=document.createElement('p');e.className='st-err';f.insertBefore(e,f.querySelector('.pair'))}e.textContent=m};
@@ -3013,9 +3049,81 @@ function bindSettings(){const B=$('#stBody'),d=STG.d;
   const sn=$('#stSnd');if(sn)sn.onchange=()=>setSound(sn.checked);
   const df=$('#stDelF');if(df)df.onsubmit=async e=>{e.preventDefault();const bt=df.querySelector('[type=submit]');bt.disabled=true;
     try{await api('/api/account/delete',{confirm:$('#stDel').value});ME=null;STG.d=null;drawMe();toast('Your account is deleted. Thanks for trading with us.');nav('home')}catch(x){err(df,x.message);bt.disabled=false}};
+  bindTf();
   // highlight the section you're looking at
   if(STG.io)STG.io.disconnect();if('IntersectionObserver' in window){STG.io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)B.querySelectorAll('[data-st-go]').forEach(a=>a.classList.toggle('on',a.dataset.stGo===x.target.id))}),{rootMargin:'-30% 0px -60% 0px'});B.querySelectorAll('.st-card').forEach(c=>STG.io.observe(c))}}
 
+/* ===== 2-step verification: setup wizard in Settings, code step at sign-in ===== */
+SV.key2='<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M17 6l3 3M15 8l2 2"/>';
+SV.copy='<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>';
+SV.qr='<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/>';
+let QRLIB=null;const loadQR=()=>QRLIB||(QRLIB=new Promise((ok,no)=>{if(window.qrcode)return ok(window.qrcode);const s=document.createElement('script');s.src='/js/qr.js';s.onload=()=>window.qrcode?ok(window.qrcode):no();s.onerror=no;document.head.appendChild(s);setTimeout(no,8000)}));
+const isPhone=()=>/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent);
+const keyGroups=k=>k.replace(/(.{4})/g,'$1 ').trim();
+const copyTxt=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m||'Copied')}catch(e){toast('Couldn’t copy. Select it and copy by hand.')}};
+function tfCard(d){const seller=d.role==='seller',T=STG.tf||{};
+  const pill=d.twofa?'<em class="tf-pill on">'+sv('check',13)+'On</em>':seller?'<em class="tf-pill must">Required to sell</em>':'<em class="tf-pill rec">Recommended</em>';
+  let body='';
+  if(STG.open==='2fa'){const st=T.step||1;
+    const steps=['Get an app','Add Lootwyn','Type the code','Save backup codes'];
+    body=`<ol class="tf-steps">${steps.map((s,i)=>`<li class="${i+1<st?'done':i+1===st?'now':''}"><i>${i+1<st?sv('check',12):i+1}</i><span>${s}</span></li>`).join('')}</ol>`;
+    if(st===1)body+=`<div class="tf-pane"><h3>First, get a free authenticator app on your phone</h3><p class="mute">It makes a new 6-digit code every 30 seconds that only your phone knows. Any authenticator app works. If you don’t have one, these are the easiest:</p>
+      <div class="tf-apps"><a class="tf-app" href="https://apps.apple.com/app/google-authenticator/id388497605" target="_blank" rel="noopener"><b>Google Authenticator</b><span>iPhone</span></a><a class="tf-app" href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2" target="_blank" rel="noopener"><b>Google Authenticator</b><span>Android</span></a><a class="tf-app" href="https://www.microsoft.com/security/mobile-authenticator-app" target="_blank" rel="noopener"><b>Microsoft Authenticator</b><span>iPhone and Android</span></a></div>
+      <div class="pair"><button class="btn" type="button" id="tfNext1">I have an app</button><button class="btn sec" type="button" data-st-close>Not now</button></div></div>`;
+    if(st===2)body+=`<div class="tf-pane"><h3>Add Lootwyn to your app</h3><div class="st-seg tf-tabs" role="tablist"><button type="button" role="tab" aria-selected="${T.tab!=='key'}" aria-checked="${T.tab!=='key'}" data-tf-tab="qr">${sv('qr',15)}Scan QR code</button><button type="button" role="tab" aria-selected="${T.tab==='key'}" aria-checked="${T.tab==='key'}" data-tf-tab="key">${sv('key2',15)}Type a key</button></div>
+      ${T.tab!=='key'?`<div class="tf-qrw"><div class="tf-qr" id="tfQr"><span class="mute sm">Loading the QR code…</span></div><ol class="tf-how"><li>Open your authenticator app.</li><li>Tap <b>+</b> and choose <b>Scan a QR code</b>.</li><li>Point your phone’s camera at this square.</li><li>“Lootwyn” appears with a 6-digit code.</li></ol></div>
+        <p class="mute sm tf-alt">On this phone already? You can’t scan your own screen: ${isPhone()?`<a href="${esc(T.uri)}">open it in your authenticator app</a> or `:''}<a href="#" data-tf-tab="key">use the key instead</a>.</p>`
+      :`<div class="tf-keyw">${T.qrFail?'<p class="tf-note">The QR code didn’t load, so use this key instead. It does exactly the same thing.</p>':''}<label class="mute sm">Your setup key</label><div class="tf-key"><code id="tfKey">${keyGroups(T.secret||'')}</code><button class="btn sec sm" type="button" id="tfCopy">${sv('copy',15)}Copy</button></div>
+        <ol class="tf-how"><li>Open any authenticator app, like Google Authenticator.</li><li>Tap <b>+</b>, then <b>Enter a setup key</b> (sometimes called “Enter code manually”).</li><li>Account name: <b>Lootwyn</b>. Key: paste the key above.</li><li>If it asks, choose <b>Time based</b>. Then tap <b>Add</b>.</li></ol>${isPhone()?`<a class="btn sec st-wide" href="${esc(T.uri)}">Open in my authenticator app</a>`:''}</div>`}
+      <div class="pair"><button class="btn" type="button" id="tfNext2">I’ve added it</button><button class="btn sec" type="button" id="tfBack">Back</button></div></div>`;
+    if(st===3)body+=`<form class="tf-pane" id="tfCodeF"><h3>Type the 6-digit code your app shows for Lootwyn</h3><p class="mute">It changes every 30 seconds. If it’s about to change, wait for the new one.</p>
+      <input class="tf-code" id="tfCode" inputmode="numeric" autocomplete="one-time-code" maxlength="7" pattern="[0-9 ]*" placeholder="000000" aria-label="6-digit code"><p class="st-err" id="tfErr" hidden></p>
+      <div class="pair"><button class="btn" type="submit">Turn it on</button><button class="btn sec" type="button" id="tfBack">Back</button></div></form>`;
+    if(st===4)body+=`<div class="tf-pane"><h3>${sv('check',18)} 2-step verification is on</h3><p>Save these <b>backup codes</b> somewhere safe, like a note or a photo. If you lose your phone, each one lets you in once. We won’t show them again.</p>
+      <div class="tf-codes">${(T.codes||[]).map(c=>`<code>${c}</code>`).join('')}</div>
+      <div class="pair"><button class="btn sec" type="button" id="tfCopyC">${sv('copy',15)}Copy all</button><button class="btn sec" type="button" id="tfDlC">${sv('dl',15)}Download</button></div>
+      <label class="tf-chk"><input type="checkbox" id="tfSaved"> I’ve saved my backup codes</label><button class="btn st-wide" type="button" id="tfDone" disabled>Done</button></div>`}
+  else if(STG.open==='2fa-off'||STG.open==='2fa-new')body=`<form class="tf-pane" id="tfConfF"><h3>${STG.open==='2fa-off'?'Turn off 2-step verification':'Make new backup codes'}</h3><p class="mute">${STG.open==='2fa-off'?(seller?'<b>You won’t be able to sell</b> while it’s off. ':'')+'Your account will only be protected by your password.':'Your old backup codes stop working.'} Type a code from your app (or a backup code) to confirm.</p>
+      <input class="tf-code" id="tfCode" inputmode="numeric" autocomplete="one-time-code" maxlength="9" placeholder="000000" aria-label="Code"><p class="st-err" id="tfErr" hidden></p>
+      <div class="pair"><button class="btn${STG.open==='2fa-off'?' danger':''}" type="submit">${STG.open==='2fa-off'?'Turn off':'Make new codes'}</button><button class="btn sec" type="button" data-st-close>Cancel</button></div></form>`;
+  else if(d.twofa)body=`<div class="st-row"><div class="st-l"><b>Authenticator app</b><span>Signing in asks for a code from your phone</span></div><div class="st-a"><button class="btn sec sm" type="button" data-st-open="2fa-off">Turn off</button></div></div>
+      <div class="st-row"><div class="st-l"><b>Backup codes</b><span>${d.codesLeft} of 8 left${d.codesLeft<=2?' · <em class="tf-low">make new ones soon</em>':''}</span></div><div class="st-a"><button class="btn sec sm" type="button" data-st-open="2fa-new">New codes</button></div></div>`;
+  else body=`<div class="tf-pitch${seller?' must':''}"><span>${sv('shield',24)}</span><div><b>${seller?'Sellers must turn this on':'Lock your account to your phone'}</b><p>${seller?'You hold buyers’ items and money, so your account needs more than a password. Until it’s on, you can’t change stock, prices or go live.':'Even if someone learns your password, they can’t get in without the code on your phone. Takes about a minute.'}</p></div></div>
+      <button class="btn st-wide" type="button" id="tfStart">${sv('key2',16)}Set up 2-step verification</button>`;
+  return `<section class="st-card" id="s-2fa"><h2>${sv('key2',18)}2-step verification ${pill}</h2>${body}</section>`}
+function bindTf(){const T=STG.tf||(STG.tf={}),d=STG.d;
+  const st=$('#tfStart');if(st)st.onclick=async()=>{st.disabled=true;try{const r=await api('/api/account/2fa/start',{});STG.tf={secret:r.secret,uri:r.uri,step:1,tab:'qr'};STG.open='2fa';drawSettings();$('#s-2fa').scrollIntoView({block:'start'})}catch(e){toast(e.message);st.disabled=false}};
+  const n1=$('#tfNext1');if(n1)n1.onclick=()=>{T.step=2;drawSettings()};
+  const n2=$('#tfNext2');if(n2)n2.onclick=()=>{T.step=3;drawSettings();const c=$('#tfCode');c&&c.focus()};
+  const bk=$('#tfBack');if(bk)bk.onclick=()=>{T.step--;drawSettings()};
+  document.querySelectorAll('[data-tf-tab]').forEach(b=>b.onclick=e=>{e.preventDefault();T.tab=b.dataset.tfTab;drawSettings()});
+  const q=$('#tfQr');if(q)loadQR().then(qrcode=>{const qr=qrcode(0,'M');qr.addData(T.uri);qr.make();q.innerHTML=qr.createSvgTag({cellSize:5,margin:2,scalable:true})}).catch(()=>{T.qrFail=true;T.tab='key';drawSettings()});
+  const cp=$('#tfCopy');if(cp)cp.onclick=()=>copyTxt(T.secret,'Key copied. Paste it into your authenticator app.');
+  const code=$('#tfCode');if(code){code.oninput=()=>{const v=code.value.replace(/\D/g,'');if(STG.open==='2fa'){code.value=v.slice(0,6);if(v.length===6)code.form.requestSubmit()}};}
+  const fail=m=>{const e=$('#tfErr');e.textContent=m;e.hidden=false;code.select()};
+  const cf=$('#tfCodeF');if(cf)cf.onsubmit=async e=>{e.preventDefault();const b=cf.querySelector('[type=submit]');b.disabled=true;try{const r=await api('/api/account/2fa/enable',{code:code.value});T.codes=r.codes;T.step=4;ME.twofa=true;drawSettings()}catch(x){fail(x.message);b.disabled=false}};
+  const cc=$('#tfCopyC');if(cc)cc.onclick=()=>copyTxt('Lootwyn backup codes (each works once)\n'+T.codes.join('\n'),'Backup codes copied');
+  const dc=$('#tfDlC');if(dc)dc.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['Lootwyn backup codes for '+d.name+'\nEach code works once. Keep them private.\n\n'+T.codes.join('\n')+'\n'],{type:'text/plain'}));a.download='lootwyn-backup-codes.txt';a.click()};
+  const sv2=$('#tfSaved');if(sv2)sv2.onchange=()=>{$('#tfDone').disabled=!sv2.checked};
+  const dn=$('#tfDone');if(dn)dn.onclick=()=>{STG.open='';STG.tf=null;toast('2-step verification is on. Your account is locked to your phone.');renderSettings()};
+  const conf=$('#tfConfF');if(conf)conf.onsubmit=async e=>{e.preventDefault();const b=conf.querySelector('[type=submit]');b.disabled=true;const off=STG.open==='2fa-off';
+    try{const r=await api('/api/account/2fa/'+(off?'disable':'codes'),{code:code.value});if(off){ME.twofa=false;STG.open='';toast('2-step verification is off.');renderSettings()}else{STG.tf={step:4,codes:r.codes};STG.open='2fa';drawSettings()}}catch(x){fail(x.message);b.disabled=false}}}
+/* the code step when signing in */
+function openMfa(ticket){let o=$('#mfa');if(!o){o=document.createElement('div');o.id='mfa';o.className='mfa';document.body.appendChild(o)}
+  o.innerHTML=`<form class="mfa-box" id="mfaF" role="dialog" aria-modal="true" aria-labelledby="mfaH"><span class="mfa-ic">${sv('shield',26)}</span><h2 id="mfaH">Enter your code</h2><p class="mute">Open your authenticator app and type the 6-digit code for <b>Lootwyn</b>.</p>
+    <input class="tf-code" id="mfaC" inputmode="numeric" autocomplete="one-time-code" maxlength="9" placeholder="000000" aria-label="6-digit code"><p class="st-err" id="mfaE" hidden></p>
+    <button class="btn big st-wide" type="submit">Sign in</button><button class="linkbtn" type="button" id="mfaBk">Lost your phone? Use a backup code</button><button class="linkbtn mute" type="button" id="mfaX">Cancel</button></form>`;
+  o.hidden=false;const c=$('#mfaC'),E=$('#mfaE');c.focus();let backup=false;
+  c.oninput=()=>{if(!backup){c.value=c.value.replace(/\D/g,'').slice(0,6);if(c.value.length===6)$('#mfaF').requestSubmit()}};
+  $('#mfaBk').onclick=()=>{backup=true;c.value='';c.inputMode='text';c.placeholder='xxxx-xxxx';c.setAttribute('aria-label','Backup code');$('#mfaH').textContent='Enter a backup code';o.querySelector('p').textContent='Type one of the 8 backup codes you saved when you turned on 2-step verification. Each one works once.';$('#mfaBk').hidden=true;c.focus()};
+  $('#mfaX').onclick=()=>{o.hidden=true};
+  $('#mfaF').onsubmit=async e=>{e.preventDefault();const b=o.querySelector('[type=submit]');b.disabled=true;E.hidden=true;
+    try{const d=await api('/api/auth/2fa',{ticket,code:c.value});o.hidden=true;ME=d.user;drawMe();loadTickets();if(/^(orders|wallet|messages|request|support|settings|seller)$/.test(curRoute()))route();
+      toast(`Signed in as ${ME.name}`+(d.codesLeft<=2&&backup?` · only ${d.codesLeft} backup code${d.codesLeft===1?'':'s'} left, make new ones in Settings`:''))}
+    catch(x){E.textContent=x.message;E.hidden=false;b.disabled=false;c.select();if(x.code==='expired')setTimeout(()=>{o.hidden=true;openAuth('in')},1800)}}}
+(function(){const sp=new URLSearchParams(location.search),t=sp.get('mfa');if(t&&PATHMODE){sp.delete('mfa');history.replaceState({},'',location.pathname+(sp.toString()?'?'+sp:''));setTimeout(()=>openMfa(t),300)}})();
+
+const _drawSeller=drawSeller;drawSeller=function(){_drawSeller();const B=$('#slBody');if(B&&ME&&ME.role==='seller'&&!ME.twofa&&!B.querySelector('.sl2fa'))B.insertAdjacentHTML('afterbegin',`<div class="sl2fa"><div><b>Turn on 2-step verification to keep selling</b><span>It’s required for every seller. It takes about a minute with any authenticator app.</span></div><a class="btn" href="#settings">Set it up</a></div>`)};
 function openProfile(name){if(PATHMODE){history.pushState({},'','/profile/?id='+encodeURIComponent(name));route();scrollTo(0,0)}else nav('profile')}
 function pfEditor(p){const av=PF.draft!==undefined?PF.draft:p.avatar;
   return `<form class="box pad pf-ed" id="pfF"><div class="pf-pic">${pav({...p,avatar:av},'lg')}<div><b>Profile picture</b><p class="mute sm">A square photo works best. JPG, PNG or WebP.</p>

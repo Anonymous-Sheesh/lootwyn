@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, name TEXT NOT NULL, pass_hash TEXT, pass_salt TEXT, role TEXT NOT NULL DEFAULT 'buyer', created INTEGER NOT NULL, google_id TEXT UNIQUE, discord_id TEXT UNIQUE, name_changed INTEGER);
+CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, name TEXT NOT NULL, pass_hash TEXT, pass_salt TEXT, role TEXT NOT NULL DEFAULT 'buyer', created INTEGER NOT NULL, google_id TEXT UNIQUE, discord_id TEXT UNIQUE, name_changed INTEGER, totp_secret TEXT, totp_pending TEXT, totp_last INTEGER, totp_codes TEXT);
 CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, user_id TEXT NOT NULL, expires INTEGER NOT NULL, created INTEGER NOT NULL, ua TEXT, country TEXT, seen INTEGER);
 CREATE INDEX IF NOT EXISTS sessions_user ON sessions(user_id);
 CREATE TABLE IF NOT EXISTS seller_apps (user_id TEXT PRIMARY KEY, shop_name TEXT NOT NULL, games TEXT NOT NULL, experience TEXT, other_sites TEXT, country TEXT, status TEXT NOT NULL DEFAULT 'pending', note TEXT, created INTEGER NOT NULL, updated INTEGER NOT NULL);
@@ -26,3 +26,4 @@ CREATE TABLE IF NOT EXISTS suspensions (user_id TEXT PRIMARY KEY, reason TEXT NO
 CREATE TABLE IF NOT EXISTS strikes (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL, level INTEGER NOT NULL, reason TEXT NOT NULL, held REAL, release_at INTEGER, until INTEGER, by TEXT, created INTEGER NOT NULL, lifted INTEGER);
 CREATE INDEX IF NOT EXISTS strikes_user ON strikes(user_id, created);
 CREATE TABLE IF NOT EXISTS ticket_files (id INTEGER PRIMARY KEY AUTOINCREMENT, ticket_id TEXT NOT NULL, mime TEXT NOT NULL, name TEXT, size INTEGER, data TEXT NOT NULL, t INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS mfa_tickets (token TEXT PRIMARY KEY, user_id TEXT NOT NULL, expires INTEGER NOT NULL, back TEXT, tries INTEGER NOT NULL DEFAULT 0);
